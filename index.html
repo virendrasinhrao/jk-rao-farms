@@ -100,6 +100,13 @@ body.light-mode .dash-box h4 {
     .refresh-btn:hover { background: #1abc9c; }
     
     @keyframes smoothSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .edit-photo-loader {
+      width:54px; height:54px; border-radius:50%;
+      border:6px solid rgba(45,156,219,.18);
+      border-top-color:#2d9cdb; border-right-color:#27ae60;
+      animation:smoothSpin .75s linear infinite;
+      box-shadow:0 0 16px rgba(45,156,219,.18);
+    }
     .spin { animation: smoothSpin 0.8s linear infinite !important; display: inline-block; }
 
     /* Slider Toggle Button Style */
@@ -1291,6 +1298,67 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
     </div>
   </div>
 </div>
+
+<!-- EDIT PHOTO CONFIRM MODAL - NEW -->
+<div id="editPhotoConfirmModal" class="modal">
+  <div class="modal-content" style="max-width:400px;">
+
+    <h3 style="color:#2c3e50; margin-top:0;">
+      📷 Edit બિલ ફોટો
+    </h3>
+
+    <div style="margin:10px 0; min-height:180px;
+                display:flex; flex-direction:column;
+                align-items:center; justify-content:center; gap:12px;">
+
+      <div id="editPhotoLoading" style="display:none; flex-direction:column;
+           align-items:center; justify-content:center; gap:12px; padding:22px;">
+        <div class="edit-photo-loader"></div>
+        <span style="color:#2d9cdb; font-weight:bold;">ફોટો લોડ થઈ રહ્યો છે...</span>
+      </div>
+
+      <div id="editPhotoLoadError" style="display:none; color:#e74c3c;
+           font-weight:bold; text-align:center; padding:15px;">
+        ફોટો લોડ થઈ શક્યો નથી.
+      </div>
+
+      <img id="editPhotoPreview"
+           src=""
+           style="display:none; width:100%;
+                  max-height:350px; object-fit:contain;
+                  border:1px solid #ccc; border-radius:4px;">
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:15px;">
+
+      <button type="button"
+              id="editPhotoOkBtn"
+              style="flex:1; background:#27ae60;
+                     color:white; border:none; padding:10px;
+                     border-radius:4px; font-weight:bold;">
+        OK
+      </button>
+
+      <button type="button"
+              id="editPhotoNewCaptureBtn"
+              style="flex:1; background:#2980b9;
+                     color:white; border:none; padding:10px;
+                     border-radius:4px; font-weight:bold;">
+        📷 New Capture
+      </button>
+
+    </div>
+
+    <input type="file"
+           id="editPhotoCaptureInput"
+           accept="image/*"
+           capture="environment"
+           style="display:none;">
+
+  </div>
+</div>
+<!-- END EDIT PHOTO CONFIRM MODAL -->
+
 
 <div id="modalUpadConfirm" class="modal">
   <div class="modal-content" style="text-align:center;">
@@ -3424,6 +3492,47 @@ let photoLink = billPhotoVal
     });
   }
 
+  // Edit mode માં જૂનો ફોટો સાચવી રાખવો અને જરૂર પડે ત્યારે જ બદલવો.
+  const editPhotoValues = {};
+  function findStoredPhotoValue() {
+    for (const row of arguments) {
+      if (!row || typeof row !== "object") continue;
+      for (const [key, value] of Object.entries(row)) {
+        const k = String(key || "").toLowerCase().replace(/[\s_./()-]/g, "");
+        if ((k.includes("photo") || k.includes("ફોટો") || k.includes("image") || k.includes("બિલફાઇલ") || k.includes("billfile")) && String(value || "").trim()) {
+          return String(value).trim();
+        }
+      }
+    }
+    return "";
+  }
+  function setEditPhotoForForm(inputId) {
+    const rows = Array.from(arguments).slice(1);
+    const oldPhoto = findStoredPhotoValue.apply(null, rows);
+    editPhotoValues[inputId] = oldPhoto;
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    input.value = "";
+    const statusId = inputId + "Status";
+    const status = document.getElementById(statusId);
+    if (status) status.textContent = oldPhoto ? "જૂનો બિલ ફોટો ઉપલબ્ધ છે" : "જૂનો ફોટો ઉપલબ્ધ નથી";
+    const parent = input.parentElement;
+    if (!parent) return;
+    let viewBtn = parent.querySelector(".edit-existing-photo-btn");
+    if (!viewBtn) {
+      viewBtn = document.createElement("button");
+      viewBtn.type = "button";
+      viewBtn.className = "edit-existing-photo-btn";
+      viewBtn.textContent = "👁️ ફોટો જુઓ";
+      viewBtn.style.cssText = "margin-top:8px;background:#6c5ce7;color:#fff;border:0;padding:8px 12px;border-radius:5px;font-weight:bold;cursor:pointer;";
+      parent.appendChild(viewBtn);
+    }
+    viewBtn.style.display = oldPhoto ? "inline-block" : "none";
+    viewBtn.onclick = function () {
+      if (oldPhoto) openEditPhotoConfirm(getPhotoDisplayUrl(oldPhoto), input);
+    };
+  }
+
   function editSingleRecord(sheetKey, entryId) {
     askMpinAndExecute(() => {
       const key = String(sheetKey || "").toLowerCase().trim();
@@ -3498,6 +3607,7 @@ let photoLink = billPhotoVal
         });
         const found = matchingRows[0];
         if (!found) return alert("વેચાણ રેકોર્ડ મળ્યો નથી!");
+        setEditPhotoForForm("sPhoto", ...matchingRows);
 
         const salesVals = Object.values(found || {});
         const findSalesField = (preferredAliases, fallbackIdx, keywordHint) => {
@@ -3579,6 +3689,7 @@ let photoLink = billPhotoVal
           const bno = String(getFlex(b, ["બિલ નં", "બિલ નંબર", "Bill No"], "")).trim();
           return (bid && (bid === baseId || bid === targetId)) || (medBillNo && medBillNo !== "N/A" && bno === medBillNo);
         }) || {};
+        setEditPhotoForForm("mPhoto", medBillRec, found, ...medRows);
         const medBillVals = Object.values(found || {});
         const medItemVals = Object.values(medRows[0] || {});
         const knownMerchants = new Set((appData.Merchant_Master || []).map(m => String(m["વેપારીનું_નામ"] || m["વેપારીનું નામ"] || m["નામ"] || "").trim()).filter(Boolean));
@@ -3677,6 +3788,7 @@ let photoLink = billPhotoVal
           const bno = String(getFlex(b, ["બિલ નં", "બિલ નંબર", "Bill No"], "")).trim();
           return (bid && (bid === baseId || bid === targetId)) || (fertBillNo && fertBillNo !== "N/A" && bno === fertBillNo);
         }) || {};
+        setEditPhotoForForm("fPhoto", fertBillRec, found, ...fertRows);
         const fertBillVals = Object.values(found || {});
         const fertItemVals = Object.values(fertRows[0] || {});
         const knownFertMerchants = new Set((appData.Merchant_Master || []).map(m => String(m["વેપારીનું_નામ"] || m["વેપારીનું નામ"] || m["નામ"] || "").trim()).filter(Boolean));
@@ -3760,6 +3872,7 @@ let photoLink = billPhotoVal
         });
         const found = tracRows[0];
         if (!found) return alert("ટ્રેક્ટર રેકોર્ડ મળ્યો નથી!");
+        setEditPhotoForForm("tPhoto", ...tracRows);
 
         switchSubTab("Trac", "New");
         setInputVal("tDate", formatIsoDate(getFlex(found, ["તારીખ", "Date"], "")));
@@ -3799,6 +3912,7 @@ let photoLink = billPhotoVal
       } else if (key.includes("upad") || key.includes("ઉપાડ")) {
         const found = (appData.Upad_Ledger || appData.Upad || []).find(r => matchEntryId(r, targetId));
         if (!found) return alert("ઉપાડ રેકોર્ડ મળ્યો નથી!");
+        setEditPhotoForForm("uPhoto", found);
 
         switchSubTab("Upad", "New");
         setInputVal("uDate", formatIsoDate(getFlex(found, ["તારીખ", "Date"], "")));
@@ -4217,11 +4331,14 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
 
   function handlePhotoUpload(fileInputId, callback) {
     let fileInput = document.getElementById(fileInputId);
-    if(fileInput && fileInput.files[0]) {
+    if(fileInput && fileInput.files && fileInput.files[0]) {
       let reader = new FileReader();
       reader.onload = function(e) { callback(e.target.result); };
       reader.readAsDataURL(fileInput.files[0]);
-    } else { callback(""); }
+    } else {
+      // Edit વખતે નવો ફોટો પસંદ ન કર્યો હોય તો જૂનો ફોટો જાળવો.
+      callback(Object.prototype.hasOwnProperty.call(editPhotoValues, fileInputId) ? (editPhotoValues[fileInputId] || "") : "");
+    }
   }
 
   function toggleSelectAll(master, tabName) {
@@ -4629,6 +4746,110 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
     if (m) m.style.setProperty("display", "none", "important");
   }
 
+// ==========================================
+// EDIT PHOTO VIEW / OK / NEW CAPTURE
+// ==========================================
+
+let editPhotoCurrentInput = null;
+let editPhotoOldValue = "";
+
+async function openEditPhotoConfirm(photoRef, inputElement) {
+    editPhotoCurrentInput = inputElement;
+    editPhotoOldValue = inputElement ? inputElement.value : "";
+
+    const modal = document.getElementById("editPhotoConfirmModal");
+    const img = document.getElementById("editPhotoPreview");
+    const loader = document.getElementById("editPhotoLoading");
+    const errorBox = document.getElementById("editPhotoLoadError");
+    if (!modal || !img) return;
+
+    const showError = (message) => {
+        if (loader) loader.style.display = "none";
+        img.style.display = "none";
+        if (errorBox) {
+            errorBox.textContent = message || "ફોટો લોડ થઈ શક્યો નથી.";
+            errorBox.style.display = "block";
+        }
+    };
+
+    const raw = String(photoRef || "").trim();
+    img.onload = null;
+    img.onerror = null;
+    img.removeAttribute("src");
+    img.style.display = "none";
+    if (errorBox) errorBox.style.display = "none";
+    if (loader) loader.style.display = "flex";
+    modal.style.setProperty("display", "flex", "important");
+
+    img.onload = function () {
+        if (loader) loader.style.display = "none";
+        if (errorBox) errorBox.style.display = "none";
+        img.style.display = "block";
+    };
+    img.onerror = function () {
+        showError("ફોટો લોડ થઈ શક્યો નથી. Drive ફાઇલની પરવાનગી તપાસો.");
+    };
+
+    if (!raw) {
+        showError("જૂનો ફોટો ઉપલબ્ધ નથી.");
+        return;
+    }
+    if (/^data:image\//i.test(raw)) {
+        img.src = raw;
+        return;
+    }
+
+    let fileId = raw;
+    if (/^https?:\/\//i.test(raw)) {
+        const match = raw.match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{10,})/);
+        if (match) fileId = match[1];
+        else {
+            img.src = raw;
+            return;
+        }
+    }
+
+    try {
+        const response = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "getPhoto", fileId: fileId })
+        });
+        const result = await response.json();
+        if (result.status !== "success" || !result.base64) {
+            throw new Error(result.message || "ફોટો મળ્યો નથી");
+        }
+        img.src = "data:" + (result.mimeType || "image/jpeg") + ";base64," + result.base64;
+        img.alt = "જૂનો બિલ ફોટો";
+    } catch (err) {
+        showError("ફોટો લોડ થઈ શક્યો નથી: " + err.message);
+    }
+}
+
+document.getElementById("editPhotoOkBtn").onclick = function () {
+    const modal = document.getElementById("editPhotoConfirmModal");
+    if (modal) modal.style.display = "none";
+};
+
+document.getElementById("editPhotoNewCaptureBtn").onclick = function () {
+    const input = document.getElementById("editPhotoCaptureInput");
+    if (input) input.click();
+};
+
+document.getElementById("editPhotoCaptureInput").onchange = function () {
+    if (!this.files || !this.files[0]) return;
+
+    if (editPhotoCurrentInput) {
+        const transfer = new DataTransfer();
+        transfer.items.add(this.files[0]);
+        editPhotoCurrentInput.files = transfer.files;
+        const status = document.getElementById(editPhotoCurrentInput.id + "Status");
+        if (status) status.textContent = "✅ નવો ફોટો પસંદ થયો: " + this.files[0].name;
+    }
+
+    const modal = document.getElementById("editPhotoConfirmModal");
+    if (modal) modal.style.display = "none";
+};
   function onCategoryFilterChange() {
     let cat = document.getElementById("filterCategory") ? document.getElementById("filterCategory").value : "";
     let groupMed = document.getElementById("groupMedType");

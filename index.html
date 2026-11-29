@@ -312,17 +312,169 @@ html, body { min-height:100%; }
 body.login-locked { background:#101820 !important; color:#e8edf3 !important; padding:0 !important; margin:0 !important; overflow-x:hidden; }
 body.login-locked > :not(#loginPage) { display:none !important; visibility:hidden !important; }
 body.login-locked #loginPage { display:flex !important; visibility:visible !important; position:fixed !important; inset:0 !important; z-index:2147483000 !important; width:100vw !important; min-height:100vh !important; box-sizing:border-box !important; align-items:center !important; justify-content:center !important; padding:22px !important; margin:0 !important; background:#101820 !important; }
-#loginPage .login-card { width:100%; max-width:420px; box-sizing:border-box; padding:25px 22px; border-radius:18px; background:#1d2935; border:1px solid #354556; box-shadow:0 14px 42px rgba(0,0,0,.38); color:#f5f7fa; }
-#loginPage .login-brand { text-align:center; font-size:25px; font-weight:800; margin:0 0 8px; }
-#loginPage .login-sub { text-align:center; font-size:19px; margin:0 0 24px; color:#dbe5ef; }
-#loginPage label { display:block; margin:13px 0 6px; font-weight:700; color:#e5edf5; }
-#loginPage input { display:block; width:100%; box-sizing:border-box; padding:13px 12px; border-radius:9px; border:1px solid #607286; background:#2d3948; color:#fff; font-size:16px; }
+@property --jk-green-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes jkPulseStreak {
+  0%, 100% { opacity: 0.78; transform: translateY(-50%) scale(0.95); }
+  50% { opacity: 1; transform: translateY(-50%) scale(1.08); }
+}
+@keyframes jkSpinGreenRing {
+  0% { --jk-green-angle: 0deg; }
+  100% { --jk-green-angle: 360deg; }
+}
+
+body.login-locked { background:#0D1520 !important; }
+body.login-locked #loginPage { background:#0D1520 !important; }
+#loginPage { background:#0D1520 !important; }
+#loginPage .login-card { width:100%; max-width:410px; box-sizing:border-box; padding:28px 24px; border-radius:22px; background:#1A2636; border:1px solid rgba(72, 232, 40, 0.35); box-shadow:0 20px 55px rgba(0,0,0,0.75), 0 0 28px rgba(72, 232, 40, 0.16); color:#FFFFFF; text-align:left; }
+#loginPage .login-brand-wrap { text-align:center; margin-bottom:14px; }
+#loginPage .login-brand { display:inline-block; background:#48E828; color:#0A2412; font-size:12px; font-weight:800; letter-spacing:0.6px; padding:6px 18px; border-radius:999px; box-shadow:0 0 24px rgba(72, 232, 40, 0.85), 0 0 42px rgba(57, 255, 20, 0.5); margin:0; }
+#loginPage .login-sub { text-align:center; font-size:24px; font-weight:800; margin:0 0 6px; color:#FFFFFF; }
+#loginPage .login-desc { text-align:center; font-size:13px; color:#8E9BAE; margin:0 0 20px; }
+#loginPage label { display:block; margin:13px 0 6px; font-weight:600; font-size:13px; color:#FFFFFF; }
+#loginPage input { display:block; width:100%; box-sizing:border-box; padding:13px 15px; border-radius:12px; border:1px solid rgba(142, 155, 174, 0.28); background:#263242; color:#FFFFFF; font-size:15px; outline:none; transition:border-color 0.2s, box-shadow 0.2s; }
+#loginPage input::placeholder { color:#8E9BAE; opacity:1; }
+#loginPage input:focus { border-color:#48E828; box-shadow:0 0 0 3px rgba(72, 232, 40, 0.22), 0 0 16px rgba(57, 255, 20, 0.3); }
 #loginPage button { cursor:pointer; border:0; border-radius:9px; padding:12px 10px; font-weight:700; font-size:15px; }
-#loginPage .login-main { display:block; width:100%; margin-top:17px; background:#16a085; color:#fff; }
-#loginPage .login-links { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px; }
-#loginPage .login-links button { background:#354455; color:#fff; }
+#loginPage .login-btn-wrap { position:relative; margin-top:20px; z-index:1; overflow:visible; }
+#loginPage .login-btn-wrap::after { display:none; }
+#loginPage .login-btn-wrap:has(.login-main.is-logging-in)::after { content:""; display:block; position:absolute; right:-18px; top:50%; transform:translateY(-50%); width:94px; height:94px; border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(57,255,20,0.88) 30%, rgba(72,232,40,0.5) 58%, rgba(72,232,40,0) 78%); filter:blur(14px); pointer-events:none; z-index:1; animation:jkPulseStreak 1.4s ease-in-out infinite; }
+#loginPage .login-main { position:relative; z-index:2; display:block; width:100%; padding:13px 18px; border-radius:11px !important; border:1px solid rgba(72, 232, 40, 0.45) !important; background:#169B6B !important; color:#FFFFFF !important; font-size:15px; font-weight:800; letter-spacing:0.6px; overflow:visible !important; box-shadow:0 4px 14px rgba(0, 0, 0, 0.35) !important; transition:filter 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
+#loginPage .login-main::before { display:none; content:""; position:absolute; inset:-8px; border-radius:16px; padding:6.5px; background:conic-gradient(from var(--jk-green-angle), rgba(57, 255, 20, 0.16) 0deg, rgba(57, 255, 20, 0.16) 272deg, #39FF14 306deg, #48E828 336deg, #FFFFFF 354deg, #39FF14 360deg); -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; }
+#loginPage .login-main.is-logging-in { background:#0A2412 !important; filter:brightness(1.15); box-shadow:0 0 36px rgba(57, 255, 20, 0.95), 0 0 64px rgba(72, 232, 40, 0.6), inset 0 0 22px rgba(72, 232, 40, 0.48) !important; }
+#loginPage .login-main.is-logging-in::before { display:block; animation:jkSpinGreenRing 0.7s linear infinite; filter:brightness(1.4) drop-shadow(0 0 24px #FFFFFF) drop-shadow(0 0 48px #39FF14) drop-shadow(0 0 78px #48E828) drop-shadow(0 0 112px #39FF14); }
+#loginPage .login-links { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+#loginPage .login-links button { position:relative; background:#313E4E; border:1px solid rgba(142, 155, 174, 0.22); color:#F3F6FA; font-size:13.5px; font-weight:700; border-radius:11px !important; padding:13px 12px; overflow:visible !important; }
+#loginPage .login-links button:hover { background:#3B4B5F; color:#FFFFFF; }
 #loginPage .login-links button:first-child { grid-column:1 / -1; }
-#loginPageError { color:#ffb4ab; min-height:20px; margin:12px 0 0; font-size:14px; }
+#loginPage .login-links button.jk-green-ring-btn { border-radius:11px !important; }
+#loginPage .login-links button.jk-green-ring-btn::before { border-radius:16px !important; }
+#loginPageError { color:#fda4af; min-height:20px; margin:12px 0 0; font-size:13px; text-align:center; }
+
+.jk-green-ring-btn {
+  position: relative !important;
+  z-index: 2 !important;
+  background: #0A2412 !important;
+  color: #FFFFFF !important;
+  border: 2.5px solid #48E828 !important;
+  border-radius: 999px !important;
+  overflow: visible !important;
+  box-shadow: 0 0 32px rgba(57, 255, 20, 0.95), 0 0 60px rgba(72, 232, 40, 0.6), inset 0 0 20px rgba(72, 232, 40, 0.45) !important;
+}
+.jk-green-ring-btn::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 999px;
+  padding: 6.5px;
+  background: conic-gradient(
+    from var(--jk-green-angle),
+    rgba(57, 255, 20, 0.16) 0deg,
+    rgba(57, 255, 20, 0.16) 272deg,
+    #39FF14 306deg,
+    #48E828 336deg,
+    #FFFFFF 354deg,
+    #39FF14 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  filter: brightness(1.35) drop-shadow(0 0 20px #FFFFFF) drop-shadow(0 0 42px #39FF14) drop-shadow(0 0 70px #48E828) drop-shadow(0 0 100px #39FF14);
+  animation: jkSpinGreenRing 0.9s linear infinite;
+  pointer-events: none;
+}
+
+/* Financial Year Action Buttons: CLOSE YEAR (Neon Green) & RESTORE / UNDO YEAR (Neon Red) */
+@property --jk-neon-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes jkSpinNeonBorder {
+  0% { --jk-neon-angle: 0deg; }
+  100% { --jk-neon-angle: 360deg; }
+}
+.jk-fy-btn {
+  position: relative !important;
+  z-index: 2 !important;
+  padding: 6px 13px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid transparent !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.6px !important;
+  color: #FFFFFF !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  overflow: visible !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.jk-fy-btn:hover {
+  transform: scale(1.02);
+}
+.jk-fy-btn::before {
+  display: none;
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  padding: 5px;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.jk-fy-btn.is-active-anim::before {
+  display: block;
+  animation: jkSpinNeonBorder 0.7s linear infinite;
+}
+.jk-close-neon {
+  background: #082412 !important;
+  border-color: rgba(44, 255, 5, 0.5) !important;
+  box-shadow: 0 0 10px rgba(44, 255, 5, 0.3) !important;
+}
+.jk-close-neon.is-active-anim {
+  box-shadow: 0 0 28px rgba(44, 255, 5, 0.9), 0 0 52px rgba(34, 197, 94, 0.55), inset 0 0 16px rgba(44, 255, 5, 0.4) !important;
+}
+.jk-close-neon::before {
+  background: conic-gradient(
+    from var(--jk-neon-angle),
+    rgba(44, 255, 5, 0.16) 0deg,
+    #22c55e 220deg,
+    #86efac 310deg,
+    #ffffff 345deg,
+    #22c55e 360deg
+  );
+  filter: drop-shadow(0 0 14px #FFFFFF) drop-shadow(0 0 28px #2CFF05) drop-shadow(0 0 54px #22c55e);
+}
+.jk-restore-neon {
+  background: #3B070B !important;
+  border-color: rgba(255, 42, 42, 0.55) !important;
+  box-shadow: 0 0 10px rgba(255, 42, 42, 0.32) !important;
+}
+.jk-restore-neon.is-active-anim {
+  box-shadow: 0 0 28px rgba(255, 42, 42, 0.9), 0 0 52px rgba(255, 42, 42, 0.55), inset 0 0 16px rgba(255, 42, 42, 0.4) !important;
+}
+.jk-restore-neon::before {
+  background: conic-gradient(
+    from var(--jk-neon-angle),
+    rgba(255, 42, 42, 0.16) 0deg,
+    #ff2a2a 220deg,
+    #ff8585 310deg,
+    #ffffff 345deg,
+    #ff2a2a 360deg
+  );
+  filter: drop-shadow(0 0 14px #FFFFFF) drop-shadow(0 0 28px #FF2A2A) drop-shadow(0 0 54px #ff2a2a);
+}
+
 body:not(.login-locked) #loginPage { display:none !important; }
 /* Login overlays remain visible while the app shell is locked */
 body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #loginRegisterModal[style*="display: flex"], body.login-locked #modernInputModal[style*="display: flex"] { display:flex !important; }
@@ -361,6 +513,31 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
 #modernInputModal .md-cancel{background:#475569}#modernInputModal .md-ok{background:linear-gradient(135deg,#0d9488,#16a34a)}
 #modernInputModal .md-error{min-height:20px;color:#fda4af;font-size:13px;margin:10px 0 0;text-align:center}
 #ownerLoginModal .modal-content,#modalMpin .modal-content,#yearOwnerNoticeModal .modal-content{border-radius:22px!important;padding:24px!important;box-shadow:0 22px 70px rgba(0,0,0,.28)!important}
+#ownerLoginModal button[onclick="submitOwnerLogin()"].is-logging-in{
+  position:relative !important;
+  z-index:2 !important;
+  background:#0A2412 !important;
+  color:#FFFFFF !important;
+  border:2.5px solid #48E828 !important;
+  border-radius:999px !important;
+  overflow:visible !important;
+  box-shadow:0 0 36px rgba(57, 255, 20, 0.95), 0 0 64px rgba(72, 232, 40, 0.6), inset 0 0 22px rgba(72, 232, 40, 0.48) !important;
+}
+#ownerLoginModal button[onclick="submitOwnerLogin()"].is-logging-in::before{
+  display:block;
+  content:"";
+  position:absolute;
+  inset:-8px;
+  border-radius:999px;
+  padding:6.5px;
+  background:conic-gradient(from var(--jk-green-angle), rgba(57, 255, 20, 0.16) 0deg, rgba(57, 255, 20, 0.16) 272deg, #39FF14 306deg, #48E828 336deg, #FFFFFF 354deg, #39FF14 360deg);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  filter:brightness(1.4) drop-shadow(0 0 24px #FFFFFF) drop-shadow(0 0 48px #39FF14) drop-shadow(0 0 78px #48E828) drop-shadow(0 0 112px #39FF14);
+  animation:jkSpinGreenRing 0.7s linear infinite;
+  pointer-events:none;
+}
 #ownerLoginModal input,#modalMpin input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #b8c5d3;font-size:18px;letter-spacing:3px}
 #farmOtpModal .farm-otp-card{padding:25px!important;box-shadow:0 25px 75px rgba(0,0,0,.55)!important}
 #farmOtpModal .otp-actions button{min-height:48px}
@@ -380,24 +557,27 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
 <body class="login-locked">
 <div id="loginPage" aria-label="Owner Login">
  <div class="login-card">
-  <div class="login-brand">🌾 J K Rao Farms</div>
+  <div class="login-brand-wrap"><div class="login-brand">J K RAO FARMS</div></div>
   <p class="login-sub">Owner Secure Login</p>
+  <p class="login-desc">Enter your registered email and 6-digit MPIN</p>
   <label for="loginPageEmail">Registered Email</label>
   <input id="loginPageEmail" type="email" autocomplete="username" placeholder="તમારું Email દાખલ કરો">
-  <label for="loginPageMpin">6 Digit MPIN</label>
+  <label for="loginPageMpin">6-Digit MPIN</label>
   <input id="loginPageMpin" type="password" maxlength="6" inputmode="numeric" autocomplete="current-password" placeholder="••••••">
-  <button class="login-main" id="loginPageButton" type="button" onclick="loginPageSubmit()">LOGIN</button>
+  <div class="login-btn-wrap">
+   <button class="login-main" id="loginPageButton" type="button" onclick="loginPageSubmit()">LOGIN</button>
+  </div>
   <div class="login-links">
-   <button type="button" onclick="openLoginRegisterForm()">New Registration</button>
-   <button type="button" onclick="loginPageForgotEmail()">Forgot Email</button>
-   <button type="button" onclick="loginPageForgotMpin()">Forgot MPIN</button>
+   <button type="button" onclick="triggerBtnRing(this, openLoginRegisterForm)">New Registration</button>
+   <button type="button" onclick="triggerBtnRing(this, loginPageForgotEmail)">Forgot Email</button>
+   <button type="button" onclick="triggerBtnRing(this, loginPageForgotMpin)">Forgot MPIN</button>
   </div>
   <p id="loginPageError"></p>
  </div>
 </div>
 <!-- Time & Update Status Banner -->
 <div style="background: #1abc9c; color: #000; text-align: center; font-size: 14px; padding: 6px; font-weight: bold;">
-  🚀 છેલ્લું અપડેટ: <span id="auto-timestamp">25/11/2026 -  00:30   IST</span>
+  🚀 છેલ્લું અપડેટ: <span id="auto-timestamp">24/11/2026 -  23:50   IST</span>
 </div>
 
 <div class="header-bar">
@@ -444,8 +624,8 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
       <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 12px;">
         <label for="dashboardYearFilter" style="margin:0;color:#aebbd0;font-size:12px;">વર્ષ પસંદ કરો:</label>
         <select id="dashboardYearFilter" onchange="updateDashboard()" style="width:auto;min-width:125px;padding:6px 10px;border-radius:8px;background:#26364d;color:#fff;border:1px solid #60758f;font-weight:bold;"></select>
-        <button id="closeYearButton" type="button" onclick="confirmCloseYear()" style="display:none;background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-weight:bold;cursor:pointer;">🔒 CLOSE YEAR</button>
-        <button id="undoYearButton" type="button" onclick="confirmUndoCloseYear()" style="display:none;background:#d97706;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-weight:bold;cursor:pointer;">↩ UNDO CLOSE</button>
+        <button id="closeYearButton" class="jk-fy-btn jk-close-neon" type="button" onclick="confirmCloseYear()" style="display:none;">🔒 CLOSE YEAR &rsaquo;</button>
+        <button id="undoYearButton" class="jk-fy-btn jk-restore-neon" type="button" onclick="confirmUndoCloseYear()" style="display:none;">↩ RESTORE YEAR &rsaquo;</button>
         <button id="ownerApprovalButton" type="button" onclick="openOwnerApprovals()" style="display:none;background:#1d4ed8;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-weight:bold;cursor:pointer;">👥 OWNER APPROVAL</button>
       </div>
       <div class="main-year-label" id="dashYearLabel">વર્ષ (2026-27)</div>
@@ -513,7 +693,7 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
         <div class="form-group">
           <label>👤 Bill To / નામ (માલિક):</label>
           <select id="sBillOwner" class="ownerList" required></select>
-          <button type="button" class="btn-action-pill" onclick="openMasterModal('Bhagiya_Master')"><span class="icon-red">👥</span> ભાગીદાર રેકોર્ડ (અપડેટ કરો)</button>
+          
         </div>
 
         <div class="flex-row">
@@ -524,12 +704,12 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
           <div class="form-group">
             <label>👤 ભાગીદાર:</label>
             <select id="sBhagiya" class="bhagiyaList" required onchange="updatePartnerSummary('Sales'); updateCategoryBalance('Sales');"></select>
-            <button type="button" class="btn-action-pill" onclick="openMasterModal('Bhagiya_Master')"><span class="icon-red">👥</span> ભાગીદાર રેકોર્ડ (અપડેટ કરો)</button>
+            
           </div>
           <div class="form-group">
             <label>🛒 ખરીદનાર (વેપારી):</label>
             <select id="sVepari" class="vepariList" required></select>
-            <button type="button" class="btn-action-pill" onclick="openMasterModal('Merchant_Master')"><span class="icon-red">🛒</span> વેપારી રેકોર્ડ (અપડેટ કરો)</button>
+            
           </div>
         </div>
         <hr style="margin:10px 0;">
@@ -608,12 +788,12 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
           <div class="form-group">
             <label>👤 ભાગીદાર:</label>
             <select id="mBhagiya" class="bhagiyaList" required onchange="updatePartnerSummary('Med'); updateCategoryBalance('Med');"></select>
-            <button type="button" class="btn-action-pill" onclick="openMasterModal('Bhagiya_Master')"><span class="icon-red">👥</span> ભાગીદાર રેકોર્ડ (અપડેટ કરો)</button>
+            
           </div>
           <div class="form-group">
             <label>🏬 દુકાન / વેપારી:</label>
             <select id="mVepari" required></select>
-            <button type="button" class="btn-action-pill" onclick="openMasterModal('Merchant_Master')"><span class="icon-red">🛒</span> વેપારી રેકોર્ડ (અપડેટ કરો)</button>
+            
           </div>
         </div>
         <hr style="margin:10px 0;">
@@ -709,12 +889,12 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
           <div class="form-group">
             <label>👤 ભાગીદાર:</label>
             <select id="fBhagiya" class="bhagiyaList" required onchange="updatePartnerSummary('Fert'); updateCategoryBalance('Fert');"></select>
-            <button type="button" class="btn-action-pill" onclick="openMasterModal('Bhagiya_Master')"><span class="icon-red">👥</span> ભાગીદાર રેકોર્ડ (અપડેટ કરો)</button>
+            
           </div>
           <div class="form-group">
             <label>🏬 વેપારી:</label>
             <select id="fVepari" class="fertVepariList" required></select>
-            <button type="button" class="btn-action-pill" onclick="openMasterModal('Merchant_Master')"><span class="icon-red">🛒</span> વેપારી રેકોર્ડ (અપડેટ કરો)</button>
+            
           </div>
         </div>
         <hr style="margin:10px 0;">
@@ -805,7 +985,7 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
           <div class="form-group">
             <label>👤 ભાગીદાર:</label>
             <select id="tBhagiya" class="bhagiyaList" required onchange="updatePartnerSummary('Trac');"></select>
-            <button type="button" class="btn-action-pill" onclick="openMasterModal('Bhagiya_Master')"><span class="icon-red">👥</span> ભાગીદાર રેકોર્ડ (અપડેટ કરો)</button>
+            
           </div>
         </div>
         <hr style="margin:10px 0;">
@@ -879,7 +1059,7 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
           <div class="form-group">
             <label>👤 ઉપાડ લેનાર:</label>
             <select id="uBhagiya" class="bhagiyaList" required></select>
-            <button type="button" class="btn-action-pill" onclick="openMasterModal('Bhagiya_Master')"><span class="icon-red">👥</span> ભાગીદાર રેકોર્ડ (અપડેટ કરો)</button>
+            
           </div>
           <div class="form-group">
             <label>📌 એન્ટ્રી પ્રકાર:</label>
@@ -1141,13 +1321,34 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
 </div>
 
 <div id="yearOwnerNoticeModal" class="modal" style="display:none;z-index:10050;align-items:center;justify-content:center;">
-  <div class="modal-content" style="max-width:460px;width:94%;text-align:left;border-radius:16px;padding:20px;max-height:82vh;overflow:auto;">
-    <div style="font-size:30px;text-align:center">🌾</div>
-    <h3 style="margin:8px 0;color:#1f5134;text-align:center">નવું નાણાકીય વર્ષ શરૂ થયું છે</h3>
-    <p style="color:#4b5563;line-height:1.5;text-align:center">આગળ ચાલુ રાખવાના ભાગીદારો પસંદ કરો. પસંદ કરેલા ભાગીદારો જ નવા વર્ષમાં સેવ થશે.</p>
-    <div style="display:flex;gap:8px;margin:10px 0"><button type="button" onclick="toggleYearPartnerSelection(true)" style="flex:1">બધા પસંદ કરો</button><button type="button" onclick="toggleYearPartnerSelection(false)" style="flex:1">બધા દૂર કરો</button></div>
-    <div id="yearPartnerSelectionList" style="max-height:300px;overflow:auto;border:1px solid #d5dfd8;border-radius:10px;padding:8px"></div>
-    <div style="display:flex;gap:8px;margin-top:14px"><button type="button" onclick="saveYearPartnerSelection()" style="flex:1;background:#16834a;color:#fff;border:0;border-radius:9px;padding:11px;font-weight:700">પસંદ કરેલા સેવ કરો</button><button type="button" onclick="handleYearOwnerNotice(false)" style="background:#64748b;color:#fff;border:0;border-radius:9px;padding:11px">ખાલી રાખો</button></div>
+  <div class="modal-content" style="max-width:440px;width:94%;text-align:center;border-radius:24px;padding:24px 20px;max-height:88vh;overflow:auto;background:radial-gradient(circle at 50% 15%, rgba(229,185,70,0.16), rgba(18,8,11,0.99) 70%);color:#FFFDF8;border:2px solid #E5B946;box-shadow:0 0 28px rgba(229,185,70,0.38), 0 22px 60px rgba(0,0,0,0.9);">
+    <div style="text-align:center;margin-bottom:6px;">
+      <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 0 8px rgba(243,198,79,0.55));">
+        <path d="M32 6L52 14V31C52 44.5 43.4 54.6 32 59C20.6 54.6 12 44.5 12 31V14L32 6Z" stroke="#F3C64F" stroke-width="2.5" fill="#1E0E11"/>
+        <path d="M32 16V48" stroke="#F3C64F" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M32 22C27 20 24 22 23 26C27 27 30 25 32 22Z" fill="#F3C64F"/>
+        <path d="M32 22C37 20 40 22 41 26C37 27 34 25 32 22Z" fill="#F3C64F"/>
+        <path d="M32 30C27 28 24 30 23 34C27 35 30 33 32 30Z" fill="#F3C64F"/>
+        <path d="M32 30C37 28 40 30 41 34C37 35 34 33 32 30Z" fill="#F3C64F"/>
+        <path d="M32 38C27.5 36.5 25 38.5 24 42C27.5 43 30 41 32 38Z" fill="#F3C64F"/>
+        <path d="M32 38C36.5 36.5 39 38.5 40 42C36.5 43 34 41 32 38Z" fill="#F3C64F"/>
+      </svg>
+    </div>
+    <div style="font-size:18px;font-weight:900;letter-spacing:2px;color:#F3C64F;margin-bottom:8px;">🎗️ REMINDER 🎗️</div>
+    <h3 style="margin:4px 0 12px;color:#FFFDF8;font-size:17px;font-weight:700;line-height:1.45;">👈 નવા વર્ષ માટે ભાગીદાર સિલેક્ટ કરો.</h3>
+    <div style="display:flex;gap:8px;margin:8px 0 10px;">
+      <button type="button" onclick="toggleYearPartnerSelection(true)" style="flex:1;background:#261217;color:#F3C64F;border:1px solid rgba(229,185,70,0.5);border-radius:8px;padding:7px;font-weight:700;font-size:12px;cursor:pointer;">[✓] બધા પસંદ</button>
+      <button type="button" onclick="toggleYearPartnerSelection(false)" style="flex:1;background:#261217;color:#C7B299;border:1px solid rgba(229,185,70,0.35);border-radius:8px;padding:7px;font-weight:700;font-size:12px;cursor:pointer;">[ ] બધા દૂર</button>
+    </div>
+    <div id="yearPartnerSelectionList" style="max-height:205px;overflow:auto;border:1px solid rgba(229,185,70,0.45);border-radius:12px;padding:8px;background:#160A0D;text-align:left;"></div>
+    <div style="margin:12px 0 10px;font-size:15px;font-weight:800;color:#F3C64F;letter-spacing:0.4px;">જૂના ચાલુ રાખવા સિલેક્ટ કરો</div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button type="button" onclick="saveYearPartnerSelection()" style="flex:1;background:#082412;color:#fff;border:2px solid #22c55e;border-radius:999px;padding:10px 8px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 0 16px rgba(44,255,5,0.4);">ચાલુ રાખો.</button>
+      <button type="button" onclick="openNewBhagiyaMasterFromReminder()" style="flex:1;background:#2B1606;color:#FFFDF8;border:2px solid #F3C64F;border-radius:999px;padding:10px 8px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 0 14px rgba(243,198,79,0.35);">નવા ઉમેરો</button>
+    </div>
+    <div style="margin-top:11px;">
+      <button type="button" onclick="pauseYearReminderLater()" style="width:100%;background:#3B070B;color:#fff;border:2px solid #ff2a2a;border-radius:999px;padding:10px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 0 16px rgba(255,42,42,0.45);">પછી થી</button>
+    </div>
   </div>
 </div>
   </div>
@@ -1185,13 +1386,73 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
   function ownerPhotoKey(){return 'jk_rao_farms_owner_photo_'+String(getSavedOwnerEmail()||'').toLowerCase();}
   function loadOwnerProfilePhoto(){const img=document.getElementById('ownerProfileImage'),initial=document.getElementById('ownerProfileInitial');if(!img||!initial)return;try{const src=localStorage.getItem(ownerPhotoKey());if(src){img.src=src;img.style.display='block';initial.style.display='none';}else{img.removeAttribute('src');img.style.display='none';initial.style.display='block';}}catch(e){}}
   function saveOwnerProfilePhoto(input){const file=input&&input.files&&input.files[0];if(!file)return;if(!/^image\//.test(file.type))return alert('માત્ર ફોટો ફાઇલ પસંદ કરો.');const reader=new FileReader();reader.onload=function(){const im=new Image();im.onload=function(){const canvas=document.createElement('canvas'),max=320,scale=Math.min(1,max/Math.max(im.width,im.height));canvas.width=Math.round(im.width*scale);canvas.height=Math.round(im.height*scale);canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',0.78);try{localStorage.setItem(ownerPhotoKey(),data);loadOwnerProfilePhoto();}catch(e){alert('ફોટો સાચવી શકાયો નથી. નાનો ફોટો પસંદ કરો.');}};im.src=reader.result;};reader.readAsDataURL(file);input.value='';}
-  function logoutOwnerNow(){if(!confirm('શું તમે Logout કરવા માંગો છો?'))return;const old=ADMIN_VERIFICATION_TOKEN;ADMIN_VERIFICATION_TOKEN='';try{localStorage.removeItem(OWNER_SESSION_KEY);}catch(e){}setCurrentOwnerName('');if(old)appPost({action:'logoutOwnerSession',adminToken:old}).catch(()=>{});document.body.classList.add('login-locked');const pg=document.getElementById('loginPage');if(pg)pg.style.display='flex';const em=document.getElementById('loginPageEmail');if(em)em.value='';const pin=document.getElementById('loginPageMpin');if(pin)pin.value='';}
+  function logoutOwnerNow(){const lBtn=document.getElementById('ownerLogoutButton');if(lBtn)lBtn.classList.add('jk-green-ring-btn');if(!confirm('શું તમે Logout કરવા માંગો છો?')){if(lBtn)lBtn.classList.remove('jk-green-ring-btn');return;}const old=ADMIN_VERIFICATION_TOKEN;ADMIN_VERIFICATION_TOKEN='';try{localStorage.removeItem(OWNER_SESSION_KEY);}catch(e){}setCurrentOwnerName('');if(old)appPost({action:'logoutOwnerSession',adminToken:old}).catch(()=>{});setTimeout(()=>{if(lBtn)lBtn.classList.remove('jk-green-ring-btn');document.body.classList.add('login-locked');const pg=document.getElementById('loginPage');if(pg)pg.style.display='flex';const em=document.getElementById('loginPageEmail');if(em)em.value='';const pin=document.getElementById('loginPageMpin');if(pin)pin.value='';},250);}
   function getSavedOwnerEmail(){try{const x=JSON.parse(localStorage.getItem(OWNER_SESSION_KEY)||'null');return x&&x.email?String(x.email):'';}catch(e){return '';}}
   function clearOwnerSession(){ const old=ADMIN_VERIFICATION_TOKEN; ADMIN_VERIFICATION_TOKEN=''; setCurrentOwnerName(''); try{localStorage.removeItem(OWNER_SESSION_KEY);}catch(e){} if(old) appPost({action:'logoutOwnerSession',adminToken:old}).catch(()=>{}); }
   function unlockFarmApp(){document.body.classList.remove('login-locked');const pg=document.getElementById('loginPage');if(pg)pg.style.display='none';}
   function restoreOwnerSession(){ /* SECURITY/UI FIX: never dismiss the login screen automatically. Always wait for explicit Email + MPIN entry. */ try{ const x=JSON.parse(localStorage.getItem(OWNER_SESSION_KEY)||'null'); if(x && x.expires && Number(x.expires)<=Date.now()) localStorage.removeItem(OWNER_SESSION_KEY); }catch(e){} ADMIN_VERIFICATION_TOKEN=''; document.body.classList.add('login-locked'); const pg=document.getElementById('loginPage'); if(pg) pg.style.display='flex'; }
   function refreshYearActionButtons(){ try{ if(typeof populateDashboardYearFilter==='function') populateDashboardYearFilter(); if(typeof updateDashboard==='function') updateDashboard(); }catch(e){ console.warn('Year action refresh:',e); } }
   let activeYearOwnerNotice='';
+  let pendingNewYearReminder='';
+  function hasBhagiyaEntryInYear(year){
+    const targetYr = String(year || '').trim();
+    if(!targetYr) return true;
+    const rows = Array.isArray(appData.Bhagiya_Master) ? appData.Bhagiya_Master : [];
+    return rows.some(r => {
+      const rYear = String((r && (r['વર્ષ'] || r['Year'])) || '').trim();
+      const name = String((r && (r['નામ'] || r['Name'] || r['નામ '])) || '').trim();
+      return rYear === targetYr && name !== '' && name !== 'નામ';
+    });
+  }
+  function getActiveOrPendingReminderYear(){
+    const yr = String(pendingNewYearReminder || activeYearOwnerNotice || '').trim();
+    if(!yr) return '';
+    if(hasBhagiyaEntryInYear(yr)){
+      pendingNewYearReminder = '';
+      activeYearOwnerNotice = '';
+      return '';
+    }
+    return yr;
+  }
+  function isNewYearReminderBlocked(){
+    return !!getActiveOrPendingReminderYear();
+  }
+  function enforceNewYearReminderOrAllow(onAllowed, targetYear){
+    const checkYr = normalizeYearCode(targetYear || getSelectedDashboardYear() || getActiveOrPendingReminderYear());
+    if(!checkYr || hasBhagiyaEntryInYear(checkYr)){
+      if(typeof onAllowed === 'function') return onAllowed();
+      return true;
+    }
+    showYearOwnerNotice(checkYr);
+    return false;
+  }
+  function openNewBhagiyaMasterFromReminder(){
+    const yr = String(activeYearOwnerNotice || pendingNewYearReminder || getYear(new Date().toISOString().slice(0,10))).trim();
+    if(yr) pendingNewYearReminder = yr;
+    activeYearOwnerNotice = '';
+    const remModal = document.getElementById('yearOwnerNoticeModal');
+    if(remModal) remModal.style.setProperty('display', 'none', 'important');
+    const selYear = document.getElementById('dashboardYearFilter');
+    if(selYear && yr && [...selYear.options].some(o => o.value === yr)){
+      selYear.value = yr;
+    }
+    alert('🔔 નવા વર્ષ (' + yr + ') માટે માલિક અને ખેડૂ બંને નવા વર્ષ માટે જરૂરી છે (સિલેક્ટ કરી ચાલુ રાખો યા નવા ઉમેરો)');
+    openMasterModal('Bhagiya_Master');
+    openAddMasterForm();
+    const addModal = document.getElementById('modalAddEditMaster');
+    if(addModal){
+      addModal.style.setProperty('z-index', '10090', 'important');
+      addModal.style.setProperty('display', 'flex', 'important');
+    }
+  }
+  function pauseYearReminderLater(){
+    const yr = String(activeYearOwnerNotice || pendingNewYearReminder || '').trim();
+    if(yr) pendingNewYearReminder = yr;
+    activeYearOwnerNotice = '';
+    const modal = document.getElementById('yearOwnerNoticeModal');
+    if(modal) modal.style.display = 'none';
+    alert('⏸️ રીમાઇન્ડર બંધ થાય છે. જ્યાં સુધી નવા વર્ષમાં ભાગ્યા એન્ટ્રી નહીં થાય ત્યાં સુધી નવા લોગિન અથવા નવી એન્ટ્રી વખતે આ Reminder આવશે.');
+  }
   function showYearOwnerNotice(year) {
   activeYearOwnerNotice = String(year || '').trim();
   const modal = document.getElementById('yearOwnerNoticeModal');
@@ -1250,8 +1511,86 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
 }
 
   function toggleYearPartnerSelection(checked){document.querySelectorAll('.year-partner-check').forEach(x=>x.checked=!!checked);}
-  function finishYearNotice(year){activeYearOwnerNotice='';const modal=document.getElementById('yearOwnerNoticeModal');if(modal)modal.style.display='none';const sel=document.getElementById('dashboardYearFilter');if(sel){if(![...sel.options].some(o=>o.value===year)){const op=document.createElement('option');op.value=year;op.textContent=year;sel.appendChild(op);}sel.value=year;updateDashboard();}}
-  function saveYearPartnerSelection(){const year=activeYearOwnerNotice;if(!year)return;const selected=[...document.querySelectorAll('.year-partner-check:checked')].map(x=>x.value);appPost({action:'acknowledgeYearNotice',year:year,continueExisting:true,selectedNames:selected}).then(res=>{finishYearNotice(year);alert((res.copiedCount||0)+' ભાગીદાર નવા વર્ષમાં સેવ થયા.');fetchData();}).catch(err=>alert('ભાગીદાર સેવ કરવામાં ભૂલ: '+err.message));}
+  function finishYearNotice(year){activeYearOwnerNotice='';pendingNewYearReminder='';const modal=document.getElementById('yearOwnerNoticeModal');if(modal)modal.style.display='none';const sel=document.getElementById('dashboardYearFilter');if(sel){if(![...sel.options].some(o=>o.value===year)){const op=document.createElement('option');op.value=year;op.textContent=year;sel.appendChild(op);}sel.value=year;updateDashboard();}}
+  function setSavingAnimation(btn, isSaving, savingText, originalText) {
+    if (!btn) return;
+    if (isSaving) {
+      if (originalText !== undefined && !btn.dataset.origHtml) {
+        btn.dataset.origHtml = originalText;
+      } else if (!btn.dataset.origHtml) {
+        btn.dataset.origHtml = btn.innerHTML;
+      }
+      btn.disabled = true;
+      btn.classList.add('is-logging-in', 'jk-green-ring-btn');
+      btn.style.setProperty('position', 'relative', 'important');
+      btn.style.setProperty('z-index', '3', 'important');
+      btn.style.setProperty('overflow', 'visible', 'important');
+      btn.innerHTML = `<span class="spin">⟳</span> <span>${savingText || 'સેવ થઈ રહ્યું છે...'}</span>`;
+    } else {
+      btn.disabled = false;
+      btn.classList.remove('is-logging-in', 'jk-green-ring-btn');
+      btn.style.removeProperty('position');
+      btn.style.removeProperty('z-index');
+      btn.style.removeProperty('overflow');
+      const restoreHtml = originalText !== undefined ? originalText : (btn.dataset.origHtml || '💾 સેવ કરો');
+      btn.innerHTML = restoreHtml;
+      delete btn.dataset.origHtml;
+    }
+  }
+
+  function saveYearPartnerSelection(){
+    const year = activeYearOwnerNotice;
+    if(!year) return;
+    const contBtn = document.querySelector('#yearOwnerNoticeModal button[onclick="saveYearPartnerSelection()"]');
+    const origBtnHtml = contBtn ? contBtn.innerHTML : 'ચાલુ રાખો.';
+    setSavingAnimation(contBtn, true, 'સેવ થઈ રહ્યું છે...', origBtnHtml);
+    const selected = [...document.querySelectorAll('.year-partner-check:checked')].map(x => String(x.value || '').trim()).filter(Boolean);
+    if (selected.length === 0) {
+      setSavingAnimation(contBtn, false, '', origBtnHtml);
+      alert('⚠️ કૃપા કરીને નવા વર્ષ માટે જૂના ચાલુ રાખવા માલિક અને ખેડૂ સિલેક્ટ કરો');
+      return;
+    }
+    appPost({action:'acknowledgeYearNotice', year:year, continueExisting:true, selectedNames:selected})
+      .then(res => {
+        setSavingAnimation(contBtn, false, '', origBtnHtml);
+        finishYearNotice(year);
+        alert((res.copiedCount || selected.length || 0) + ' ભાગીદાર નવા વર્ષમાં સેવ થયા.');
+        fetchData();
+      })
+      .catch(async () => {
+        try {
+          const start = parseInt(year.split('-')[0], 10);
+          const prev = !isNaN(start) ? ((start - 1) + '-' + String(start).slice(-2)) : '';
+          const prevRows = (appData.Bhagiya_Master || []).filter(r => String(r['વર્ષ'] || r['Year'] || '').trim() === prev);
+          let savedCount = 0;
+          for (const nm of selected) {
+            const srcRow = prevRows.find(r => String(r['નામ'] || r['Name'] || '').trim().toLowerCase() === nm.toLowerCase()) || {};
+            const phone = String(srcRow['મોબાઈલ'] || srcRow['Phone'] || '').trim();
+            const email = String(srcRow['Email'] || srcRow['E-mail'] || '').trim();
+            const add = String(srcRow['ગામ'] || srcRow['Address'] || srcRow['ગામ / સરનામું'] || '').trim();
+            const role = String(srcRow['Roll'] || srcRow['રોલ'] || srcRow['Role'] || 'ખેડૂ').trim();
+            await _nativeFetch(SCRIPT_URL, {
+              method: 'POST',
+              body: JSON.stringify({
+                action: 'saveBhagiya',
+                adminToken: ADMIN_VERIFICATION_TOKEN,
+                rowValues: [year, nm, phone, email, add, role],
+                originalName: '',
+                originalYear: year
+              })
+            }).then(r => r.json());
+            savedCount++;
+          }
+          setSavingAnimation(contBtn, false, '', origBtnHtml);
+          finishYearNotice(year);
+          alert(savedCount + ' ભાગીદાર નવા વર્ષ (' + year + ') માં સેવ થયા.');
+          fetchData();
+        } catch (err2) {
+          setSavingAnimation(contBtn, false, '', origBtnHtml);
+          alert('ભાગીદાર સેવ કરવામાં ભૂલ: ' + (err2 && err2.message ? err2.message : err2));
+        }
+      });
+  }
   function handleYearOwnerNotice(yes){const year=activeYearOwnerNotice;if(!year)return;if(!yes){appPost({action:'acknowledgeYearNotice',year:year,continueExisting:true,selectedNames:[]}).then(()=>finishYearNotice(year)).catch(err=>alert('સૂચના સાચવવામાં ભૂલ: '+err.message));return;}saveYearPartnerSelection();}
   const _nativeFetch = window.fetch.bind(window);
   window.fetch = function(url, options) {
@@ -1346,21 +1685,47 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
     }
   }
 
-  function fetchData() {
+  function forceSyncWithSheet() {
+    if (!ADMIN_VERIFICATION_TOKEN) return Promise.resolve();
+    return fetchData(true);
+  }
+
+  function fetchData(forceSync) {
     let icon = document.getElementById("refreshIcon");
     if(icon) icon.className = "spin";
     if(!ADMIN_VERIFICATION_TOKEN){ if(icon) icon.className=""; return; }
-    return appPost({action:'getData',adminToken:ADMIN_VERIFICATION_TOKEN})
+    const syncUrl = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + '_ts=' + Date.now();
+    return _nativeFetch(syncUrl, {
+      method: 'POST',
+      cache: 'no-store',
+      body: JSON.stringify({
+        action: 'getData',
+        adminToken: ADMIN_VERIFICATION_TOKEN,
+        forceSync: true,
+        _ts: Date.now()
+      })
+    }).then(r => r.json()).then(res => {
+      if (!res || res.status !== 'success') throw new Error((res && res.message) || 'પ્રક્રિયા નિષ્ફળ.');
+      return res;
+    })
       .then(res => {
         appData = (res && res.data) ? res.data : {};
         const ap=document.getElementById('ownerApprovalButton'); if(ap) ap.style.display=(appData.__isMasterOwner && Number(appData.__pendingOwnerCount||0)>0)?'inline-block':'none'; 
+        Array.from(LOCAL_CLOSED_YEARS).forEach(y => {
+          if (!isYearActuallyClosedInSheetData(y)) {
+            LOCAL_CLOSED_YEARS.delete(y);
+          }
+        });
+        persistLocalClosedYears();
         populateData();
         populateDashboardYearFilter();
         updateDashboard();
-        renderGallery(); 
-        renderBillRecordTable();
         populateBillRecordFilters(); 
         ['Sales', 'Med', 'Fert', 'Trac', 'Upad'].forEach(t => renderTable(t));
+        renderGallery();
+        renderBillRecordTable();
+        if (typeof filterBillRecordTable === 'function') filterBillRecordTable();
+        if (typeof filterGallery === 'function' && document.getElementById('searchGallery')?.value) filterGallery();
         if(icon) icon.className = "";
       })
       .catch(err => { 
@@ -1437,9 +1802,9 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
     document.querySelectorAll('.nav button').forEach(el => el.classList.remove('active'));
     document.getElementById('form' + tab).classList.add('active');
     document.getElementById('tab' + tab).classList.add('active');
-    if(tab === 'Dash') updateDashboard();
-    if(tab === 'Gallery') renderGallery();
-    if(tab === 'BillRec') renderBillRecordTable();
+    if(tab === 'Dash') { updateDashboard(); if (ADMIN_VERIFICATION_TOKEN) forceSyncWithSheet(); }
+    if(tab === 'Gallery') { renderGallery(); if (ADMIN_VERIFICATION_TOKEN) forceSyncWithSheet(); }
+    if(tab === 'BillRec') { renderBillRecordTable(); if (ADMIN_VERIFICATION_TOKEN) forceSyncWithSheet(); }
     
     if(tab !== 'Dash' && tab !== 'Gallery' && tab !== 'BillRec') {
       backToChoice(tab);
@@ -1465,6 +1830,17 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
     if(choiceDiv) choiceDiv.style.display = 'none';
 
     if(subType === 'New') {
+      const dashSelYear = normalizeYearCode(getSelectedDashboardYear());
+      if (isFinancialYearClosed(dashSelYear)) {
+        alert('🔒 Dashboard માં પસંદ કરેલ વર્ષ (' + dashSelYear + ') બંધ છે! નવી એન્ટ્રી થઈ શકશે નહીં — માત્ર રેકોર્ડ જોઈ શકાય છે.');
+        if (choiceDiv) choiceDiv.style.display = 'flex';
+        return;
+      }
+      if (dashSelYear && !hasBhagiyaEntryInYear(dashSelYear)) {
+        showYearOwnerNotice(dashSelYear);
+        if (choiceDiv) choiceDiv.style.display = 'flex';
+        return;
+      }
       if(contentNew) contentNew.style.display = 'block';
       if(contentView) contentView.style.display = 'none';
       if(tabName === 'Upad') {
@@ -1626,6 +2002,60 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
       cursor = segmentEnd;
     }
     return {interest:total, days:totalDays};
+  }
+
+  function getRowInterestAmountVal(row) {
+    if (!row || typeof row !== 'object') return 0;
+    const keys = ['વ્યાજ રકમ', 'ગણતરી કરેલ વ્યાજ રકમ', 'વ્યાજ', 'Interest', 'Interest Amount'];
+    for (const k of keys) {
+      if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') {
+        const n = parseFloat(String(row[k]).replace(/[₹,\s]/g, ''));
+        if (Number.isFinite(n)) return n;
+      }
+    }
+    return 0;
+  }
+
+  function computeUpadRowTotalOutstanding(row) {
+    if (!row || typeof row !== 'object') return 0;
+    const yr = normalizeYearCode(getRowFinancialYear(row) || getSelectedDashboardYear());
+    const lenaName = String(row['ઉપાડ લેનાર'] || row['ભાગીદાર'] || row['ખેડૂનું નામ'] || '').trim().toLowerCase();
+
+    const parseNum = (v) => {
+      if (v === undefined || v === null || v === '') return 0;
+      const n = parseFloat(String(v).replace(/[₹,\s]/g, '').replace(/[^0-9.\-]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    const matchYear = (r) => {
+      if (!yr) return true;
+      const rYr = normalizeYearCode(getRowFinancialYear(r));
+      return !rYr || rYr === yr;
+    };
+    const matchName = (r, keys) => {
+      if (!lenaName) return true;
+      const n = String(keys.map(k => r[k]).find(v => v !== undefined && v !== null && String(v).trim() !== '') || '').trim().toLowerCase();
+      return !n || n === lenaName;
+    };
+
+    const sumBy = (rows, keys, nameKeys) => (rows || []).reduce((acc, r) => {
+      if (!r || typeof r !== 'object' || !matchYear(r) || !matchName(r, nameKeys)) return acc;
+      const val = keys.map(k => r[k]).find(v => v !== undefined && v !== null && String(v).trim() !== '');
+      return acc + parseNum(val);
+    }, 0);
+
+    const farmerSales = sumBy(appData.Sales_Ledger, ['ખેડૂ રકમ','ખેડૂત રકમ','ખેડૂ_રકમ','ખેડૂત_રકમ'], ['ભાગીદાર','ખેડૂનું નામ']);
+    const upadCredit = sumBy(appData.Upad_Ledger, ['જમા (Credit)','જમા','Credit'], ['ઉપાડ લેનાર','ભાગીદાર','ખેડૂનું નામ']);
+    const upadDebit = sumBy(appData.Upad_Ledger, ['ઉપાડ (Debit)','ઉપાડ','Debit'], ['ઉપાડ લેનાર','ભાગીદાર','ખેડૂનું નામ']);
+    const interest = sumBy(appData.Upad_Ledger, ['વ્યાજ રકમ','ગણતરી કરેલ વ્યાજ રકમ','વ્યાજ','Interest','Interest Amount'], ['ઉપાડ લેનાર','ભાગીદાર','ખેડૂનું નામ']);
+    const openingBalance = parseNum(row['પાછલી બાકી રકમ'] ?? row['પાછલી_બાકી_રકમ'] ?? row['Previous Balance'] ?? 0) ||
+      sumBy(appData.Upad_Ledger, ['પાછલી બાકી રકમ'], ['ઉપાડ લેનાર','ભાગીદાર','ખેડૂનું નામ']);
+    const medicineFarmer = sumBy(appData.Pesticide_Items, ['ખેડૂ રકમ','ખેડૂત રકમ','ખેડૂ_રકમ','ખેડૂત_રકમ'], ['ખેડૂનું નામ','ભાગીદાર']);
+    const fertilizerFarmer = sumBy(appData.Fertilizer_Items, ['ખેડૂ રકમ','ખેડૂત રકમ','ખેડૂ_રકમ','ખેડૂત_રકમ'], ['ખેડૂનું નામ','ભાગીદાર']);
+    const tractorFarmer = sumBy(appData.Tractor_Expense, ['ભાગિયાનો ખર્ચ','ખેડૂ રકમ','ખેડૂત રકમ','ખેડૂ_રકમ'], ['ભાગીદાર','ખેડૂનું નામ']);
+
+    const totalDeduction = upadDebit + tractorFarmer + medicineFarmer + fertilizerFarmer + interest;
+    return farmerSales + upadCredit - totalDeduction + openingBalance;
   }
 
   function populateInterestFarmerList() {
@@ -1931,19 +2361,31 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
       if(sheetKey === "Bhagiya_Master" && email && !/^\S+@\S+\.\S+$/.test(email)) return alert("યોગ્ય Email દાખલ કરો.");
       let rowValues = (sheetKey === 'Bhagiya_Master') ? [(document.getElementById('dashboardYearFilter')?.value || getYear(new Date())), name, phone, email, add, document.getElementById("mRollInput").value] : [name, phone, add, document.getElementById("mCategoryInput").value];
 
+      const mSaveBtn = document.querySelector('#modalAddEditMaster button[onclick="saveMasterRecordData()"]');
+      const mSaveOrig = mSaveBtn ? mSaveBtn.innerHTML : 'સેવ કરો';
+      setSavingAnimation(mSaveBtn, true, 'સેવ થઈ રહ્યું છે...', mSaveOrig);
       fetch(SCRIPT_URL, {
         method: "POST",
         body: JSON.stringify({ action: actionName, rowValues: rowValues, originalName: origName, originalYear: (document.getElementById('dashboardYearFilter')?.value || getYear(new Date())) })
       })
       .then(res => res.json())
       .then(result => {
+        setSavingAnimation(mSaveBtn, false, '', mSaveOrig);
         if(!result || result.status !== 'success') throw new Error((result && result.message) || 'રેકોર્ડ સેવ થયો નથી.');
         alert(result.message || "રેકોર્ડ સફળતાપૂર્વક સેવ થઈ ગયો!");
         document.getElementById("modalAddEditMaster").style.display = "none";
-        fetchData();
+        fetchData().then(() => {
+          const curYr = document.getElementById('dashboardYearFilter')?.value || activeYearOwnerNotice || pendingNewYearReminder;
+          if(sheetKey === 'Bhagiya_Master' && hasBhagiyaEntryInYear(curYr)){
+            finishYearNotice(curYr);
+          }
+        });
         openMasterModal(sheetKey);
       })
-      .catch(err => alert("ભૂલ: " + err));
+      .catch(err => {
+        setSavingAnimation(mSaveBtn, false, '', mSaveOrig);
+        alert("ભૂલ: " + err);
+      });
     });
   }
 
@@ -1957,8 +2399,7 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
       })
       .then(res => res.json())
       .then(() => {
-        alert("સફળતાપૂર્વક ડિલીટ થઈ ગયું!");
-        fetchData();
+        forceSyncWithSheet().then(()=>alert("સફળતાપૂર્વક ડિલીટ થઈ ગયું!"));
         openMasterModal(activeMasterSheet);
       })
       .catch(err => alert("ભૂલ: " + err));
@@ -2491,8 +2932,8 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
   async function loginPageForgotMpin(){
     const vals=await modernInputDialog({
       title:'Forgot MPIN – Owner પસંદ કરો',
-      description:'જે Owner નો MPIN બદલવો છે તેનું Bhagiya_Master માં નોંધાયેલું Email દાખલ કરો. OTP એ જ Owner ના Email પર આવશે.',
-      fields:[{label:'આ Owner નું Registered Email',type:'email',placeholder:'owner@example.com',autocomplete:'email'}],
+      description:'જે Owner નો MPIN બદલવો છે તેનું નોંધાયેલું Email દાખલ કરો. OTP એ જ Owner ના Email પર આવશે.',
+      fields:[{label:'Registered Email',type:'email',placeholder:'owner@example.com',autocomplete:'email'}],
       validate:v=>/^\S+@\S+\.\S+$/.test(String(v[0]||'').trim())?'':'યોગ્ય Registered Email દાખલ કરો.'
     });
     if(!vals)return;
@@ -2509,15 +2950,22 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
       .then(res=>{if(!res||version!==FARM_OTP_FLOW_VERSION)return;showFarmOtpModal({purpose:'RESET',email:email,stage:'OTP'});return modernNotice(res.message||'OTP મોકલ્યો છે.','OTP મોકલાયો');})
       .catch(err=>{if(version===FARM_OTP_FLOW_VERSION)modernNotice(err.message||'OTP મોકલી શકાયો નથી.','ભૂલ');});
   }
+  function triggerBtnRing(btn, fn) {
+    if (btn) {
+      btn.classList.add('jk-green-ring-btn');
+      setTimeout(() => btn.classList.remove('jk-green-ring-btn'), 900);
+    }
+    if (typeof fn === 'function') return fn();
+  }
   function loginPageSubmit(){
     const email=String(document.getElementById('loginPageEmail').value||'').trim();
     const mpin=String(document.getElementById('loginPageMpin').value||'').trim();
     const err=document.getElementById('loginPageError'),btn=document.getElementById('loginPageButton');
     if(!/^\S+@\S+\.\S+$/.test(email)||!/^\d{6}$/.test(mpin)){err.innerText='યોગ્ય Email અને 6 અંકનો MPIN દાખલ કરો.';return;}
-    btn.disabled=true;btn.innerText='લોગિન ચકાસી રહ્યા છીએ...';err.innerText='';
-    verifyOwnerPin(email,mpin,false).then(()=>{document.getElementById('loginPageMpin').value='';unlockFarmApp();return fetchData().then(()=>appPost({action:'validateOwnerSession',adminToken:ADMIN_VERIFICATION_TOKEN})).then(r=>{refreshYearActionButtons();const y=r.data&&r.data.pendingYearNotice;if(y)showYearOwnerNotice(y);});})
+    btn.disabled=true;btn.classList.add('is-logging-in');btn.innerText='LOGGING IN...';err.innerText='';
+    verifyOwnerPin(email,mpin,false).then(()=>{document.getElementById('loginPageMpin').value='';unlockFarmApp();return fetchData().then(()=>appPost({action:'validateOwnerSession',adminToken:ADMIN_VERIFICATION_TOKEN})).then(r=>{refreshYearActionButtons();const y=(r.data&&r.data.pendingYearNotice)||pendingNewYearReminder;if(y){pendingNewYearReminder=y;showYearOwnerNotice(y);}});})
     .catch(e=>{err.innerText=e.message||'Login નિષ્ફળ. વિગતો તપાસો.';})
-    .finally(()=>{btn.disabled=false;btn.innerText='LOGIN';});
+    .finally(()=>{btn.disabled=false;btn.classList.remove('is-logging-in');btn.innerText='LOGIN';});
   }
 
   async function loginPageForgotEmail(){
@@ -2566,8 +3014,8 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
     const stay=false;
     const error=document.getElementById('ownerLoginError');
     if(!/^\S+@\S+\.\S+$/.test(email)||!/^\d{6}$/.test(mpin)){if(error)error.innerText='યોગ્ય Email અને 6 અંકનો MPIN દાખલ કરો.';return;}
-    const btn=document.querySelector('#ownerLoginModal button[onclick="submitOwnerLogin()"]');if(btn){btn.disabled=true;btn.innerText='Login ચાલુ છે...';}
-    verifyOwnerPin(email,mpin,stay).then(()=>{const m=document.getElementById('ownerLoginModal');if(m)m.style.display='none';const pin=document.getElementById('ownerLoginMpin');if(pin)pin.value='';if(criticalMpinMode)LAST_CRITICAL_MPIN=mpin;if(ownerLoginResolve){const done=ownerLoginResolve;ownerLoginResolve=null;criticalMpinMode=false;done(criticalMpinMode?{session:true,mpin:mpin}:{session:true,mpin:mpin});}}).catch(err=>{if(error)error.innerText=err.message;}).finally(()=>{if(btn){btn.disabled=false;btn.innerText='Login';}});
+    const btn=document.querySelector('#ownerLoginModal button[onclick="submitOwnerLogin()"]');if(btn){btn.disabled=true;btn.classList.add('is-logging-in');btn.innerText='Login ચાલુ છે...';}
+    verifyOwnerPin(email,mpin,stay).then(()=>{const m=document.getElementById('ownerLoginModal');if(m)m.style.display='none';const pin=document.getElementById('ownerLoginMpin');if(pin)pin.value='';if(criticalMpinMode)LAST_CRITICAL_MPIN=mpin;if(ownerLoginResolve){const done=ownerLoginResolve;ownerLoginResolve=null;criticalMpinMode=false;done(criticalMpinMode?{session:true,mpin:mpin}:{session:true,mpin:mpin});}}).catch(err=>{if(error)error.innerText=err.message;}).finally(()=>{if(btn){btn.disabled=false;btn.classList.remove('is-logging-in');btn.innerText='Login';}});
   }
   function verifyOwnerPin(email,mpin,stayLoggedIn) {
     return appPost({action:'verifyOwnerMpin',email:email,adminMpin:mpin,stayLoggedIn:stayLoggedIn!==false}).then(res=>{if(!res.token)throw new Error('Owner verification નિષ્ફળ.');saveOwnerSession(res.token,res.email,res.expires,res.name);return res;});
@@ -2581,11 +3029,11 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
       if(!auth || !auth.mpin)return;
       if (!await modernConfirm('વર્ષ ' + year + ' બંધ કરવાથી Dashboard History અને Carry Forward બનશે.','વર્ષ બંધ કરવાની પુષ્ટિ')) return;
       const btn = document.getElementById('closeYearButton');
-      if (btn) { btn.disabled = true; btn.innerText = 'પ્રક્રિયા ચાલુ છે...'; }
+      if (btn) { btn.disabled = true; btn.classList.add('is-active-anim'); btn.innerText = '🔒 CLOSING YEAR...'; }
       return _nativeFetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({action:'closeYear',year:year,adminToken:ADMIN_VERIFICATION_TOKEN,adminMpin:auth.mpin})})
-        .then(r=>r.json()).then(result => { if (!result || result.status !== 'success') throw new Error((result && result.message) || 'Close Year નિષ્ફળ.'); const nextYear=result.data&&result.data.nextYear; modernNotice(result.message,'Close Year પૂર્ણ').then(()=>{fetchData(); if(nextYear) setTimeout(()=>showYearOwnerNotice(nextYear),500);}); })
+        .then(r=>r.json()).then(result => { if (!result || result.status !== 'success') throw new Error((result && result.message) || 'Close Year નિષ્ફળ.'); LOCAL_CLOSED_YEARS.add(normalizeYearCode(year)); persistLocalClosedYears(); const nextYear=result.data&&result.data.nextYear; modernNotice(result.message,'Close Year પૂર્ણ').then(()=>{['Sales', 'Med', 'Fert', 'Trac', 'Upad'].forEach(t => { try { renderTable(t); } catch(e){} }); try { renderGallery(); renderBillRecordTable(); } catch(e){} forceSyncWithSheet().then(()=>{ if(nextYear) setTimeout(()=>showYearOwnerNotice(nextYear),500); });}); })
         .catch(err => alert('Close Year માં ભૂલ: ' + err.message))
-        .finally(() => { if (btn) { btn.disabled = false; btn.innerText = '🔒 CLOSE YEAR'; } LAST_CRITICAL_MPIN=''; });
+        .finally(() => { if (btn) { btn.disabled = false; btn.classList.remove('is-active-anim'); btn.innerHTML = '🔒 CLOSE YEAR &rsaquo;'; } LAST_CRITICAL_MPIN=''; });
     });
   }
 
@@ -2595,10 +3043,11 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
     getFreshMpinForCriticalAction().then(async auth=>{
       if(!auth || !auth.mpin)return;
       if (!await modernConfirm('વર્ષ ' + year + ' ફરી ખોલવું છે? નવા વર્ષમાં એન્ટ્રી હશે તો Undo અટકશે.','વર્ષ ફરી ખોલવાની પુષ્ટિ')) return;
-      const btn=document.getElementById('undoYearButton'); if(btn){btn.disabled=true;btn.innerText='Undo ચાલુ છે...';}
-      _nativeFetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'undoCloseYear',year:year,adminToken:ADMIN_VERIFICATION_TOKEN,adminMpin:auth.mpin})})
-        .then(r=>r.json()).then(result=>{if(!result||result.status!=='success')throw new Error((result&&result.message)||'Undo નિષ્ફળ.');alert(result.message);fetchData();})
-        .catch(err=>alert('Undo માં ભૂલ: '+err.message)).finally(()=>{if(btn){btn.disabled=false;btn.innerText='↩ UNDO CLOSE';} LAST_CRITICAL_MPIN='';});
+      const btn=document.getElementById('undoYearButton'); if(btn){btn.disabled=true;btn.classList.add('is-active-anim');btn.innerText='↩ RESTORING YEAR...';}
+      const cleanYear = String(year || '').replace(/[–—−]/g, '-').trim();
+      _nativeFetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'undoCloseYear',year:cleanYear,adminToken:ADMIN_VERIFICATION_TOKEN,adminMpin:auth.mpin})})
+        .then(r=>r.json()).then(result=>{if(!result||result.status!=='success')throw new Error((result&&result.message)||'Undo નિષ્ફળ.');LOCAL_CLOSED_YEARS.delete(normalizeYearCode(cleanYear)); persistLocalClosedYears();forceSyncWithSheet().then(()=>alert(result.message));})
+        .catch(err=>alert('Undo માં ભૂલ: '+err.message)).finally(()=>{if(btn){btn.disabled=false;btn.classList.remove('is-active-anim');btn.innerHTML='↩ RESTORE YEAR &rsaquo;';} LAST_CRITICAL_MPIN='';});
     });
   }
 
@@ -2637,6 +3086,8 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
       return index !== undefined ? vals[index] : 0;
     };
     const salesRows = inYear(appData.Sales_Ledger || []);
+    const medBillRows = inYear(appData.Pesticide_Bill || []);
+    const fertBillRows = inYear(appData.Fertilizer_Bill || []);
     const medRows = inYear(appData.Pesticide_Items || []);
     const fertRows = inYear(appData.Fertilizer_Items || []);
     const upadRows = inYear(appData.Upad_Ledger || []);
@@ -2661,8 +3112,23 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
       return a + ((status.includes('જમા') || status.includes('રોકડા') || status.toLowerCase()==='paid') ? amount : 0);
     },0);
     const mainPending = Math.max(0, mainSales-mainPaid);
-    const mainMedicine = medRows.reduce((a,r)=>a+num(rowVal(r,['આઇટમ રકમ','રકમ','કુલ રકમ','Amount','Total'],12)),0);
-    const mainFertilizer = fertRows.reduce((a,r)=>a+num(rowVal(r,['આઇટમ રકમ','રકમ','કુલ રકમ','Amount','Total'],11)),0);
+    const sumBillTotals = (billRows, fallbackItemRows) => {
+      const billKeys = ['બિલની કુલ રકમ', 'બિલની રકમ', 'બિલ ની કુલ રકમ', 'બિલની_કુલ_રકમ', 'કુલ રકમ', 'Total_Bill', 'Total'];
+      if (Array.isArray(billRows) && billRows.length) {
+        return billRows.reduce((a, r) => a + num(rowVal(r, billKeys, 10)), 0);
+      }
+      const seenBills = new Map();
+      (fallbackItemRows || []).forEach((r, idx) => {
+        const bKey = String((r && (r['એન્ટ્રી Id'] || r['Entry_ID'] || r['બિલ નં'])) || ('row-' + idx)).trim();
+        const bAmt = num(rowVal(r, ['બિલની રકમ', 'બિલની કુલ રકમ', 'બિલ ની કુલ રકમ', 'આઇટમ રકમ', 'રકમ'], 14));
+        if (!seenBills.has(bKey) || bAmt > seenBills.get(bKey)) {
+          seenBills.set(bKey, bAmt);
+        }
+      });
+      return Array.from(seenBills.values()).reduce((a, v) => a + v, 0);
+    };
+    const mainMedicine = sumBillTotals(medBillRows, medRows);
+    const mainFertilizer = sumBillTotals(fertBillRows, fertRows);
     const mainExpense = mainMedicine + mainFertilizer;
     const mainNet = mainSales - mainExpense;
     const setText = (id,value) => { const el=document.getElementById(id); if(el) el.innerText=value; };
@@ -2695,11 +3161,31 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
     const rowYear = r => String((r && (r['વર્ષ'] || r['Year'])) || '').trim();
     const closeFlagIsYes = r => ['YES','Y','TRUE','હા'].includes(String((r && r['Close Year']) || '').trim().toUpperCase());
     const selectedCloseFlag = upadRows.some(r => rowYear(r) === selectedYear && closeFlagIsYes(r));
-    const hasHistory = (appData['Dashboard_History'] || []).some(r => rowYear(r) === selectedYear);
-    const hasCloseAudit = (appData['Year_Close_Audit'] || []).some(r => String((r && (r['Year'] || r['વર્ષ'])) || '').trim() === selectedYear);
-    if (closeBtn) closeBtn.style.display = (selectedCloseFlag && !hasHistory) ? 'inline-block' : 'none';
-    // Undo is governed by the archived year + matching audit, not by a flag that may have been edited later.
-    if (undoBtn) undoBtn.style.display = (hasHistory && hasCloseAudit) ? 'inline-block' : 'none';
+    const normYear = v => String(v || '').replace(/[–—−]/g, '-').replace(/\s+/g, '').trim();
+    const targetNormYear = normYear(selectedYear);
+    const historyRows = Array.isArray(appData['Dashboard_History']) ? appData['Dashboard_History'] : [];
+    const auditSheetRows = Array.isArray(appData['Year_Close_Audit']) ? appData['Year_Close_Audit'] : [];
+    const hasExplicitAuditRow = auditSheetRows.some(r => {
+      if (!r || typeof r !== 'object') return false;
+      const keys = Object.keys(r);
+      const yrVal = normYear(r['Year'] || r['વર્ષ'] || '');
+      const nextYrVal = normYear(r['NextYear'] || r['nextYear'] || (keys.length > 1 ? r[keys[1]] : ''));
+      const cfVal = String(r['CarryForwardId'] || r['carryForwardId'] || (keys.length > 2 ? r[keys[2]] : '') || '').trim();
+      return yrVal === targetNormYear && (nextYrVal !== '' || cfVal !== '');
+    });
+    const hasHistory = historyRows.some(r => normYear(rowYear(r)) === targetNormYear) && hasExplicitAuditRow;
+    const isClosedForSelected = hasHistory && hasExplicitAuditRow;
+    if (closeBtn) closeBtn.style.display = (selectedCloseFlag && !isClosedForSelected) ? 'inline-block' : 'none';
+    if (undoBtn) undoBtn.style.display = isClosedForSelected ? 'inline-block' : 'none';
+    if (ADMIN_VERIFICATION_TOKEN) {
+      ['Sales', 'Med', 'Fert', 'Trac', 'Upad'].forEach(t => {
+        if (document.getElementById('tableContainer' + t)) {
+          try { renderTable(t); } catch(e) {}
+        }
+      });
+      if (document.getElementById('galleryContainer')) { try { renderGallery(); } catch(e) {} }
+      if (document.getElementById('tableContainerBillRec')) { try { renderBillRecordTable(); } catch(e) {} }
+    }
   }
 
   function renderTable(tabName) {
@@ -2713,6 +3199,9 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
     else if(tabName === 'Fert') rows = appData['Fertilizer_Items'] || [];
     else if(tabName === 'Trac') rows = appData['Tractor_Expense'] || [];
     else if(tabName === 'Upad') rows = appData['Upad_Ledger'] || [];
+    rows = filterRowsBySelectedDashboardYear(rows);
+    rows = appendCloseYearRowsToTable(tabName, rows);
+    if(tabName === 'Upad') populateInterestFarmerList();
     
     if(!rows || rows.length === 0) { 
       container.innerHTML = "<p style='text-align:center; color:#7f8c8d;'>કોઈ રેકોર્ડ ઉપલબ્ધ નથી.</p>"; 
@@ -2731,7 +3220,7 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
       html += `<th>એન્ટ્રી Id</th><th>તારીખ</th><th>ટ્રેક્ટર માલિક</th><th>પાકનું નામ</th><th>કામની વિગત</th><th>કલાક</th><th>મિનિટ</th><th>કલાકનો ભાવ</th><th>મિનિટનો ભાવ</th><th>કુલ બિલ રકમ</th><th>બિલની સ્થિતિ</th><th>હસ્તે</th><th>ભાગિયાનો ખર્ચ</th><th>સ્ટેટસ</th><th>ફોટો</th>`;
     } else if(tabName === 'Upad') {
       populateInterestFarmerList();
-      html += `<th>એન્ટ્રી Id</th><th>તારીખ</th><th>ઉપાડ લેનાર</th><th>પ્રકાર</th><th>આપનાર</th><th>ઉપાડ (Debit)</th><th>જમા (Credit)</th><th>બિલ નં</th><th>કુલ બાકી (Outstanding)</th><th>Status</th><th>ફોટો</th>`;
+      html += `<th>એન્ટ્રી Id</th><th>તારીખ</th><th>ઉપાડ લેનાર</th><th>પ્રકાર</th><th>આપનાર</th><th>ઉપાડ (Debit)</th><th>જમા (Credit)</th><th>બિલ નં</th><th>પાછલી બાકી રકમ</th><th>કુલ બાકી (Outstanding)</th><th>Status</th><th>ફોટો</th>`;
     }
     html += `</tr>`;
 
@@ -2756,7 +3245,9 @@ let photoButtonText =
 let photoLink = photoVal
     ? `<button type="button" class="btn-photo" onclick="openImageModal('${photoVal}')">${photoButtonText}</button>`
     : '<span style="color:#888;">ફોટો ઉપલબ્ધ નથી</span>';
-      html += `<tr>
+      const isCloseMarkerRow = !!(r && r.__isCloseYearRow) || String(Object.values(r || {}).join(' ')).includes('વર્ષ પૂરું') || String(Object.values(r || {}).join(' ')).includes('New Year');
+      const rowStyle = isCloseMarkerRow ? ' style="background:#f59e0b !important;color:#111827 !important;font-weight:900;"' : '';
+      html += `<tr${rowStyle}>
         <td><input type="checkbox" class="row-select-${tabName}" value="${entryId}" onclick="updateTableActionBar('${tabName}')"></td>`;
 
       if(tabName === 'Sales') {
@@ -2838,12 +3329,22 @@ let photoLink = billPhotoVal
         let farmerCost = r["ભાગિયાનો ખર્ચ"] || 0;
         html += `<td><b>${entryId}</b></td><td>${cleanDate}</td><td>${owner}</td><td>${r["પાકનું નામ"]||'-'}</td><td>${r["કામની વિગત"]||'-'}</td><td>${r["કલાક"]||0}</td><td>${r["મિનિટ"]||0}</td><td>₹ ${r["કલાકનો ભાવ"]||0}</td><td>₹ ${r["મિનિટનો ભાવ"]||0}</td><td>₹ ${parseFloat(totalAmt).toFixed(2)}</td><td>${r["બિલની સ્થિતિ"]||'-'}</td><td>${r["હસ્તે"]||'-'}</td><td>₹ ${parseFloat(farmerCost).toFixed(2)}</td><td><span class="badge-jama">જમા</span></td><td>${photoLink}</td>`;
       } else if(tabName === 'Upad') {
-        html += `<td><b>${entryId}</b></td><td>${cleanDate}</td><td><b>${bhagiya}</b></td><td>${r["એન્ટ્રી પ્રકાર"]||'-'}</td><td>${r["આપનાર"]||'-'}</td><td style="color:#c0392b; font-weight:bold;">₹ ${parseFloat(r["ઉપાડ (Debit)"]||0).toFixed(2)}</td><td style="color:#27ae60; font-weight:bold;">₹ ${parseFloat(r["જમા (Credit)"]||0).toFixed(2)}</td><td>${r["બિલ નં"]||'-'}</td><td style="color:#2980b9; font-weight:bold;">₹ ${parseFloat(r["TotalOutstanding"]||0).toFixed(2)}</td><td><span class="badge-jama">${r["Status"]||'ઉધાર'}</span></td><td>${photoLink}</td>`;
+        const prevBalRaw = r["પાછલી બાકી રકમ"] ?? r["પાછલી_બાકી_રકમ"] ?? r["Previous Balance"] ?? 0;
+        const prevBalNum = parseFloat(String(prevBalRaw).replace(/[₹,\s]/g, '')) || 0;
+        const totalOutNum = computeUpadRowTotalOutstanding(r);
+        html += `<td><b>${entryId}</b></td><td>${cleanDate}</td><td><b>${bhagiya}</b></td><td>${r["એન્ટ્રી પ્રકાર"]||'-'}</td><td>${r["આપનાર"]||'-'}</td><td style="color:#c0392b; font-weight:bold;">₹ ${parseFloat(r["ઉપાડ (Debit)"]||0).toFixed(2)}</td><td style="color:#27ae60; font-weight:bold;">₹ ${parseFloat(r["જમા (Credit)"]||0).toFixed(2)}</td><td>${r["બિલ નં"]||'-'}</td><td style="color:#d97706; font-weight:bold;">₹ ${prevBalNum.toFixed(2)}</td><td style="color:#2980b9; font-weight:bold;">₹ ${totalOutNum.toFixed(2)}</td><td><span class="badge-jama">${r["Status"]||'ઉધાર'}</span></td><td>${photoLink}</td>`;
       }
 
-      html += `</tr>`;
+      const rowYr = getRowFinancialYear(r);
+      const isYearEndMarker = String(Object.values(r || {}).join(' ')).includes('વર્ષ પૂરું') || String(Object.values(r || {}).join(' ')).includes('New Year');
+      const yrClosedBadge = isFinancialYearClosed(rowYr)
+        ? `<span style="background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">🔒 Close Year (${escapeHtml(rowYr)})</span>`
+        : (isYearEndMarker ? `<span style="background:#78350f;color:#fef08a;border:1px solid #f59e0b;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">🔒 વર્ષ પૂરું</span>` : '');
+      html += `<td>${yrClosedBadge || '✅ ખુલ્લું'}</td></tr>`;
     });
-    container.innerHTML = html + `</table>`;
+    const closedList = Array.from(getClosedYearsSet());
+    const closedBanner = closedList.length ? `<div style="margin-bottom:8px;padding:7px 11px;border-radius:8px;background:#2a0b10;border:1px solid #ef4444;color:#fecaca;font-size:12px;font-weight:700;">🔒 Close Year સક્રિય વર્ષો: ${escapeHtml(closedList.join(', '))} — બંધ વર્ષના રેકોર્ડમાં નવી એન્ટ્રી/ફેરફાર માટે RESTORE YEAR જરૂરી છે.</div>` : '';
+    container.innerHTML = closedBanner + html.replace('</tr>', '<th>વર્ષ સ્થિતિ</th></tr>') + `</table>`;
     updateTableActionBar(tabName);
   }
 
@@ -2878,6 +3379,15 @@ let photoLink = billPhotoVal
   function askMpinForDeleteSelected(sheetName, tabName) {
     let checkboxes = document.querySelectorAll('.row-select-' + tabName + ':checked');
     if(checkboxes.length === 0) return alert("કૃપા કરીને ડિલીટ કરવા માટે કોઈ એન્ટ્રી સિલેક્ટ કરો!");
+    const sourceRows = appData[sheetName] || [];
+    const selectedIds = Array.from(checkboxes).map(cb => String(cb.value).trim());
+    const closedMatch = sourceRows.find(r => {
+      const rid = String((r && (r['એન્ટ્રી Id'] || r['Entry_ID'] || r['એન્ટ્રી નં'])) || '').trim();
+      return selectedIds.includes(rid) && isFinancialYearClosed(getRowFinancialYear(r));
+    });
+    if (closedMatch) {
+      return blockIfClosedYear(getRowFinancialYear(closedMatch), 'રેકોર્ડ ડિલીટ');
+    }
 
     askMpinAndExecute(() => {
       let idsToDelete = Array.from(checkboxes).map(cb => cb.value);
@@ -2890,8 +3400,7 @@ let photoLink = billPhotoVal
 
       Promise.all(promises)
         .then(() => {
-          alert("✅ પસંદ કરેલ રેકોર્ડ સફળતાપૂર્વક ડિલીટ થઈ ગયા!");
-          fetchData();
+          forceSyncWithSheet().then(()=>alert("✅ પસંદ કરેલ રેકોર્ડ સફળતાપૂર્વક ડિલીટ થઈ ગયા!"));
         })
         .catch(err => {
           alert("❌ ડિલીટ કરવામાં ભૂલ આવી.");
@@ -2902,262 +3411,314 @@ let photoLink = billPhotoVal
 
   function editSingleRecord(sheetKey, entryId) {
     askMpinAndExecute(() => {
-      let key = String(sheetKey || "").toLowerCase();
+      const key = String(sheetKey || "").toLowerCase().trim();
+      const targetId = String(entryId || "").trim();
+      const baseId = targetId.replace(/-\d+$/, "");
+
+      const normKey = s => String(s || "")
+        .normalize("NFC")
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
+        .toLowerCase()
+        .replace(/[\s_./():-]/g, "");
+
+      const getFlex = (row, aliases, fallback = "") => {
+        if (!row || typeof row !== "object") return fallback;
+        for (const k of aliases) {
+          if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "") {
+            return row[k];
+          }
+        }
+        const wanted = new Set(aliases.map(normKey));
+        for (const [col, val] of Object.entries(row)) {
+          if (wanted.has(normKey(col)) && val !== undefined && val !== null && String(val).trim() !== "") {
+            return val;
+          }
+        }
+        return fallback;
+      };
+
+      const setInputVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val == null ? "" : String(val);
+      };
+
+      const setSelectVal = (el, val) => {
+        if (!el) return;
+        const raw = val == null ? "" : String(val).replace(/[\u200B-\u200D\uFEFF\u00A0]/g, " ").trim();
+        if (!raw) { el.value = ""; return; }
+        let matchedOpt = Array.from(el.options).find(o => String(o.value).trim() === raw)
+          || Array.from(el.options).find(o => String(o.value).trim().toLowerCase() === raw.toLowerCase());
+        if (!matchedOpt) {
+          matchedOpt = new Option(raw, raw);
+          el.add(matchedOpt);
+        }
+        el.value = matchedOpt.value;
+        matchedOpt.selected = true;
+        try { el.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) {}
+      };
+
+      const formatIsoDate = raw => {
+        if (!raw) return "";
+        const s = String(raw).trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+        const m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+        if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+        const d = new Date(s);
+        return isNaN(d) ? s.split("T")[0] : d.toISOString().slice(0, 10);
+      };
+
+      const matchEntryId = (row, idToCheck) => {
+        const rid = String(getFlex(row, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry Id", "Entry ID", "એન્ટ્રી નં"], "")).trim();
+        return rid === idToCheck;
+      };
 
       // 1. વેચાણ (Sales)
-      if(key.includes('sales')) {
-        let found = (appData.Sales_Ledger || appData.Sales || []).find(r => String(r["એન્ટ્રી Id"] || r["Entry_ID"] || r["એન્ટ્રી નં"] || "").trim() === String(entryId).trim());
-        if(found) {
-          switchSubTab('Sales', 'New');
-          document.getElementById("sBillOwner").value = found["Bill To /નામ :"] || found["Bill To/નામ:"] || found["બિલ માલિક"] || found["Bill Owner"] || "";
-          document.getElementById("sDate").value = String(found["તારીખ"] || "").split('T')[0];
-          document.getElementById("sBill").value = found["બિલ નં"] || "";
-          document.getElementById("sBhagiya").value = found["ભાગીદાર"] || "";
-          document.getElementById("sVepari").value = found["ખરીદનાર"] || "";
-          document.getElementById("sStatus").value = found["બિલની સ્થિતિ (બાકી/જમા)"] || found["બિલની સ્થિતિ"] || "રોકડા / જમા";
-          document.getElementById("sHastak").value = found["પૈસા કોણે લીધા (હસ્તે)"] || found["હસ્તે"] || found["Hastak"] || "";
-          document.getElementById("sBLidha").value = found["ખેડૂએ પૈસા લીધા? (Yes/No)"] || found["ભાગિયાએ લીધા?"] || "No";
-          
-          document.getElementById("editEntryId").value = entryId;
-          document.getElementById("btnSales").innerText = "અપડેટ કરો";
-          document.getElementById("salesItemsContainer").innerHTML = "";
-          
-          let pauchVal = found["પાઉચ / નંગ"] || found["પાઉચ નં."] || found["Total_Pauch"] || 0;
-          addSalesItemRow(pauchVal, found["કુલ વજન (કિલો)"] || found["કુલ વજન (કિલો"] || "", found[". ૧ મણનો ભાવ (20 Kg)"] || found["૧ મણનો ભાવ (20 Kg)"] || "", found["પાકનું નામ"] || "");
-          
-          updatePartnerSummary('Sales');
-          alert("વેચાણ એન્ટ્રી ફોર્મમાં લોડ થઈ ગઈ છે!");
-        } else { alert("રેકોર્ડ મળ્યો નથી!"); }
+      if (key.includes("sales")) {
+        const allSales = appData.Sales_Ledger || appData.Sales || [];
+        const matchingRows = allSales.filter(r => {
+          const rid = String(getFlex(r, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry Id", "Entry ID", "એન્ટ્રી નં"], "")).trim();
+          return rid === targetId || rid === baseId || rid.startsWith(baseId + "-");
+        });
+        const found = matchingRows[0];
+        if (!found) return alert("વેચાણ રેકોર્ડ મળ્યો નથી!");
 
-     // 2. દવા (Med / Pesticide_Items)
-      } else if(key.includes('med') || key.includes('pesticide') || key.includes('દવા') || key.includes('medic')) {
+        const salesVals = Object.values(found || {});
+        const findSalesField = (preferredAliases, fallbackIdx, keywordHint) => {
+          const direct = getFlex(found, preferredAliases, "");
+          if (String(direct || "").trim() !== "") return String(direct).trim();
+          if (keywordHint) {
+            for (const [k, val] of Object.entries(found || {})) {
+              const kl = String(k || "").toLowerCase();
+              if (kl.includes(keywordHint) && val !== undefined && val !== null && String(val).trim() !== "") {
+                return String(val).trim();
+              }
+            }
+          }
+          if (fallbackIdx !== undefined && salesVals[fallbackIdx] !== undefined && String(salesVals[fallbackIdx]).trim() !== "") {
+            return String(salesVals[fallbackIdx]).trim();
+          }
+          return "";
+        };
 
-        // Item sheet માં એક બિલની ઘણી rows હોઈ શકે છે.
-        // પસંદ કરેલી row MED-...-1 હોય તો પણ મૂળ બિલ ID MED-... જ શોધવું.
-        const selectedId = String(entryId || "").trim();
-        const baseId = selectedId.replace(/-\d+$/, "");
-        const medRows = (appData.Pesticide_Items || []).filter(r => {
-          const id = String(r["એન્ટ્રી Id"] || r["Entry_ID"] || r["એન્ટ્રી નં"] || "").trim();
-          return id === selectedId || id === baseId || id.startsWith(baseId + "-");
+        const billOwnerVal = findSalesField(["Bill To /નામ :", "Bill To / નામ (માલિક)", "Bill To / નામ", "Bill To /નામ :", "Bill To/નામ", "બિલ માલિક", "Bill Owner"], 20, "bill to");
+        const bhagiyaVal = findSalesField(["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner"], 4, "ભાગીદાર");
+        const hastakVal = findSalesField(["પૈસા કોણે લીધા (હસ્તે)", "હસ્તે", "Hastak"], 15, "હસ્તે");
+
+        switchSubTab("Sales", "New");
+        setSelectVal(document.getElementById("sBillOwner"), billOwnerVal);
+        setInputVal("sDate", formatIsoDate(getFlex(found, ["તારીખ", "Date"], salesVals[2] || "")));
+        setInputVal("sBill", getFlex(found, ["બિલ નં", "બિલ નંબર", "Bill No", "Bill_No"], salesVals[3] || ""));
+        setSelectVal(document.getElementById("sBhagiya"), bhagiyaVal);
+        setSelectVal(document.getElementById("sVepari"), getFlex(found, ["ખરીદનાર", "વેપારી", "Merchant", "Buyer"], salesVals[5] || ""));
+        setSelectVal(document.getElementById("sStatus"), getFlex(found, ["બિલની સ્થિતિ (બાકી/જમા)", "બિલની સ્થિતિ", "Status"], salesVals[14] || "રોકડા / જમા"));
+        setSelectVal(document.getElementById("sHastak"), hastakVal);
+        setSelectVal(document.getElementById("sBLidha"), getFlex(found, ["ખેડૂએ પૈસા લીધા? (Yes/No)", "ભાગિયાએ લીધા?", "ભાગિયાએ લીધા?:"], salesVals[16] || "No"));
+
+        setInputVal("editEntryId", baseId);
+        document.getElementById("btnSales").innerText = "અપડેટ કરો";
+        document.getElementById("salesItemsContainer").innerHTML = "";
+
+        matchingRows.forEach(r => {
+          const pauchVal = getFlex(r, ["પાઉચ / નંગ", "પાઉચ નં.", "Total_Pauch", "Pauch"], 0);
+          const weightVal = getFlex(r, ["કુલ વજન (કિલો)", "કુલ વજન (કિલો", "કુલ વજન", "Weight"], "");
+          const bhav20Val = getFlex(r, [". ૧ મણનો ભાવ (20 Kg)", "૧ મણનો ભાવ (20 Kg)", "૧ મણનો ભાવ", "Bhav20"], "");
+          const pakVal = getFlex(r, ["પાકનું નામ", "પાક", "Crop"], "");
+          addSalesItemRow(pauchVal, weightVal, bhav20Val, pakVal, "");
+          const lastRow = document.querySelector("#salesItemsContainer .item-row:last-child");
+          if (lastRow) {
+            setSelectVal(lastRow.querySelector(".pakList"), pakVal);
+            calcSalesRow(lastRow.querySelector(".sWeight") || lastRow.querySelector(".sBhav20"));
+          }
         });
 
-        // Bill/header sheet માંથી મુખ્ય વિગતો, ન મળે તો item sheet ની પહેલી row.
+        updatePartnerSummary("Sales");
+        updateCategoryBalance("Sales");
+        alert("વેચાણ એન્ટ્રીનો મૂળ ડેટા ફોર્મમાં લોડ થઈ ગયો છે!");
+
+      // 2. દવા (Med / Pesticide_Items)
+      } else if (key.includes("med") || key.includes("pesticide") || key.includes("દવા") || key.includes("medic")) {
+        const medRows = (appData.Pesticide_Items || []).filter(r => {
+          const id = String(getFlex(r, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry Id", "Entry ID", "એન્ટ્રી નં"], "")).trim();
+          return id === targetId || id === baseId || id.startsWith(baseId + "-");
+        });
         const medBillRows = appData.Pesticide_Bill || appData.Pesticide_Ledger || [];
-        const found = medBillRows.find(r =>
-          String(r["એન્ટ્રી Id"] || r["Entry_ID"] || r["એન્ટ્રી નં"] || "").trim() === baseId
-        ) || medRows[0];
+        const found = medBillRows.find(r => {
+          const id = String(getFlex(r, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry Id", "Entry ID", "એન્ટ્રી નં"], "")).trim();
+          return id === baseId;
+        }) || medRows[0];
 
-        if(found && medRows.length) {
-          switchSubTab('Med', 'New');
-
-          const setVal = (id, value) => {
-            const el = document.getElementById(id);
-            if(el) el.value = value == null ? "" : String(value);
-          };
-          const getVal = (row, keys, fallback="") => {
-            if(!row) return fallback;
-            // પહેલા ચોક્કસ column name તપાસો.
-            for(const k of keys) {
-              if(row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "") return row[k];
-            }
-            // Google Sheet ના header માં underscore/space અથવા જોડણીનો નાનો ફેરફાર હોય
-            // તો પણ એ જ column શોધી શકાય.
-            const norm = value => String(value || "").toLowerCase().replace(/[\s_./()-]/g, "");
-            const wanted = keys.map(norm);
-            for(const [column, value] of Object.entries(row)) {
-              if(wanted.includes(norm(column)) && value !== undefined && value !== null && String(value).trim() !== "") return value;
-            }
-            return fallback;
-          };
-          const setSelect = (el, value) => {
-            if(!el) return;
-            const v = value == null ? "" : String(value).trim();
-            if(v && !Array.from(el.options).some(o => o.value.trim() === v)) {
-              el.add(new Option(v, v));
-            }
-            el.value = v;
-          };
-
-          document.getElementById("medItemsContainer").innerHTML = "";
-          setVal("mDate", String(getVal(found, ["તારીખ", "Date"])).split("T")[0]);
-          setVal("mBill", getVal(found, ["બિલ નં", "બિલ નંબર", "Bill_No", "Bill No"]));
-          setSelect(document.getElementById("mBhagiya"), getVal(found, ["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner", "ભાગિયા", "નામ"]));
-          setSelect(document.getElementById("mVepari"),
-            getVal(found, ["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ", "આપનાર", "Provider", "Dealer"],
-              getVal(medRows[0], ["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ", "આપનાર", "Provider", "Dealer"], Object.values(medRows[0] || {})[5] || "")));
-         document.getElementById("mVepari").value = found["વેપારી"] || found["વ્યાપારી"] || found["દુકાન / વેપારી"] || found["આપનાર"] || found["Provider"] || found["Dealer"] || "";
-		 setSelect(document.getElementById("mStatus"), getVal(found, ["બાકી જમા", "બિલની સ્થિતિ", "Status"], "બાકી"));
-          setSelect(document.getElementById("mHastak"), getVal(found, ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"]));
-
-          // Tax / bill totals header sheet માં ઉપલબ્ધ હોય તો તેમાંથી લોડ કરો.
-          setVal("mTax", getVal(found, ["ટેક્સ %", "Tax", "Tax_Percent", "ટેક્સ"], 0));
-          setVal("editMedId", baseId);
-
-          medRows.forEach(r => {
-            const dava = getVal(r, ["દવાનું નામ", "દવાનું_નામ", "દવા", "દવાનું નામ ", "દવા નું નામ", "Medicine", "Medicine_Name"], Object.values(r || {})[6] || "");
-            const weight = getVal(r, ["વજન", "Weight"], 0);
-            const pack = getVal(r, ["પેકિંગ", "Pack", "Packing"], "");
-            const qty = getVal(r, ["નંગ", "જથ્થો", "Qty", "Quantity"], 1);
-            const bhav = getVal(r, ["ભાવ", "દર", "Bhav", "Rate", "Price"], 0);
-            const pak = getVal(r, ["પાક", "પાકનું નામ", "Crop", "Crop_Name"], "");
-
-            addMedItemRow(dava, weight, pack, qty, bhav, pak);
-            const row = document.querySelector("#medItemsContainer .item-row:last-child");
-            if(!row) return;
-
-            // Medicine select પરથી પ્રકાર/પેકિંગ auto-fill થાય છે; પછી sheet ની સાચી value પ્રાધાન્યથી મૂકો.
-            const davaSelect = row.querySelector(".davaList");
-            setSelect(davaSelect, dava);
-            if(davaSelect && dava) onMedSelectRow(davaSelect);
-            row.querySelector(".mType").value = getVal(r, ["પ્રકાર", "દવાનો પ્રકાર", "દવા નો પ્રકાર", "Type", "Medicine_Type"], Object.values(r || {})[7] || row.querySelector(".mType").value || "");
-            row.querySelector(".mWeight").value = weight;
-            row.querySelector(".mPack").value = pack || row.querySelector(".mPack").value;
-            row.querySelector(".mQty").value = qty;
-            row.querySelector(".mBhav").value = bhav;
-            setSelect(row.querySelector(".pakList"), pak);
-            calcMedRow(row.querySelector(".mBhav"));
-          });
-
-          calcMedBill();
-          document.getElementById("btnMed").innerText = "અપડેટ કરો";
-          updatePartnerSummary('Med');
-          updateCategoryBalance('Med');
-          alert("દવા બિલની બધી આઇટમ્સ સાથે એન્ટ્રી ફોર્મમાં લોડ થઈ ગઈ છે!");
-        } else {
-          alert("દવાનો રેકોર્ડ મળ્યો નથી! કૃપા કરીને ડેટા રિફ્રેશ કરો.");
+        if (!found || !medRows.length) {
+          return alert("દવાનો રેકોર્ડ મળ્યો નથી! કૃપા કરીને ડેટા રિફ્રેશ કરો.");
         }
+
+        switchSubTab("Med", "New");
+        document.getElementById("medItemsContainer").innerHTML = "";
+        setInputVal("mDate", formatIsoDate(getFlex(found, ["તારીખ", "Date"], "")));
+        setInputVal("mBill", getFlex(found, ["બિલ નં", "બિલ નંબર", "Bill_No", "Bill No"], ""));
+        setSelectVal(document.getElementById("mBhagiya"), getFlex(found, ["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner"], ""));
+        setSelectVal(document.getElementById("mVepari"), getFlex(found, ["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ", "આપનાર", "Provider", "Dealer"], getFlex(medRows[0], ["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ"], "")));
+        setSelectVal(document.getElementById("mStatus"), getFlex(found, ["બાકી જમા", "બિલની સ્થિતિ", "Status"], "બાકી"));
+        setSelectVal(document.getElementById("mHastak"), getFlex(found, ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"], getFlex(medRows[0], ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"], "")));
+        setInputVal("mTax", getFlex(found, ["ટેક્સ %", "Tax", "Tax_Percent", "ટેક્સ"], 0));
+        setInputVal("editMedId", baseId);
+
+        medRows.forEach(r => {
+          const dava = getFlex(r, ["દવાનું નામ", "દવાનું_નામ", "દવા", "દવા નું નામ", "Medicine", "Medicine_Name"], "");
+          const weight = getFlex(r, ["વજન", "Weight"], 0);
+          const pack = getFlex(r, ["પેકિંગ", "Pack", "Packing"], "");
+          const qty = getFlex(r, ["નંગ", "જથ્થો", "Qty", "Quantity"], 1);
+          const bhav = getFlex(r, ["ભાવ", "દર", "Bhav", "Rate", "Price"], 0);
+          const pak = getFlex(r, ["પાક", "પાકનું નામ", "Crop", "Crop_Name"], "");
+
+          addMedItemRow(dava, weight, pack, qty, bhav, pak);
+          const row = document.querySelector("#medItemsContainer .item-row:last-child");
+          if (!row) return;
+          const davaSelect = row.querySelector(".davaList");
+          setSelectVal(davaSelect, dava);
+          if (davaSelect && dava) onMedSelectRow(davaSelect);
+          row.querySelector(".mType").value = getFlex(r, ["પ્રકાર", "દવાનો પ્રકાર", "દવા નો પ્રકાર", "Type", "Medicine_Type"], row.querySelector(".mType").value || "");
+          row.querySelector(".mWeight").value = weight;
+          if (pack) row.querySelector(".mPack").value = pack;
+          row.querySelector(".mQty").value = qty;
+          row.querySelector(".mBhav").value = bhav;
+          setSelectVal(row.querySelector(".pakList"), pak);
+          calcMedRow(row.querySelector(".mBhav"));
+        });
+
+        calcMedBill();
+        document.getElementById("btnMed").innerText = "અપડેટ કરો";
+        updatePartnerSummary("Med");
+        updateCategoryBalance("Med");
+        alert("દવા બિલનો મૂળ ડેટા ફોર્મમાં લોડ થઈ ગયો છે!");
 
       // 3. ખાતર (Fertilizer / Fert)
-      } else if(key.includes('fert') || key.includes('ખાતર')) {
-
-        const selectedId = String(entryId || "").trim();
-        const baseId = selectedId.replace(/-\d+$/, "");
+      } else if (key.includes("fert") || key.includes("ખાતર")) {
         const fertRows = (appData.Fertilizer_Items || []).filter(r => {
-          const id = String(r["એન્ટ્રી Id"] || r["Entry_ID"] || r["એન્ટ્રી નં"] || "").trim();
-          return id === selectedId || id === baseId || id.startsWith(baseId + "-");
+          const id = String(getFlex(r, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry Id", "Entry ID", "એન્ટ્રી નં"], "")).trim();
+          return id === targetId || id === baseId || id.startsWith(baseId + "-");
         });
-
         const fertBillRows = appData.Fertilizer_Bill || appData.Fertilizer_Ledger || [];
-        const found = fertBillRows.find(r =>
-          String(r["એન્ટ્રી Id"] || r["Entry_ID"] || r["એન્ટ્રી નં"] || "").trim() === baseId
-        ) || fertRows[0];
+        const found = fertBillRows.find(r => {
+          const id = String(getFlex(r, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry Id", "Entry ID", "એન્ટ્રી નં"], "")).trim();
+          return id === baseId;
+        }) || fertRows[0];
 
-        if(found && fertRows.length) {
-          switchSubTab('Fert', 'New');
-
-          const setVal = (id, value) => {
-            const el = document.getElementById(id);
-            if(el) el.value = value == null ? "" : String(value);
-          };
-          const getVal = (row, keys, fallback="") => {
-            if(!row) return fallback;
-            // પહેલા ચોક્કસ column name તપાસો.
-            for(const k of keys) {
-              if(row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "") return row[k];
-            }
-            // Google Sheet ના header માં underscore/space અથવા જોડણીનો નાનો ફેરફાર હોય
-            // તો પણ એ જ column શોધી શકાય.
-            const norm = value => String(value || "").toLowerCase().replace(/[\s_./()-]/g, "");
-            const wanted = keys.map(norm);
-            for(const [column, value] of Object.entries(row)) {
-              if(wanted.includes(norm(column)) && value !== undefined && value !== null && String(value).trim() !== "") return value;
-            }
-            return fallback;
-          };
-          const setSelect = (el, value) => {
-            if(!el) return;
-            const v = value == null ? "" : String(value).trim();
-            if(v && !Array.from(el.options).some(o => o.value.trim() === v)) {
-              el.add(new Option(v, v));
-            }
-            el.value = v;
-          };
-
-          document.getElementById("fertItemsContainer").innerHTML = "";
-          setVal("fDate", String(getVal(found, ["તારીખ", "Date"])).split("T")[0]);
-          setVal("fBill", getVal(found, ["બિલ નં", "બિલ નંબર", "Bill_No", "Bill No"]));
-          setSelect(document.getElementById("fBhagiya"), getVal(found, ["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner", "ભાગિયા", "નામ"]));
-           setSelect(document.getElementById("fVepari"),
-            getVal(found, ["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ", "આપનાર", "Provider", "Dealer"],
-              getVal(fertRows[0], ["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ", "આપનાર", "Provider", "Dealer"], Object.values(fertRows[0] || {})[5] || "")));
-			document.getElementById("fVepari").value = found["વેપારી"] || found["વ્યાપારી"] || found["દુકાન / વેપારી"] || found["આપનાર"] || found["Provider"] || found["Dealer"] || "";
-          setSelect(document.getElementById("fStatus"), getVal(found, ["બાકી જમા", "બિલની સ્થિતિ", "Status"], "બાકી"));
-          setSelect(document.getElementById("fHastak"), getVal(found, ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"]));
-          setVal("fDetails", getVal(found, ["વિગત", "Details", "નોંધ"], ""));
-          setVal("fTax", getVal(found, ["ટેક્સ %", "Tax", "Tax_Percent", "ટેક્સ"], 0));
-          setVal("editFertId", baseId);
-
-          fertRows.forEach(r => {
-            const khatar = getVal(r, ["ખાતરનું નામ", "ખાતરનું_નામ", "ખાતર", "Fertilizer", "Fertilizer_Name"]);
-            const weight = getVal(r, ["વજન", "Weight"], 0);
-            const pack = getVal(r, ["પેકિંગ", "Pack", "Packing"], "");
-            const qty = getVal(r, ["નંગ", "થેલી", "જથ્થો", "Qty", "Quantity"], 1);
-            const bhav = getVal(r, ["ભાવ", "દર", "Bhav", "Rate", "Price"], 0);
-            const pak = getVal(r, ["પાક", "પાકનું નામ", "Crop", "Crop_Name"], "");
-
-            addFertItemRow(khatar, weight, pack, qty, bhav, pak);
-            const row = document.querySelector("#fertItemsContainer .item-row:last-child");
-            if(!row) return;
-
-            setSelect(row.querySelector(".khatarList"), khatar);
-            row.querySelector(".fWeight").value = weight;
-            row.querySelector(".fPack").value = pack;
-            row.querySelector(".fQty").value = qty;
-            row.querySelector(".fBhav").value = bhav;
-            setSelect(row.querySelector(".pakList"), pak);
-            calcFertBill();
-          });
-
-          calcFertBill();
-          document.getElementById("btnFert").innerText = "અપડેટ કરો";
-          updatePartnerSummary('Fert');
-          updateCategoryBalance('Fert');
-          alert("ખાતર બિલની બધી આઇટમ્સ સાથે એન્ટ્રી ફોર્મમાં લોડ થઈ ગઈ છે!");
-        } else {
-          alert("ખાતરનો રેકોર્ડ મળ્યો નથી! કૃપા કરીને ડેટા રિફ્રેશ કરો.");
+        if (!found || !fertRows.length) {
+          return alert("ખાતરનો રેકોર્ડ મળ્યો નથી! કૃપા કરીને ડેટા રિફ્રેશ કરો.");
         }
 
-        // 4. ટ્રેક્ટર (Tractor)
-      } else if(key.includes('tractor')) {
-        let found = (appData.Tractor_Ledger || appData.Tractor || []).find(r => String(r["એન્ટ્રી Id"] || r["Entry_ID"] || r["એન્ટ્રી નં"] || "").trim() === String(entryId).trim());
-        if(found) {
-          switchSubTab('Tractor', 'New');
-          document.getElementById("tDate").value = String(found["તારીખ"] || "").split('T')[0];
-          document.getElementById("tBhagiya").value = found["ભાગીદાર"] || "";
-          document.getElementById("tWork").value = found["કામ"] || found["વર્ક"] || "";
-          document.getElementById("tHours").value = found["કલાક"] || found["Hours"] || "";
-          document.getElementById("tRate").value = found["ભાવ"] || found["Rate"] || "";
-          document.getElementById("tAmount").value = found["રકમ"] || found["Amount"] || "";
-          
-          document.getElementById("editTractorId").value = entryId;
-          document.getElementById("btnTractor").innerText = "અપડેટ કરો";
-          alert("ટ્રેક્ટર એન્ટ્રી ફોર્મમાં લોડ થઈ ગઈ છે!");
-        } else { alert("રેકોર્ડ મળ્યો નથી!"); }
+        switchSubTab("Fert", "New");
+        document.getElementById("fertItemsContainer").innerHTML = "";
+        setInputVal("fDate", formatIsoDate(getFlex(found, ["તારીખ", "Date"], "")));
+        setInputVal("fBill", getFlex(found, ["બિલ નં", "બિલ નંબર", "Bill_No", "Bill No"], ""));
+        setSelectVal(document.getElementById("fBhagiya"), getFlex(found, ["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner"], ""));
+        setSelectVal(document.getElementById("fVepari"), getFlex(found, ["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ", "આપનાર", "Provider", "Dealer"], getFlex(fertRows[0], ["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ"], "")));
+        setSelectVal(document.getElementById("fStatus"), getFlex(found, ["બાકી જમા", "બિલની સ્થિતિ", "Status"], "બાકી"));
+        setSelectVal(document.getElementById("fHastak"), getFlex(found, ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"], getFlex(fertRows[0], ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"], "")));
+        setInputVal("fDetails", getFlex(found, ["વિગત", "Details", "નોંધ"], ""));
+        setInputVal("fTax", getFlex(found, ["ટેક્સ %", "Tax", "Tax_Percent", "ટેક્સ"], 0));
+        setInputVal("editFertId", baseId);
+
+        fertRows.forEach(r => {
+          const khatar = getFlex(r, ["ખાતરનું નામ", "ખાતરનું_નામ", "ખાતર", "Fertilizer", "Fertilizer_Name"], "");
+          const weight = getFlex(r, ["વજન", "Weight"], 0);
+          const pack = getFlex(r, ["પેકિંગ", "Pack", "Packing"], "");
+          const qty = getFlex(r, ["નંગ", "થેલી", "જથ્થો", "Qty", "Quantity"], 1);
+          const bhav = getFlex(r, ["ભાવ", "દર", "Bhav", "Rate", "Price"], 0);
+          const pak = getFlex(r, ["પાક", "પાકનું નામ", "Crop", "Crop_Name"], "");
+
+          addFertItemRow(khatar, weight, pack, qty, bhav, pak);
+          const row = document.querySelector("#fertItemsContainer .item-row:last-child");
+          if (!row) return;
+          setSelectVal(row.querySelector(".khatarList"), khatar);
+          row.querySelector(".fWeight").value = weight;
+          row.querySelector(".fPack").value = pack;
+          row.querySelector(".fQty").value = qty;
+          row.querySelector(".fBhav").value = bhav;
+          setSelectVal(row.querySelector(".pakList"), pak);
+          calcFertBill();
+        });
+
+        calcFertBill();
+        document.getElementById("btnFert").innerText = "અપડેટ કરો";
+        updatePartnerSummary("Fert");
+        updateCategoryBalance("Fert");
+        alert("ખાતર બિલનો મૂળ ડેટા ફોર્મમાં લોડ થઈ ગયો છે!");
+
+      // 4. ટ્રેક્ટર (Trac / Tractor_Expense)
+      } else if (key.includes("trac") || key.includes("ટ્રેક્ટર")) {
+        const allTrac = appData.Tractor_Expense || appData.Tractor_Ledger || appData.Tractor || [];
+        const tracRows = allTrac.filter(r => {
+          const id = String(getFlex(r, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry Id", "Entry ID", "એન્ટ્રી નં"], "")).trim();
+          return id === targetId || id === baseId || id.startsWith(baseId + "-");
+        });
+        const found = tracRows[0];
+        if (!found) return alert("ટ્રેક્ટર રેકોર્ડ મળ્યો નથી!");
+
+        switchSubTab("Trac", "New");
+        setInputVal("tDate", formatIsoDate(getFlex(found, ["તારીખ", "Date"], "")));
+        setInputVal("tDriver", getFlex(found, ["ટ્રેક્ટર માલિક", "ડ્રાઈવર", "Driver", "Owner"], ""));
+        setSelectVal(document.getElementById("tBhagiya"), getFlex(found, ["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner"], ""));
+        setSelectVal(document.getElementById("tStatus"), getFlex(found, ["બિલની સ્થિતિ", "Status"], "રોકડા"));
+        setSelectVal(document.getElementById("tHastak"), getFlex(found, ["હસ્તે", "Hastak"], ""));
+        setInputVal("editTracId", baseId);
+
+        document.getElementById("tracItemsContainer").innerHTML = "";
+        tracRows.forEach(r => {
+          const pak = getFlex(r, ["પાકનું નામ", "પાક", "Crop"], "");
+          const work = getFlex(r, ["કામની વિગત", "કામનો પ્રકાર", "કામ", "Work"], "હળામણ");
+          const hrs = getFlex(r, ["કલાક", "Hours"], 0);
+          const min = getFlex(r, ["મિનિટ", "Minutes"], 0);
+          const rRate = getFlex(r, ["કલાકનો ભાવ", "Rate"], 0);
+          const mRate = getFlex(r, ["મિનિટનો ભાવ", "MinRate"], 0);
+
+          addTracItemRow(pak, work, hrs, min, rRate, mRate);
+          const row = document.querySelector("#tracItemsContainer .item-row:last-child");
+          if (!row) return;
+          setSelectVal(row.querySelector(".pakList"), pak);
+          setSelectVal(row.querySelector(".tWork"), work);
+          row.querySelector(".tHrs").value = hrs;
+          row.querySelector(".tMin").value = min;
+          row.querySelector(".tRate").value = rRate;
+          if (mRate) row.querySelector(".tMinRate").value = mRate;
+          calcTracRow(row.querySelector(".tHrs") || row.querySelector(".tRate"));
+        });
+
+        calcTracTotal();
+        document.getElementById("btnTrac").innerText = "અપડેટ કરો";
+        updatePartnerSummary("Trac");
+        alert("ટ્રેક્ટર એન્ટ્રીનો મૂળ ડેટા ફોર્મમાં લોડ થઈ ગયો છે!");
 
       // 5. ઉપાડ (Upad)
-      } else if(key.includes('upad')) {
-        let found = (appData.Upad_Ledger || appData.Upad || []).find(r => String(r["એન્ટ્રી Id"] || r["Entry_ID"] || r["એન્ટ્રી નં"] || "").trim() === String(entryId).trim());
-        if(found) {
-          switchSubTab('Upad', 'New');
-          document.getElementById("uDate").value = String(found["તારીખ"] || "").split('T')[0];
-          document.getElementById("uEntryId").value = entryId;
-          document.getElementById("uBhagiya").value = found["ઉપાડ લેનાર"] || found["ભાગીદાર"] || "";
-          document.getElementById("uType").value = found["એન્ટ્રી પ્રકાર"] || "";
-          document.getElementById("uProvider").value = found["આપનાર"] || "";
-          let amt = parseFloat(found["ઉપાડ (Debit)"] || found["જમા (Credit)"] || 0);
-          document.getElementById("uAmount").value = amt;
-          calcUpadDebitCredit(document.getElementById("uAmount"));
-          document.getElementById("uTxType").value = found["ટ્રાન્ઝેક્શન પ્રકાર"] || "CASH";
-          document.getElementById("uTxId").value = found["Transaction ID"] || "";
-          document.getElementById("uBillNo").value = found["બિલ નં"] || "";
-          document.getElementById("uBillType").value = found["બિલ પ્રકાર"] || "";
-          document.getElementById("uDetails").value = found["વિગત"] || "";
-          document.getElementById("uInterestAmt").value = found["વ્યાજ પાત્ર રકમ"] || found["વ્યાજ પાત્ર"] || found["Interest Eligible Amount"] || found["Interest Amount"] || 0;
-          document.getElementById("uStatus").value = found["Status"] || "ઉધાર";
-          document.getElementById("uCloseYear").value = found["Close Year"] || "N";
-          document.getElementById("btnUpad").innerText = "અપડેટ કરો";
-          alert("ઉપાડ એન્ટ્રી ફોર્મમાં લોડ થઈ ગઈ છે!");
-        } else { alert("રેકોર્ડ મળ્યો નથી!"); }
+      } else if (key.includes("upad") || key.includes("ઉપાડ")) {
+        const found = (appData.Upad_Ledger || appData.Upad || []).find(r => matchEntryId(r, targetId));
+        if (!found) return alert("ઉપાડ રેકોર્ડ મળ્યો નથી!");
+
+        switchSubTab("Upad", "New");
+        setInputVal("uDate", formatIsoDate(getFlex(found, ["તારીખ", "Date"], "")));
+        setInputVal("uEntryId", targetId);
+        setSelectVal(document.getElementById("uBhagiya"), getFlex(found, ["ઉપાડ લેનાર", "ભાગીદાર", "ખેડૂનું નામ"], ""));
+        setSelectVal(document.getElementById("uType"), getFlex(found, ["એન્ટ્રી પ્રકાર", "Type"], ""));
+        setSelectVal(document.getElementById("uProvider"), getFlex(found, ["આપનાર", "Provider"], ""));
+
+        const rawAmt = getFlex(found, ["રકમ (₹)", "રકમ", "ઉપાડ (Debit)", "જમા (Credit)", "Amount"], 0);
+        const amt = parseFloat(String(rawAmt).replace(/[₹,\s]/g, "")) || 0;
+        setInputVal("uAmount", amt);
+        calcUpadDebitCredit(document.getElementById("uAmount"));
+
+        const txType = getFlex(found, ["ટ્રાન્ઝેક્શન પ્રકાર", "Transaction Type"], "CASH");
+        setSelectVal(document.getElementById("uTxType"), txType);
+        toggleTxId(document.getElementById("uTxType"));
+        setInputVal("uTxId", getFlex(found, ["Transaction ID", "ટ્રાન્ઝેક્શન ID"], ""));
+        setInputVal("uBillNo", getFlex(found, ["બિલ નં", "બિલ નંબર", "Bill No"], ""));
+        setInputVal("uBillType", getFlex(found, ["બિલ પ્રકાર", "Bill Type"], ""));
+        setInputVal("uDetails", getFlex(found, ["વિગત", "Details"], ""));
+        setInputVal("uInterestAmt", getFlex(found, ["વ્યાજ પાત્ર રકમ", "વ્યાજપાત્ર રકમ", "વ્યાજ પાત્ર", "Interest Eligible Amount", "Interest Amount"], 0));
+        setSelectVal(document.getElementById("uStatus"), getFlex(found, ["Status", "સ્થિતિ"], "ઉધાર"));
+        setSelectVal(document.getElementById("uCloseYear"), getFlex(found, ["Close Year"], "N"));
+        document.getElementById("btnUpad").innerText = "અપડેટ કરો";
+        alert("ઉપાડ એન્ટ્રીનો મૂળ ડેટા ફોર્મમાં લોડ થઈ ગયો છે!");
+
       } else {
         alert("આ સેક્શન માટે એડિટ સુવિધા ટૂંક સમયમાં ઉપલબ્ધ થશે. (Key: " + sheetKey + ")");
       }
@@ -3166,14 +3727,15 @@ let photoLink = billPhotoVal
 
   function submitSalesForm(e) {
     e.preventDefault();
+    if(!enforceNewYearReminderOrAllow()) return;
     let btn = document.getElementById("btnSales");
     let originalText = btn.innerHTML;
-    btn.innerHTML = '<span class="spin">⟳</span> સેવ થઈ રહ્યું છે...';
-    btn.disabled = true;
+    setSavingAnimation(btn, true, "સેવ થઈ રહ્યું છે...", originalText);
 
     let billOwner = v("sBillOwner");
     let date = v("sDate");
     let year = getYear(date);
+    if (!document.getElementById("editEntryId").value && blockIfClosedYear(year, 'નવી વેચાણ એન્ટ્રી')) { btn.innerHTML = originalText; btn.disabled = false; return; }
     let editId = document.getElementById("editEntryId").value;
     let entryId = editId || ("SL-" + date.replace(/-/g, '') + "-" + Math.floor(1000 + Math.random() * 9000));
     let billNo = v("sBill") || "N/A";
@@ -3220,13 +3782,14 @@ let photoLink = billPhotoVal
 
   function submitMedForm(e) {
     e.preventDefault();
+    if(!enforceNewYearReminderOrAllow()) return;
     let btn = document.getElementById("btnMed");
     let originalText = btn.innerHTML;
-    btn.innerHTML = '<span class="spin">⟳</span> સેવ થઈ રહ્યું છે...';
-    btn.disabled = true;
+    setSavingAnimation(btn, true, "સેવ થઈ રહ્યું છે...", originalText);
 
     let date = v("mDate");
     let year = getYear(date);
+    if (!document.getElementById("editMedId").value && blockIfClosedYear(year, 'નવી દવા એન્ટ્રી')) { btn.innerHTML = originalText; btn.disabled = false; return; }
     let entryId = document.getElementById("editMedId").value || ("MED-" + date.replace(/-/g, '') + "-" + Math.floor(1000 + Math.random() * 9000));
     let billNo = v("mBill") || "N/A";
     let bhagiya = v("mBhagiya");
@@ -3279,13 +3842,14 @@ let photoLink = billPhotoVal
 
   function submitFertForm(e) {
     e.preventDefault();
+    if(!enforceNewYearReminderOrAllow()) return;
     let btn = document.getElementById("btnFert");
     let originalText = btn.innerHTML;
-    btn.innerHTML = '<span class="spin">⟳</span> સેવ થઈ રહ્યું છે...';
-    btn.disabled = true;
+    setSavingAnimation(btn, true, "સેવ થઈ રહ્યું છે...", originalText);
 
     let date = v("fDate");
     let year = getYear(date);
+    if (!document.getElementById("editFertId").value && blockIfClosedYear(year, 'નવી ખાતર એન્ટ્રી')) { btn.innerHTML = originalText; btn.disabled = false; return; }
     let entryId = document.getElementById("editFertId").value || ("FERT-" + date.replace(/-/g, '') + "-" + Math.floor(1000 + Math.random() * 9000));
     let billNo = v("fBill") || "N/A";
     let bhagiya = v("fBhagiya");
@@ -3396,8 +3960,7 @@ let billRow = [
 
     let btn = document.getElementById(btnId);
     if(btn) {
-      btn.innerHTML = '<span class="spin">⟳</span> સેવ થઈ રહ્યું છે...';
-      btn.disabled = true;
+      setSavingAnimation(btn, true, 'સેવ થઈ રહ્યું છે...', originalBtnText || '💾 સેવ કરો');
     }
 
     let actionName = formType === 'Sales' ? 'saveSales' : formType === 'Med' ? 'savePesticideBill' : 'saveFertilizerBill';
@@ -3452,7 +4015,6 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
       }
     })
     .then(() => {
-      alert("✅ એન્ટ્રી સફળતાપૂર્વક સેવ/અપડેટ થઈ ગઈ!");
       if(btn) { btn.innerHTML = originalBtnText || "💾 સેવ કરો"; btn.disabled = false; }
       
       let formEl = document.getElementById(formElementId);
@@ -3465,8 +4027,10 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
       if(submitBtn) { submitBtn.style.display = "block"; submitBtn.disabled = false; submitBtn.innerHTML = originalBtnText || "💾 સેવ કરો"; }
 
       pendingBillData = null;
-      fetchData();
-      switchSubTab(formType === 'Sales' ? 'Sales' : formType === 'Med' ? 'Med' : 'Fert', 'View');
+      forceSyncWithSheet().then(()=>{
+        alert("✅ એન્ટ્રી સફળતાપૂર્વક સેવ/અપડેટ થઈ ગઈ!");
+        switchSubTab(formType === 'Sales' ? 'Sales' : formType === 'Med' ? 'Med' : 'Fert', 'View');
+      });
     })
     .catch(err => {
       if(err && err !== "undefined") { console.error("Save Error:", err); }
@@ -3478,13 +4042,14 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
 
   function submitUpad(e) {
     e.preventDefault();
+    if(!enforceNewYearReminderOrAllow()) return;
     let btn = document.getElementById("btnUpad");
     let originalText = btn.innerHTML;
-    btn.innerHTML = '<span class="spin">⟳</span> સેવ થઈ રહ્યું છે...';
-    btn.disabled = true;
+    setSavingAnimation(btn, true, 'સેવ થઈ રહ્યું છે...', originalText);
     
     let date = v("uDate");
     let year = getYear(date);
+    if (blockIfClosedYear(year, 'નવી ઉપાડ એન્ટ્રી')) { btn.innerHTML = originalText; btn.disabled = false; return; }
     let entryId = v("uEntryId"); 
     let bhagiya = v("uBhagiya");
     let type = v("uType");
@@ -3504,7 +4069,7 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
     let interestCalc = 0;
     let status = v("uStatus");
     let closeYear = v("uCloseYear");
-    let totalOutstanding = 0; 
+    let totalOutstanding = amount; 
 
     handlePhotoUpload("uPhoto", function(photoBase64) {
       let rowValues = [
@@ -3525,15 +4090,16 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
           btn.disabled = false;
           return;
         }
-        alert("✅ ઉપાડ એન્ટ્રી સફળતાપૂર્વક સેવ થઈ ગઈ!");
         btn.innerHTML = originalText;
         btn.disabled = false;
         document.getElementById("upadForm").reset();
         document.getElementById("uDate").value = new Date().toISOString().split('T')[0];
         setEntryIdDate(document.getElementById("uDate").value);
         document.getElementById("btnUpad").innerText = "💾 સેવ કરો";
-        fetchData();
-        switchTab('Dash');
+        forceSyncWithSheet().then(()=>{
+          alert("✅ ઉપાડ એન્ટ્રી સફળતાપૂર્વક સેવ થઈ ગઈ!");
+          switchTab('Dash');
+        });
       })
       .catch(err => {
         alert("❌ નિષ્ફળ (Failed): સર્વર સાથે કનેક્શન થઈ શક્યું નથી! ભૂલ: " + err);
@@ -3583,54 +4149,281 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
     });
   }
 
+  function normalizeYearCode(val) {
+    return String(val == null ? '' : val).replace(/[–—−]/g, '-').replace(/\s+/g, '').trim();
+  }
+  const CLOSED_YEARS_STORAGE_KEY = 'jk_rao_farms_closed_years_v1';
+  const LOCAL_CLOSED_YEARS = new Set((() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CLOSED_YEARS_STORAGE_KEY) || '[]');
+      return Array.isArray(saved) ? saved.map(x => String(x || '').replace(/[–—−]/g, '-').replace(/\s+/g, '').trim()).filter(Boolean) : [];
+    } catch (e) { return []; }
+  })());
+  function persistLocalClosedYears() {
+    try { localStorage.setItem(CLOSED_YEARS_STORAGE_KEY, JSON.stringify(Array.from(LOCAL_CLOSED_YEARS))); } catch (e) {}
+  }
+  function isYearActuallyClosedInSheetData(yr) {
+    const target = normalizeYearCode(yr);
+    if (!target) return false;
+    const norm = v => normalizeYearCode(v);
+    const historyRows = Array.isArray(appData['Dashboard_History']) ? appData['Dashboard_History'] : [];
+    const auditSheetRows = Array.isArray(appData['Year_Close_Audit']) ? appData['Year_Close_Audit'] : [];
+    const hasHistory = historyRows.some(r => r && typeof r === 'object' && norm(r['વર્ષ'] || r['Year'] || r['વર્ષ '] || '') === target);
+    const hasAudit = auditSheetRows.some(r => {
+      if (!r || typeof r !== 'object') return false;
+      const keys = Object.keys(r);
+      const yrVal = norm(r['Year'] || r['વર્ષ'] || '');
+      const nextYrVal = norm(r['NextYear'] || r['nextYear'] || (keys.length > 1 ? r[keys[1]] : ''));
+      const cfVal = String(r['CarryForwardId'] || r['carryForwardId'] || (keys.length > 2 ? r[keys[2]] : '') || '').trim();
+      return yrVal === target && (nextYrVal !== '' || cfVal !== '');
+    });
+    if (historyRows.length > 0 || auditSheetRows.length > 0) {
+      return hasHistory && hasAudit;
+    }
+    return false;
+  }
+  function getClosedYearsSet() {
+    const closed = new Set();
+    const norm = v => normalizeYearCode(v);
+    const allCandidateYears = new Set(LOCAL_CLOSED_YEARS);
+    (appData['Dashboard_History'] || []).forEach(r => {
+      if (!r || typeof r !== 'object') return;
+      const y = norm(r['વર્ષ'] || r['Year'] || r['વર્ષ '] || '');
+      if (y) allCandidateYears.add(y);
+    });
+    (appData['Year_Close_Audit'] || []).forEach(r => {
+      if (!r || typeof r !== 'object') return;
+      const y = norm(r['Year'] || r['વર્ષ'] || '');
+      if (y) allCandidateYears.add(y);
+    });
+    allCandidateYears.forEach(y => {
+      if (isYearActuallyClosedInSheetData(y) || LOCAL_CLOSED_YEARS.has(y)) {
+        closed.add(y);
+      }
+    });
+    return closed;
+  }
+  function isFinancialYearClosed(yr) {
+    const target = normalizeYearCode(yr);
+    if (!target) return false;
+    if (LOCAL_CLOSED_YEARS.has(target)) return true;
+    const historyRows = Array.isArray(appData['Dashboard_History']) ? appData['Dashboard_History'] : [];
+    const auditSheetRows = Array.isArray(appData['Year_Close_Audit']) ? appData['Year_Close_Audit'] : [];
+    if (historyRows.length > 0 || auditSheetRows.length > 0) {
+      return isYearActuallyClosedInSheetData(target);
+    }
+    return getClosedYearsSet().has(target);
+  }
+  function blockIfClosedYear(yr, actionLabel) {
+    const target = normalizeYearCode(yr);
+    if (target && isFinancialYearClosed(target)) {
+      alert('🔒 વર્ષ (' + target + ') Close Year માં બંધ છે! દરેક ટેબલમાં ' + (actionLabel || 'ફેરફાર') + ' કરવા પહેલાં RESTORE YEAR કરો.');
+      return true;
+    }
+    return false;
+  }
+  function getNextFinancialYearCode(yr) {
+    const clean = normalizeYearCode(yr);
+    const parts = clean.split('-');
+    if (parts.length === 2) {
+      const s = parseInt(parts[0], 10);
+      const e = parseInt(parts[1], 10);
+      if (!isNaN(s) && !isNaN(e)) {
+        return (s + 1) + '-' + String((e + 1) % 100).padStart(2, '0');
+      }
+    }
+    return clean;
+  }
+
+  function buildCloseYearMarkerRow(yr, nextYr) {
+    const cleanYr = normalizeYearCode(yr);
+    const ny = normalizeYearCode(nextYr) || getNextFinancialYearCode(cleanYr);
+    return {
+      'વર્ષ': cleanYr,
+      'એન્ટ્રી Id': 'CLOSE-' + cleanYr,
+      'તારીખ': '',
+      'ભાગીદાર': 'વર્ષ પૂરું',
+      'ઉપાડ લેનાર': 'વર્ષ પૂરું',
+      'ખેડૂનું નામ': 'વર્ષ પૂરું',
+      'એન્ટ્રી પ્રકાર': 'વર્ષ પૂરું',
+      'આપનાર': '===== New Year ' + ny + ' =====',
+      'વેપારી': '===== New Year ' + ny + ' =====',
+      'પાકનું નામ': 'વર્ષ પૂરું',
+      'કામની વિગત': '===== New Year ' + ny + ' =====',
+      'Item': 'વર્ષ પૂરું',
+      'બિલ નં': 'CLOSE-YEAR',
+      'રકમ': 0,
+      'કુલ રકમ (₹)': 0,
+      'બિલની રકમ': 0,
+      'કુલ બિલ રકમ': 0,
+      'ઉપાડ (Debit)': 0,
+      'જમા (Credit)': 0,
+      'TotalOutstanding': 0,
+      'Status': 'વર્ષ પૂરું',
+      '__isCloseYearRow': true
+    };
+  }
+
+  function appendCloseYearRowsToTable(tabName, rows) {
+    const list = Array.isArray(rows) ? rows.slice() : [];
+    const closedSet = getClosedYearsSet();
+
+    if (!closedSet.size) return list;
+    if (!list.length) {
+      return Array.from(closedSet).sort().map(yr => buildCloseYearMarkerRow(yr, getNextFinancialYearCode(yr)));
+    }
+
+    const existingMarkers = new Set();
+    list.forEach(r => {
+      if (!r || typeof r !== 'object') return;
+      const txt = Object.values(r).join(' ');
+      if (txt.includes('વર્ષ પૂરું') || txt.includes('New Year')) {
+        existingMarkers.add(normalizeYearCode(r['વર્ષ'] || r['Year'] || getRowFinancialYear(r) || ''));
+      }
+    });
+
+    const out = [];
+    const insertedForYear = new Set();
+
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i];
+      const curYr = getRowFinancialYear(r);
+      const nextRow = list[i + 1];
+      const nextYr = nextRow ? getRowFinancialYear(nextRow) : '';
+      out.push(r);
+
+      if (curYr && closedSet.has(curYr) && !insertedForYear.has(curYr) && !existingMarkers.has(curYr)) {
+        const atYearBoundary = !nextRow || (nextYr && nextYr !== curYr);
+        if (atYearBoundary) {
+          insertedForYear.add(curYr);
+          out.push(buildCloseYearMarkerRow(curYr, nextYr || getNextFinancialYearCode(curYr)));
+        }
+      }
+    }
+
+    Array.from(closedSet).sort().forEach(yr => {
+      if (!insertedForYear.has(yr) && !existingMarkers.has(yr)) {
+        insertedForYear.add(yr);
+        out.push(buildCloseYearMarkerRow(yr, getNextFinancialYearCode(yr)));
+      }
+    });
+
+    return out;
+  }
+  function getSelectedDashboardYear() {
+    const sel = document.getElementById('dashboardYearFilter');
+    const val = sel ? String(sel.value || '').trim() : '';
+    return val || getYear(new Date().toISOString().slice(0,10));
+  }
+  function filterRowsBySelectedDashboardYear(rows) {
+    const targetYr = normalizeYearCode(getSelectedDashboardYear());
+    if (!targetYr || !Array.isArray(rows)) return Array.isArray(rows) ? rows : [];
+    return rows.filter(r => {
+      if (!r || typeof r !== 'object') return false;
+      if (r.__isCloseYearRow) {
+        return normalizeYearCode(r['વર્ષ'] || r['Year'] || '') === targetYr;
+      }
+      const rYr = getRowFinancialYear(r);
+      return rYr === targetYr;
+    });
+  }
+
+  function getRowFinancialYear(row) {
+    if (!row || typeof row !== 'object') return '';
+    const direct = row['વર્ષ'] || row['Year'] || row['ખેતી વર્ષ'] || '';
+    if (String(direct).trim()) return normalizeYearCode(direct);
+    const dt = row['તારીખ'] || row['Date'] || row['Bill Date'] || '';
+    return String(dt).trim() ? normalizeYearCode(getYear(String(dt).split('T')[0])) : '';
+  }
   function v(id) { return document.getElementById(id).value; }
   function getYear(dateString) {
     let d = new Date(dateString), m = d.getMonth() + 1, y = d.getFullYear();
     return (m >= 4) ? (y + "-" + (y + 1).toString().slice(-2)) : ((y - 1) + "-" + y.toString().slice(-2));
   }
 
+  function collectGalleryEntriesFromAppData() {
+    const targetYr = normalizeYearCode(getSelectedDashboardYear());
+    const collected = [];
+    const seenKeys = new Set();
+
+    const pushRow = (r, fallbackSource, idx) => {
+      if (!r || typeof r !== 'object') return;
+      const txt = Object.values(r).join(' ');
+      if (txt.includes('વર્ષ પૂરું') || txt.includes('New Year')) return;
+
+      const dateRaw = r["તારીખ"] || r["Date"] || r["Bill Date"] || "";
+      const dateVal = String(dateRaw || "").split("T")[0];
+      let yearVal = String(r["વર્ષ"] || r["Year"] || r["ખેતી વર્ષ"] || "").trim();
+      if (!yearVal && dateVal) {
+        try { yearVal = getYear(dateVal); } catch (e) { yearVal = ""; }
+      }
+
+      const billNoVal = String(r["બિલ નં"] || r["બિલ નંબર"] || r["Bill No"] || r["Bill_No"] || r["Bill Number"] || "-").trim() || "-";
+      const merchantVal = String(r["વેપારી"] || r["વેપારીનું નામ"] || r["Merchant"] || r["Dealer"] || r["Seller"] || r["આપનાર"] || "-").trim() || "-";
+      const billToVal = String(r["Bill To/નામ"] || r["Bill To / નામ"] || r["Bill To / નામ :"] || r["Bill To/નામ:"] || r["બિલ માલિક"] || r["Bill Owner"] || r["ભાગીદાર"] || r["ખેડૂનું નામ"] || r["ઉપાડ લેનાર"] || r["નામ"] || "-").trim() || "-";
+      const photoVal = String(r["બિલનો ફોટો"] || r["બિલ નો ફોટો"] || r["Bill Photo"] || r["Photo_Link"] || r["ફોટો"] || r["Photo"] || r["Transaction Image"] || "").trim();
+      const entryId = String(r["એન્ટ્રી Id"] || r["એન્ટ્રી ID"] || r["Entry Id"] || r["Entry_ID"] || r["Entry ID"] || r["ID"] || (fallbackSource + "-" + (idx + 1))).trim();
+
+      if (!photoVal && fallbackSource !== 'Photo_Gallery') return;
+
+      const dedupeKey = (entryId + "|" + billNoVal + "|" + dateVal + "|" + photoVal).toLowerCase();
+      if (seenKeys.has(dedupeKey)) return;
+      seenKeys.add(dedupeKey);
+
+      collected.push({
+        row: r,
+        yearVal: yearVal || targetYr || "-",
+        dateVal: dateVal || "-",
+        billNoVal,
+        merchantVal,
+        billToVal,
+        photoVal,
+        entryId
+      });
+    };
+
+    (Array.isArray(appData.Photo_Gallery) ? appData.Photo_Gallery : []).forEach((r, i) => pushRow(r, 'Photo_Gallery', i));
+    ['Sales_Ledger', 'Pesticide_Bill', 'Fertilizer_Bill', 'Tractor_Expense', 'Upad_Ledger'].forEach(sheetKey => {
+      (Array.isArray(appData[sheetKey]) ? appData[sheetKey] : []).forEach((r, i) => pushRow(r, sheetKey, i));
+    });
+
+    if (!targetYr) return collected;
+    const yearMatched = collected.filter(item => {
+      const itemYr = normalizeYearCode(item.yearVal);
+      return !itemYr || itemYr === '-' || itemYr === targetYr;
+    });
+    return yearMatched.length ? yearMatched : collected;
+  }
+
   function renderGallery() {
     const container = document.getElementById("galleryContainer");
     const actionBar = document.getElementById("actionBarGallery");
     if (!container) return;
-    const photos = Array.isArray(appData.Photo_Gallery) ? appData.Photo_Gallery : [];
+    const photos = collectGalleryEntriesFromAppData();
 
-    // Gallery table should remain visible even when no photo records are loaded.
     let html = `<table class="data-table photo-gallery-table"><thead><tr>
       <th style="width:40px"><input type="checkbox" id="selectAll_Gallery" onclick="toggleSelectAll(this, 'Gallery')"></th>
       <th>વર્ષ</th><th>તારીખ</th><th>બિલ નં</th><th>વેપારી</th><th>Bill To/નામ</th><th>બિલનો ફોટો</th><th>એન્ટ્રી Id</th>
     </tr></thead><tbody>`;
 
     if (!photos.length) {
-      html += `<tr><td colspan="8" style="text-align:center;color:#7f8c8d;padding:18px">Photo_Gallery માં કોઈ રેકોર્ડ મળ્યો નથી.</td></tr>`;
+      html += `<tr><td colspan="8" style="text-align:center;color:#7f8c8d;padding:18px">ગેલેરીમાં કોઈ ફોટો રેકોર્ડ મળ્યો નથી.</td></tr>`;
       if (actionBar) actionBar.style.display = "none";
     } else {
-      photos.forEach((p, index) => {
-        const dateRaw = p["તારીખ"] || p["Date"] || p["Bill Date"] || "";
-        const dateVal = String(dateRaw).split("T")[0];
-        let yearVal = p["વર્ષ"] || p["Year"] || p["ખેતી વર્ષ"] || "";
-        if (!yearVal && dateVal) {
-          try { yearVal = getYear(dateVal); } catch (e) { yearVal = ""; }
-        }
-        const billNoVal = p["બિલ નં"] || p["બિલ નંબર"] || p["Bill No"] || p["Bill_No"] || p["Bill Number"] || "-";
-        const merchantVal = p["વેપારી"] || p["વેપારીનું નામ"] || p["Merchant"] || p["Dealer"] || p["Seller"] || "-";
-        const billToVal = p["Bill To/નામ"] || p["Bill To / નામ"] || p["Bill To / નામ :"] || p["Bill To/નામ:"] || p["બિલ માલિક"] || p["Bill Owner"] || p["નામ"] || "-";
-        const photoVal = p["બિલનો ફોટો"] || p["બિલ નો ફોટો"] || p["Bill Photo"] || p["Photo_Link"] || p["ફોટો"] || p["Photo"] || "";
-        const entryId = p["એન્ટ્રી Id"] || p["એન્ટ્રી ID"] || p["Entry Id"] || p["Entry_ID"] || p["Entry ID"] || p["ID"] || index + 1;
-        const safePhotoEncoded = encodeURIComponent(String(photoVal));
-const photoButton = photoVal
-  ? `<button type="button" onclick="openImageModal(decodeURIComponent('${safePhotoEncoded}'))" style="background:#2980b9;color:white;border:none;padding:5px 10px;border-radius:4px;cursor:pointer;font-weight:bold">📷 ફોટો જુઓ</button>`
-  : `<span style="color:#888">ફોટો ઉપલબ્ધ નથી</span>`;
-
+      photos.forEach((p) => {
+        const safePhotoAttr = escapeHtml(String(p.photoVal));
+        const photoButton = p.photoVal
+          ? `<button type="button" data-photo="${safePhotoAttr}" onclick="openImageModal(this.getAttribute('data-photo'))" style="background:#2980b9;color:white;border:none;padding:5px 10px;border-radius:4px;cursor:pointer;font-weight:bold">📷 ફોટો જુઓ</button>`
+          : `<span style="color:#888">ફોટો ઉપલબ્ધ નથી</span>`;
         html += `<tr>
-          <td><input type="checkbox" class="row-select-Gallery" value="${escapeHtml(String(entryId))}" onclick="updateTableActionBar('Gallery')"></td>
-          <td>${escapeHtml(String(yearVal || "-"))}</td>
-          <td>${escapeHtml(String(dateVal || "-"))}</td>
-          <td><b>${escapeHtml(String(billNoVal))}</b></td>
-          <td>${escapeHtml(String(merchantVal))}</td>
-          <td>${escapeHtml(String(billToVal))}</td>
+          <td><input type="checkbox" class="row-select-Gallery" value="${escapeHtml(String(p.entryId))}" onclick="updateTableActionBar('Gallery')"></td>
+          <td>${escapeHtml(String(p.yearVal || "-"))}</td>
+          <td>${escapeHtml(String(p.dateVal || "-"))}</td>
+          <td><b>${escapeHtml(String(p.billNoVal))}</b></td>
+          <td>${escapeHtml(String(p.merchantVal))}</td>
+          <td>${escapeHtml(String(p.billToVal))}</td>
           <td>${photoButton}</td>
-          <td>${escapeHtml(String(entryId))}</td>
+          <td>${escapeHtml(String(p.entryId))}</td>
         </tr>`;
       });
       if (actionBar) actionBar.style.display = "";
@@ -3657,27 +4450,53 @@ const photoButton = photoVal
     return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(ref) + "&sz=w1600";
   }
 
-    async function openImageModal(photoRef) {
+  async function openImageModal(photoRef) {
     let raw = String(photoRef || "").trim();
-    if (!raw) {
-      alert("ફોટો ઉપલબ્ધ નથી.");
-      return;
-    }
-
+    if (!raw) return;
     let image = document.getElementById("viewerImage");
     let modal = document.getElementById("modalImageViewer");
     let download = document.getElementById("downloadPhotoBtn");
     let loader = document.getElementById("photoLoadingIndicator");
     if (!image || !modal) return;
 
-    modal.style.display = "flex";
+    modal.style.setProperty("z-index", "10080", "important");
+    modal.style.setProperty("display", "flex", "important");
     image.onload = null;
     image.onerror = null;
     image.style.display = "none";
     image.removeAttribute("src");
-    image.alt = "બિલ ફોટો";
+    if (loader) loader.style.display = "flex";
 
-    const showDataUrl = (dataUrl, fileName = "Bill_Photo.jpg") => {
+    if (/^data:image\//i.test(raw) || /^https?:\/\//i.test(raw)) {
+      const m = raw.match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{10,})/);
+      if (!m) {
+        image.onload = function () {
+          image.style.display = "block";
+          if (loader) loader.style.display = "none";
+        };
+        image.onerror = function () {
+          if (loader) loader.style.display = "none";
+          image.alt = "ફોટો બતાવી શકાયો નથી.";
+        };
+        image.src = raw;
+        if (download) download.href = raw;
+        return;
+      }
+      raw = m[1];
+    }
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "getPhoto", fileId: raw })
+      });
+      const result = await response.json();
+      if (result.status !== "success" || !result.base64) {
+        throw new Error(result.message || "ફોટો લોડ થઈ શક્યો નથી.");
+      }
+
+      const dataUrl = "data:" + (result.mimeType || "image/jpeg") + ";base64," + result.base64;
       image.onload = function () {
         image.style.display = "block";
         if (loader) loader.style.display = "none";
@@ -3689,42 +4508,9 @@ const photoButton = photoVal
       image.src = dataUrl;
       if (download) {
         download.href = dataUrl;
-        download.download = fileName;
+        download.download = result.fileName || "Bill_Photo.jpg";
       }
-    };
-
-    // 1. જો ફોટો Base64 (data:image/...) હોય તો સીધો બતાવો
-    if (/^data:image\//i.test(raw)) {
-      if (loader) loader.style.display = "none";
-      showDataUrl(raw, "Bill_Photo.jpg");
-      return;
-    }
-
-    if (loader) loader.style.display = "flex";
-
-    // 2. Drive URL અથવા File ID હોય તો getPhoto થી લોડ કરો
-    let match = raw.match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{10,})/);
-    let fileId = match ? match[1] : raw;
-
-    try {
-      const response = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "getPhoto", fileId: fileId })
-      });
-      const result = await response.json();
-      if (result.status !== "success" || !result.base64) {
-        throw new Error(result.message || "ફોટો લોડ થઈ શક્યો નથી.");
-      }
-
-      const dataUrl = "data:" + (result.mimeType || "image/jpeg") + ";base64," + result.base64;
-      showDataUrl(dataUrl, result.fileName || "Bill_Photo.jpg");
     } catch (err) {
-      // 3. જો સીધી http/https URL હોય તો fallback તરીકે બતાવો
-      if (/^https?:\/\//i.test(raw)) {
-        showDataUrl(raw, "Bill_Photo.jpg");
-        return;
-      }
       if (loader) loader.style.display = "none";
       image.style.display = "none";
       image.alt = "ફોટો લોડ કરવામાં ભૂલ: " + err.message;
@@ -3732,8 +4518,10 @@ const photoButton = photoVal
     }
   }
 
-
-  function closeImageModal() { document.getElementById("modalImageViewer").style.display = "none"; }
+  function closeImageModal() {
+    const m = document.getElementById("modalImageViewer");
+    if (m) m.style.setProperty("display", "none", "important");
+  }
 
   function onCategoryFilterChange() {
     let cat = document.getElementById("filterCategory") ? document.getElementById("filterCategory").value : "";
@@ -3793,7 +4581,7 @@ function renderBillRecordTable() {
     let summaryText = document.getElementById("latestRecordText");
     if(!container) return;
     
-    let rows = appData.Bill_Record || [];
+    let rows = appendCloseYearRowsToTable('BillRec', filterRowsBySelectedDashboardYear(appData.Bill_Record || []));
     if(rows.length === 0) {
       container.innerHTML = "<p style='text-align:center; color:#7f8c8d;'>કોઈ બિલ રેકોર્ડ ઉપલબ્ધ નથી.</p>";
       if(summaryBox) summaryBox.style.display = "none";
@@ -3992,3 +4780,4 @@ function renderBillRecordTable() {
 </div> 
 </body>
 </html>
+

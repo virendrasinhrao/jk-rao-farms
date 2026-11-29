@@ -577,7 +577,7 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
 </div>
 <!-- Time & Update Status Banner -->
 <div style="background: #1abc9c; color: #000; text-align: center; font-size: 14px; padding: 6px; font-weight: bold;">
-  🚀 છેલ્લું અપડેટ: <span id="auto-timestamp">29/11/2026 -  14:37   IST</span>
+  🚀 છેલ્લું અપડેટ: <span id="auto-timestamp">24/11/2026 -  23:50   IST</span>
 </div>
 
 <div class="header-bar">
@@ -1822,6 +1822,7 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
   }
 
   function switchSubTab(tabName, subType) {
+    window.__preserveSelectValues = {};
     currentActiveTab = tabName;
     let choiceDiv = document.getElementById('choice' + tabName);
     let contentNew = document.getElementById('subContent' + tabName + 'New');
@@ -2254,6 +2255,20 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
       fertSource.forEach(m => { let fName = m["ખાતરનું_નામ"] || m["ખાતરનું નામ"] || m["દવાનું_નામ"] || m["દવાનું નામ"] || m["નામ"] || ""; if(fName) sel.add(new Option(fName, fName)); });
       sel.value = currentVal;
     });
+
+    // Preserve any active/edited value on all dropdowns if not already in the master list
+    if (typeof window.__preserveSelectValues === 'object' && window.__preserveSelectValues) {
+      Object.entries(window.__preserveSelectValues).forEach(([elId, val]) => {
+        const el = document.getElementById(elId);
+        const cleanVal = String(val || '').trim();
+        if (el && cleanVal) {
+          if (!Array.from(el.options).some(o => String(o.value).trim() === cleanVal)) {
+            el.add(new Option(cleanVal, cleanVal));
+          }
+          el.value = cleanVal;
+        }
+      });
+    }
   }
 
   function openMasterModal(sheetKey) {
@@ -3442,9 +3457,11 @@ let photoLink = billPhotoVal
         if (el) el.value = val == null ? "" : String(val);
       };
 
+      window.__preserveSelectValues = {};
       const setSelectVal = (el, val) => {
         if (!el) return;
         const raw = val == null ? "" : String(val).replace(/[\u200B-\u200D\uFEFF\u00A0]/g, " ").trim();
+        if (el.id) window.__preserveSelectValues[el.id] = raw;
         if (!raw) { el.value = ""; return; }
         let matchedOpt = Array.from(el.options).find(o => String(o.value).trim() === raw)
           || Array.from(el.options).find(o => String(o.value).trim().toLowerCase() === raw.toLowerCase());
@@ -3500,16 +3517,17 @@ let photoLink = billPhotoVal
           return "";
         };
 
-        const billOwnerVal = findSalesField(["Bill To /નામ :", "Bill To / નામ (માલિક)", "Bill To / નામ", "Bill To /નામ :", "Bill To/નામ", "બિલ માલિક", "Bill Owner"], 20, "bill to");
+        const billOwnerVal = findSalesField(["Bill To /નામ :", "Bill To / નામ (માલિક)", "Bill To / નામ", "Bill To/નામ:", "Bill To/નામ", "બિલ માલિક", "Bill Owner"], 20, "bill to");
         const bhagiyaVal = findSalesField(["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner"], 4, "ભાગીદાર");
         const hastakVal = findSalesField(["પૈસા કોણે લીધા (હસ્તે)", "હસ્તે", "Hastak"], 15, "હસ્તે");
+        const vepariVal = findSalesField(["ખરીદનાર", "ખરીદનાર (વેપારી)", "ખરીદનારનું નામ", "વેપારી", "વેપારીનું નામ", "Merchant", "Buyer"], 5, "ખરીદનાર");
 
         switchSubTab("Sales", "New");
         setSelectVal(document.getElementById("sBillOwner"), billOwnerVal);
         setInputVal("sDate", formatIsoDate(getFlex(found, ["તારીખ", "Date"], salesVals[2] || "")));
         setInputVal("sBill", getFlex(found, ["બિલ નં", "બિલ નંબર", "Bill No", "Bill_No"], salesVals[3] || ""));
         setSelectVal(document.getElementById("sBhagiya"), bhagiyaVal);
-        setSelectVal(document.getElementById("sVepari"), getFlex(found, ["ખરીદનાર", "વેપારી", "Merchant", "Buyer"], salesVals[5] || ""));
+        setSelectVal(document.getElementById("sVepari"), vepariVal);
         setSelectVal(document.getElementById("sStatus"), getFlex(found, ["બિલની સ્થિતિ (બાકી/જમા)", "બિલની સ્થિતિ", "Status"], salesVals[14] || "રોકડા / જમા"));
         setSelectVal(document.getElementById("sHastak"), hastakVal);
         setSelectVal(document.getElementById("sBLidha"), getFlex(found, ["ખેડૂએ પૈસા લીધા? (Yes/No)", "ભાગિયાએ લીધા?", "ભાગિયાએ લીધા?:"], salesVals[16] || "No"));
@@ -3531,6 +3549,10 @@ let photoLink = billPhotoVal
           }
         });
 
+        setSelectVal(document.getElementById("sBillOwner"), billOwnerVal);
+        setSelectVal(document.getElementById("sBhagiya"), bhagiyaVal);
+        setSelectVal(document.getElementById("sVepari"), vepariVal);
+        setSelectVal(document.getElementById("sHastak"), hastakVal);
         updatePartnerSummary("Sales");
         updateCategoryBalance("Sales");
         alert("વેચાણ એન્ટ્રીનો મૂળ ડેટા ફોર્મમાં લોડ થઈ ગયો છે!");
@@ -3551,14 +3573,53 @@ let photoLink = billPhotoVal
           return alert("દવાનો રેકોર્ડ મળ્યો નથી! કૃપા કરીને ડેટા રિફ્રેશ કરો.");
         }
 
+        const medBillNo = String(getFlex(found, ["બિલ નં", "બિલ નંબર", "Bill_No", "Bill No"], getFlex(medRows[0], ["બિલ નં", "બિલ નંબર", "Bill_No", "Bill No"], ""))).trim();
+        const medBillRec = (appData.Bill_Record || []).find(b => {
+          const bid = String(getFlex(b, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry Id"], "")).trim();
+          const bno = String(getFlex(b, ["બિલ નં", "બિલ નંબર", "Bill No"], "")).trim();
+          return (bid && (bid === baseId || bid === targetId)) || (medBillNo && medBillNo !== "N/A" && bno === medBillNo);
+        }) || {};
+        const medBillVals = Object.values(found || {});
+        const medItemVals = Object.values(medRows[0] || {});
+        const knownMerchants = new Set((appData.Merchant_Master || []).map(m => String(m["વેપારીનું_નામ"] || m["વેપારીનું નામ"] || m["નામ"] || "").trim()).filter(Boolean));
+        const findVendorVal = (aliases, fallbackIdx) => {
+          for (const src of [found, medRows[0], medBillRec]) {
+            const v = getFlex(src, aliases, "");
+            if (String(v || "").trim() !== "" && String(v).trim() !== "-") return String(v).trim();
+          }
+          for (const src of [found, medRows[0], medBillRec]) {
+            for (const [k, val] of Object.entries(src || {})) {
+              const kl = String(k || "").toLowerCase();
+              const sv = String(val == null ? "" : val).trim();
+              if ((kl.includes("વેપારી") || kl.includes("દુકાન") || kl.includes("વ્યાપારી") || kl.includes("merchant") || kl.includes("dealer") || kl.includes("shop") || kl.includes("vendor")) && sv !== "" && sv !== "-") {
+                return sv;
+              }
+            }
+          }
+          for (const src of [found, medRows[0], medBillRec]) {
+            for (const val of Object.values(src || {})) {
+              const sv = String(val == null ? "" : val).trim();
+              if (sv && knownMerchants.has(sv)) return sv;
+            }
+          }
+          if (fallbackIdx !== undefined) {
+            if (medBillVals[fallbackIdx] !== undefined && String(medBillVals[fallbackIdx]).trim() !== "" && String(medBillVals[fallbackIdx]).trim() !== "-") return String(medBillVals[fallbackIdx]).trim();
+            if (medItemVals[fallbackIdx] !== undefined && String(medItemVals[fallbackIdx]).trim() !== "" && String(medItemVals[fallbackIdx]).trim() !== "-") return String(medItemVals[fallbackIdx]).trim();
+          }
+          return "";
+        };
+        const mVepariVal = findVendorVal(["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ", "આપનાર", "Provider", "Dealer"], 5);
+        const mBhagiyaVal = getFlex(found, ["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner"], getFlex(medRows[0], ["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner"], ""));
+        const mHastakVal = getFlex(found, ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"], getFlex(medRows[0], ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"], ""));
+
         switchSubTab("Med", "New");
         document.getElementById("medItemsContainer").innerHTML = "";
         setInputVal("mDate", formatIsoDate(getFlex(found, ["તારીખ", "Date"], "")));
         setInputVal("mBill", getFlex(found, ["બિલ નં", "બિલ નંબર", "Bill_No", "Bill No"], ""));
-        setSelectVal(document.getElementById("mBhagiya"), getFlex(found, ["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner"], ""));
-        setSelectVal(document.getElementById("mVepari"), getFlex(found, ["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ", "આપનાર", "Provider", "Dealer"], getFlex(medRows[0], ["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ"], "")));
+        setSelectVal(document.getElementById("mBhagiya"), mBhagiyaVal);
+        setSelectVal(document.getElementById("mVepari"), mVepariVal);
         setSelectVal(document.getElementById("mStatus"), getFlex(found, ["બાકી જમા", "બિલની સ્થિતિ", "Status"], "બાકી"));
-        setSelectVal(document.getElementById("mHastak"), getFlex(found, ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"], getFlex(medRows[0], ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"], "")));
+        setSelectVal(document.getElementById("mHastak"), mHastakVal);
         setInputVal("mTax", getFlex(found, ["ટેક્સ %", "Tax", "Tax_Percent", "ટેક્સ"], 0));
         setInputVal("editMedId", baseId);
 
@@ -3585,6 +3646,9 @@ let photoLink = billPhotoVal
           calcMedRow(row.querySelector(".mBhav"));
         });
 
+        setSelectVal(document.getElementById("mBhagiya"), mBhagiyaVal);
+        setSelectVal(document.getElementById("mVepari"), mVepariVal);
+        setSelectVal(document.getElementById("mHastak"), mHastakVal);
         calcMedBill();
         document.getElementById("btnMed").innerText = "અપડેટ કરો";
         updatePartnerSummary("Med");
@@ -3607,14 +3671,53 @@ let photoLink = billPhotoVal
           return alert("ખાતરનો રેકોર્ડ મળ્યો નથી! કૃપા કરીને ડેટા રિફ્રેશ કરો.");
         }
 
+        const fertBillNo = String(getFlex(found, ["બિલ નં", "બિલ નંબર", "Bill_No", "Bill No"], getFlex(fertRows[0], ["બિલ નં", "બિલ નંબર", "Bill_No", "Bill No"], ""))).trim();
+        const fertBillRec = (appData.Bill_Record || []).find(b => {
+          const bid = String(getFlex(b, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry Id"], "")).trim();
+          const bno = String(getFlex(b, ["બિલ નં", "બિલ નંબર", "Bill No"], "")).trim();
+          return (bid && (bid === baseId || bid === targetId)) || (fertBillNo && fertBillNo !== "N/A" && bno === fertBillNo);
+        }) || {};
+        const fertBillVals = Object.values(found || {});
+        const fertItemVals = Object.values(fertRows[0] || {});
+        const knownFertMerchants = new Set((appData.Merchant_Master || []).map(m => String(m["વેપારીનું_નામ"] || m["વેપારીનું નામ"] || m["નામ"] || "").trim()).filter(Boolean));
+        const findFertVendorVal = (aliases, fallbackIdx) => {
+          for (const src of [found, fertRows[0], fertBillRec]) {
+            const v = getFlex(src, aliases, "");
+            if (String(v || "").trim() !== "" && String(v).trim() !== "-") return String(v).trim();
+          }
+          for (const src of [found, fertRows[0], fertBillRec]) {
+            for (const [k, val] of Object.entries(src || {})) {
+              const kl = String(k || "").toLowerCase();
+              const sv = String(val == null ? "" : val).trim();
+              if ((kl.includes("વેપારી") || kl.includes("દુકાન") || kl.includes("વ્યાપારી") || kl.includes("merchant") || kl.includes("dealer") || kl.includes("shop") || kl.includes("vendor")) && sv !== "" && sv !== "-") {
+                return sv;
+              }
+            }
+          }
+          for (const src of [found, fertRows[0], fertBillRec]) {
+            for (const val of Object.values(src || {})) {
+              const sv = String(val == null ? "" : val).trim();
+              if (sv && knownFertMerchants.has(sv)) return sv;
+            }
+          }
+          if (fallbackIdx !== undefined) {
+            if (fertBillVals[fallbackIdx] !== undefined && String(fertBillVals[fallbackIdx]).trim() !== "" && String(fertBillVals[fallbackIdx]).trim() !== "-") return String(fertBillVals[fallbackIdx]).trim();
+            if (fertItemVals[fallbackIdx] !== undefined && String(fertItemVals[fallbackIdx]).trim() !== "" && String(fertItemVals[fallbackIdx]).trim() !== "-") return String(fertItemVals[fallbackIdx]).trim();
+          }
+          return "";
+        };
+        const fVepariVal = findFertVendorVal(["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ", "આપનાર", "Provider", "Dealer"], 5);
+        const fBhagiyaVal = getFlex(found, ["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner"], getFlex(fertRows[0], ["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner"], ""));
+        const fHastakVal = getFlex(found, ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"], getFlex(fertRows[0], ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"], ""));
+
         switchSubTab("Fert", "New");
         document.getElementById("fertItemsContainer").innerHTML = "";
         setInputVal("fDate", formatIsoDate(getFlex(found, ["તારીખ", "Date"], "")));
         setInputVal("fBill", getFlex(found, ["બિલ નં", "બિલ નંબર", "Bill_No", "Bill No"], ""));
-        setSelectVal(document.getElementById("fBhagiya"), getFlex(found, ["ભાગીદાર", "ખેડૂનું નામ", "Bhagiya", "Partner"], ""));
-        setSelectVal(document.getElementById("fVepari"), getFlex(found, ["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ", "આપનાર", "Provider", "Dealer"], getFlex(fertRows[0], ["વેપારી", "વ્યાપારી", "દુકાન / વેપારી", "દુકાનનું નામ", "દુકાન", "વેપારીનું નામ", "વેપારીનું_નામ"], "")));
+        setSelectVal(document.getElementById("fBhagiya"), fBhagiyaVal);
+        setSelectVal(document.getElementById("fVepari"), fVepariVal);
         setSelectVal(document.getElementById("fStatus"), getFlex(found, ["બાકી જમા", "બિલની સ્થિતિ", "Status"], "બાકી"));
-        setSelectVal(document.getElementById("fHastak"), getFlex(found, ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"], getFlex(fertRows[0], ["હસ્તે", "પૈસા કોણે લીધા (હસ્તે)", "Hastak"], "")));
+        setSelectVal(document.getElementById("fHastak"), fHastakVal);
         setInputVal("fDetails", getFlex(found, ["વિગત", "Details", "નોંધ"], ""));
         setInputVal("fTax", getFlex(found, ["ટેક્સ %", "Tax", "Tax_Percent", "ટેક્સ"], 0));
         setInputVal("editFertId", baseId);
@@ -3639,6 +3742,9 @@ let photoLink = billPhotoVal
           calcFertBill();
         });
 
+        setSelectVal(document.getElementById("fBhagiya"), fBhagiyaVal);
+        setSelectVal(document.getElementById("fVepari"), fVepariVal);
+        setSelectVal(document.getElementById("fHastak"), fHastakVal);
         calcFertBill();
         document.getElementById("btnFert").innerText = "અપડેટ કરો";
         updatePartnerSummary("Fert");
@@ -4780,4 +4886,3 @@ function renderBillRecordTable() {
 </div> 
 </body>
 </html>
-

@@ -1,0 +1,15 @@
+{
+  "name": "jk-rao-farms-app",
+  "version": "1.0.0",
+  "description": "J K Rao Farms - POS Billing Android App",
+  "scripts": {
+    "build": "echo 'Static web assets ready'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}

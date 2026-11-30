@@ -1,2 +1,3 @@
 J K RAO FARMS PWA - Agriculture branded version
 Upload index.html, manifest.webmanifest, service-worker.js and icons/ to the same GitHub Pages folder, replacing the old index.html. Keep the existing Apps Script/backend settings unchanged. Open the HTTPS GitHub Pages URL. Android: Chrome menu > Install app. iPhone: Safari Share > Add to Home Screen.
+J K Rao Farms updated web app package. Upload index.html, manifest.webmanifest, sw.js, service-worker.js and the complete icons folder to the GitHub Pages repository root. Ensure the HTML registers ./sw.js and references ./manifest.webmanifest. Login logo is smaller; intro title has wave animation; app icons use the new green/gold JK Rao Farms logo.

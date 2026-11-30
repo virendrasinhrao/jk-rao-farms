@@ -1,3 +1,4 @@
+
 name: Build J K Rao Farms Android APK
 
 on:
@@ -34,9 +35,34 @@ jobs:
       - name: Prepare web directory (www)
         run: |
           mkdir -p www
+
           cp index.html www/index.html
-          cp manifest.json www/manifest.json
-          cp sw.js www/sw.js
+
+          if [ -f manifest.webmanifest ]; then
+            cp manifest.webmanifest www/manifest.webmanifest
+            cp manifest.webmanifest www/manifest.json
+          elif [ -f manifest.json ]; then
+            cp manifest.json www/manifest.json
+            cp manifest.json www/manifest.webmanifest
+          else
+            echo "ERROR: manifest.json or manifest.webmanifest not found"
+            exit 1
+          fi
+
+          if [ -f sw.js ]; then
+            cp sw.js www/sw.js
+            cp sw.js www/service-worker.js
+          elif [ -f service-worker.js ]; then
+            cp service-worker.js www/service-worker.js
+            cp service-worker.js www/sw.js
+          fi
+
+          if [ -d icons ]; then
+            cp -R icons www/
+          fi
+
+          echo "Web files prepared successfully"
+          ls -la www
 
       - name: Install Capacitor & Add Android Platform
         run: |
@@ -46,6 +72,7 @@ jobs:
       - name: Configure Android Permissions for Camera & Gallery
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
+
           sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />|' "$MANIFEST"
 
       - name: Sync Capacitor & Build Universal Debug APK

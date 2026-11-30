@@ -1,0 +1,20 @@
+{
+  "appId": "com.jkraofarms.pos",
+  "appName": "J K Rao Farms",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "script.google.com",
+      "script.googleusercontent.com",
+      "*.googleusercontent.com",
+      "drive.google.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

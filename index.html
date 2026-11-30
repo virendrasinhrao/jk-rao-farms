@@ -581,8 +581,27 @@ body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #logi
   .owner-profile-button img{width:100%;height:100%;object-fit:cover;display:none}
   .owner-logout-btn{background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:8px 10px;font-weight:700;cursor:pointer;font-size:12px}
 </style>
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%23146c38'/%3E%3Ccircle cx='372' cy='136' r='44' fill='%23facc15'/%3E%3Cpath d='M76 382 Q256 322 436 382 L436 432 Q256 456 76 432 Z' fill='%2378350f'/%3E%3Cpath d='M256 365 L256 156' stroke='%23ecfccb' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M256 285 C180 285 132 242 126 184 C188 184 238 222 256 285 Z' fill='%234ade80'/%3E%3Cpath d='M256 250 C332 250 380 207 386 149 C324 149 274 187 256 250 Z' fill='%2386efac'/%3E%3C/svg%3E">
+<style>
+  @keyframes jkAgriFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-7px) scale(1.04)} }
+  @keyframes jkTextReveal { 0%{opacity:0;transform:translateY(16px);letter-spacing:3px} 100%{opacity:1;transform:translateY(0);letter-spacing:1px} }
+  @keyframes jkPulseLine { 0%,100%{width:70px;opacity:.65} 50%{width:170px;opacity:1} }
+  #jkStartupSplash { position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 35%,#165b33 0%,#0b2416 65%,#06130c 100%);color:#fff;text-align:center;transition:opacity .45s ease,visibility .45s ease; }
+  #jkStartupSplash.splash-hide { opacity:0;visibility:hidden;pointer-events:none; }
+  #jkStartupSplash .jk-splash-title { margin:0;font-size:clamp(28px,7vw,42px);font-weight:900;color:#ecfccb;animation:jkTextReveal .85s ease forwards; }
+  #jkStartupSplash .jk-splash-sub { margin:8px 0 0;font-size:clamp(16px,4.2vw,22px);font-weight:800;color:#86efac;animation:jkTextReveal 1.05s ease forwards; }
+  #jkStartupSplash .jk-splash-bar { margin-top:18px;height:4px;border-radius:999px;background:linear-gradient(90deg,#22c55e,#facc15,#4ade80);animation:jkPulseLine 1.5s ease-in-out infinite; }
+</style>
+
 </head>
 <body class="login-locked">
+<div id="jkStartupSplash" role="status" aria-label="J K RAO , VETLA">
+  <div style="font-size:64px; animation: jkAgriFloat 2.2s ease-in-out infinite;">🌱</div>
+  <h1 class="jk-splash-title">J K RAO , VETLA</h1>
+  <p class="jk-splash-sub">🌾 AGRICULTURE &amp; FARM ACCOUNTING</p>
+  <div class="jk-splash-bar"></div>
+</div>
+
 <div id="loginPage" aria-label="Owner Login">
  <div class="login-card">
   <div class="login-brand-wrap"><div class="login-brand">J K RAO FARMS</div></div>
@@ -5170,5 +5189,19 @@ function renderBillRecordTable() {
 
   </div>
 </div> 
+<script>
+  (function() {
+    function hideJkSplash() {
+      var sp = document.getElementById('jkStartupSplash');
+      if (!sp || sp.classList.contains('splash-hide')) return;
+      sp.classList.add('splash-hide');
+      setTimeout(function() { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 500);
+    }
+    window.addEventListener('DOMContentLoaded', function() { setTimeout(hideJkSplash, 1750); });
+    window.addEventListener('load', function() { setTimeout(hideJkSplash, 1750); });
+    setTimeout(hideJkSplash, 3000);
+  })();
+</script>
+
 </body>
 </html>

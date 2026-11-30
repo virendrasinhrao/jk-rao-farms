@@ -1,22 +1,22 @@
 {
   "name": "J K Rao Farms - POS Billing",
   "short_name": "J K Rao Farms",
-  "description": "J K Rao Farms - ખેતી હિસાબ, વેચાણ, દવા, ખાતર, ટ્રેક્ટર અને ઉપાડ મેનેજમેન્ટ",
+  "description": "J K Rao , Vetla - Agriculture & Farm Accounting App",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#121212",
-  "theme_color": "#27ae60",
+  "background_color": "#0b2416",
+  "theme_color": "#146c38",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%23145a32%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22196%22%20fill%3D%22%2327ae60%22/%3E%3Ctext%20x%3D%22256%22%20y%3D%22295%22%20font-size%3D%22210%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%3E%F0%9F%8C%BE%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%23146c38'/%3E%3Ccircle cx='372' cy='136' r='44' fill='%23facc15'/%3E%3Cpath d='M76 382 Q256 322 436 382 L436 432 Q256 456 76 432 Z' fill='%2378350f'/%3E%3Cpath d='M256 365 L256 156' stroke='%23ecfccb' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M256 285 C180 285 132 242 126 184 C188 184 238 222 256 285 Z' fill='%234ade80'/%3E%3Cpath d='M256 250 C332 250 380 207 386 149 C324 149 274 187 256 250 Z' fill='%2386efac'/%3E%3C/svg%3E",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%23145a32%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22196%22%20fill%3D%22%2327ae60%22/%3E%3Ctext%20x%3D%22256%22%20y%3D%22295%22%20font-size%3D%22210%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%3E%F0%9F%8C%BE%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%23146c38'/%3E%3Ccircle cx='372' cy='136' r='44' fill='%23facc15'/%3E%3Cpath d='M76 382 Q256 322 436 382 L436 432 Q256 456 76 432 Z' fill='%2378350f'/%3E%3Cpath d='M256 365 L256 156' stroke='%23ecfccb' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M256 285 C180 285 132 242 126 184 C188 184 238 222 256 285 Z' fill='%234ade80'/%3E%3Cpath d='M256 250 C332 250 380 207 386 149 C324 149 274 187 256 250 Z' fill='%2386efac'/%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"

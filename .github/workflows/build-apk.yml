@@ -1,10 +1,18 @@
-
 name: Build J K Rao Farms Android APK
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'Android versionCode (leave empty to auto-increment from run_number)'
+        required: false
+        default: ''
+      version_name:
+        description: 'Android versionName (e.g. 1.0.2)'
+        required: false
+        default: ''
 
 jobs:
   build-apk:
@@ -158,12 +166,58 @@ jobs:
             sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />|' "$MANIFEST"
           fi
 
+      - name: Update versionCode and versionName
+        run: |
+          GRADLE_FILE="android/app/build.gradle"
+          if [ -n "${{ github.event.inputs.version_code }}" ]; then
+            NEW_VERSION_CODE="${{ github.event.inputs.version_code }}"
+          else
+            NEW_VERSION_CODE=$((100 + ${{ github.run_number }}))
+          fi
+
+          if [ -n "${{ github.event.inputs.version_name }}" ]; then
+            NEW_VERSION_NAME="${{ github.event.inputs.version_name }}"
+          else
+            NEW_VERSION_NAME="1.0.${{ github.run_number }}"
+          fi
+
+          echo "Setting versionCode=$NEW_VERSION_CODE and versionName=$NEW_VERSION_NAME"
+          sed -i "s/versionCode [0-9]*/versionCode $NEW_VERSION_CODE/" "$GRADLE_FILE"
+          sed -i 's/versionName "[^"]*"/versionName "'"$NEW_VERSION_NAME"'"/' "$GRADLE_FILE"
+
       - name: Sync Capacitor & Build APK
         run: |
           npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Decode Keystore & Sign APK (if Secrets configured)
+        if: env.KEYSTORE_BASE64 != ''
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release-key.jks
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+          RAW_APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          ALIGNED_APK="android/app/build/outputs/apk/debug/app-aligned.apk"
+          SIGNED_APK="android/app/build/outputs/apk/debug/app-signed.apk"
+
+          "$ZIPALIGN" -p -f 4 "$RAW_APK" "$ALIGNED_APK"
+          "$APKSIGNER" sign \
+            --ks android/app/release-key.jks \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$KEYSTORE_PASSWORD" \
+            --key-pass "pass:$KEY_PASSWORD" \
+            --out "$SIGNED_APK" \
+            "$ALIGNED_APK"
+          mv "$SIGNED_APK" "$RAW_APK"
+          rm -f android/app/release-key.jks "$ALIGNED_APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

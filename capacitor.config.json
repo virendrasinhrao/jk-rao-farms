@@ -5,14 +5,15 @@
   "bundledWebRuntime": false,
   "overrideUserAgent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
   "server": {
-    "androidScheme": "https",
+    "url": "https://github.io",
+    "cleartext": true,
     "allowNavigation": [
-      "accounts.google.com",
+      "https://google.com",
       "*.google.com",
-      "script.google.com",
-      "script.googleusercontent.com",
+      "https://google.com",
+      "https://googleusercontent.com",
       "*.googleusercontent.com",
-      "drive.google.com"
+      "https://google.com"
     ]
   },
   "android": {

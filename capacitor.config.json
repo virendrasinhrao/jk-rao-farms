@@ -8,6 +8,7 @@
     "url": "https://github.io",
     "cleartext": true,
     "allowNavigation": [
+      "virendrasinhrao.github.io",
       "https://google.com",
       "*.google.com",
       "https://google.com",

@@ -1016,7 +1016,7 @@ body.light-mode .jk-faq-answer{color:#34423a}
         <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
         <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
       </svg>
-      <span>Sign up with Google Account</span>
+      <span>Sign up with ડેટા બેસ</span>
     </button>
   </div>
   <div id="farmerGoogleSheetStatus" style="margin-top:8px;font-size:12px;color:#7dd3fc;text-align:center;line-height:1.45;"></div>
@@ -1697,7 +1697,7 @@ body.light-mode .jk-faq-answer{color:#34423a}
       <details class="jk-faq-item" data-faq="step 3 header ડેટા refresh theme dark light profile logout">
         <summary>સ્ટેપ 3: ઉપરના હેડર બારના બટનો (ડેટા Refresh, Theme, Profile, Logout)</summary>
         <div class="jk-faq-answer">
-          • <b>🔄 ડેટા (Refresh):</b> Google Sheet સાથે તાજો ડેટા સિંક/લોડ કરવા માટે આ બટન દબાવો.<br>
+          • <b>🔄 ડેટા (Refresh):</b> ડેટા બેસ સાથે તાજો ડેટા સિંક/લોડ કરવા માટે આ બટન દબાવો.<br>
           • <b>Theme સ્વિચ (Dark / Light Mode):</b> દિવસના અજવાળા કે રાત્રિના ઉપયોગ મુજબ ડાર્ક અને લાઇટ થીમ બદલી શકો છો.<br>
           • <b>👤 માલિક પ્રોફાઇલ:</b> તમારું નામ અને પ્રોફાઇલ ફોટો અહીં દેખાય છે.<br>
           • <b>Logout:</b> કામ પૂરું થયા પછી ખાસ કરીને બીજાના મોબાઇલમાં એપ વાપરી હોય ત્યારે <b>Logout</b> દબાવી એપ લોક કરો.
@@ -2580,7 +2580,7 @@ body.light-mode .jk-faq-answer{color:#34423a}
     const timeoutPromise = new Promise((_, reject) => {
       timer = setTimeout(() => {
         if (controller) { try { controller.abort(); } catch(e) {} }
-        reject(new Error('Google Sheet / Script નો પ્રતિસાદ સમયસર મળ્યો નથી (Timeout). ઇન્ટરનેટ અથવા Apps Script Deployment તપાસો.'));
+        reject(new Error('ડેટા બેસ / Script નો પ્રતિસાદ સમયસર મળ્યો નથી (Timeout). ઇન્ટરનેટ અથવા Apps Script Deployment તપાસો.'));
       }, ms);
     });
     const reqPromise = _nativeFetch(url, opts).then(async r => {
@@ -2591,14 +2591,14 @@ body.light-mode .jk-faq-answer{color:#34423a}
         if (!r.ok) {
           throw new Error('Server ભૂલ (' + r.status + '). Google Apps Script Web App Access (Anyone) તપાસો.');
         }
-        throw new Error('Google Sheet Script માંથી અમાન્ય જવાબ મળ્યો છે (Web App Deployment / Access તપાસો).');
+        throw new Error('ડેટા બેસ Script માંથી અમાન્ય જવાબ મળ્યો છે (Web App Deployment / Access તપાસો).');
       }
     }).catch(err => {
       if (err && err.name === 'AbortError') {
-        throw new Error('Google Sheet / Script નો પ્રતિસાદ સમયસર મળ્યો નથી (Timeout). ફરી પ્રયત્ન કરો.');
+        throw new Error('ડેટા બેસ / Script નો પ્રતિસાદ સમયસર મળ્યો નથી (Timeout). ફરી પ્રયત્ન કરો.');
       }
       if (location && location.protocol === 'content:') {
-        throw new Error('Sheet કનેક્ટ થઈ શકી નથી (content:// ફાઇલમાંથી નેટવર્ક/CORS બ્લોક થઈ શકે છે). Browser માં ફાઇલ ખોલીને અથવા Web App URL દ્વારા ખોલીને તપાસો.');
+        throw new Error('ડેટા બેસ કનેક્ટ થઈ શક્યો નથી (content:// ફાઇલમાંથી નેટવર્ક/CORS બ્લોક થઈ શકે છે). Browser માં ફાઇલ ખોલીને અથવા Web App URL દ્વારા ખોલીને તપાસો.');
       }
       throw err;
     }).finally(() => {
@@ -5657,8 +5657,34 @@ body.light-mode .jk-faq-answer{color:#34423a}
       const result=await appPost(payload);
       if(!isFarmOtpFlowActive(version,flow))return;
       clearFarmOtpFlow();document.getElementById('farmOtpModal').style.display='none';
-      if(flow.purpose==='REGISTER'){const reg=document.getElementById('loginRegisterModal');if(reg)reg.style.display='none';}
-      await modernNotice(result.message||'પ્રક્રિયા સફળતાપૂર્વક પૂર્ણ થઈ.','✓ સફળ');
+      if(flow.purpose==='REGISTER'){
+        const reg=document.getElementById('loginRegisterModal');if(reg)reg.style.display='none';
+        try{
+          const dbId=(window.jkFarmerAuthState&&window.jkFarmerAuthState.spreadsheetId)||'';
+          const loginInp=document.getElementById('loginPageEmail');
+          if(loginInp && flow.email) loginInp.value=flow.email;
+          const regEmailInp=document.getElementById('regEmail');
+          if(regEmailInp) regEmailInp.readOnly=false;
+          localStorage.setItem('jk_farmer_db_owner_'+(dbId||'default'), JSON.stringify({
+            email: flow.email||'',
+            name: flow.name||'',
+            phone: flow.phone||'',
+            address: flow.address||'',
+            mpin: pins.pin||'',
+            databaseId: dbId,
+            updatedAt: Date.now()
+          }));
+          if(dbId){
+            localStorage.setItem('jk_farmer_active_db_id', dbId);
+          }
+          if(window.jkFarmerAuthState){
+            window.jkFarmerAuthState.userEmail = flow.email || window.jkFarmerAuthState.userEmail || '';
+            window.jkFarmerAuthState.userName = flow.name || window.jkFarmerAuthState.userName || '';
+            window.jkFarmerAuthState.ownerMpin = pins.pin || '';
+          }
+        }catch(_){}
+      }
+      await modernNotice(result.message||'પ્રક્રિયા સફળતાપૂર્વક પૂર્ણ થઈ. હવે નવા ડેટા બેસ મુજબ Login વિગતો સેટ થઈ ગઈ છે.','✓ સફળ');
     }catch(err){
       if(version===FARM_OTP_FLOW_VERSION)await modernNotice(err.message||'OTP ચકાસણી નિષ્ફળ.','ભૂલ');
     }finally{
@@ -5739,7 +5765,7 @@ body.light-mode .jk-faq-answer{color:#34423a}
         if(y){pendingNewYearReminder=y;showYearOwnerNotice(y);}
       });
     })
-    .catch(e=>{err.innerText=e.message||'Login નિષ્ફળ. Sheet કનેક્શન અથવા વિગતો તપાસો.';})
+    .catch(e=>{err.innerText=e.message||'Login નિષ્ફળ. ડેટા બેસ કનેક્શન અથવા વિગતો તપાસો.';})
     .finally(()=>{_loginInFlight=false;btn.disabled=false;btn.classList.remove('is-logging-in');btn.innerText='LOGIN';});
   }
 
@@ -8029,15 +8055,15 @@ async function getOrCreateFarmerGoogleSheet(accessToken, userKey) {
 window.jkFarmerSheetApi = {
   readRange: async function(rangeA1) {
     const st = window.jkFarmerAuthState;
-    if (!st.accessToken || !st.spreadsheetId) throw new Error("Google Sheet સેશન સક્રિય નથી.");
+    if (!st.accessToken || !st.spreadsheetId) throw new Error("ડેટા બેસ સેશન સક્રિય નથી.");
     const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(st.spreadsheetId)}/values/${encodeURIComponent(rangeA1)}`;
     const res = await fetch(url, { headers: { Authorization: "Bearer " + st.accessToken } });
-    if (!res.ok) throw new Error("Sheet વાંચવામાં ભૂલ: " + (await res.text()));
+    if (!res.ok) throw new Error("ડેટા બેસ વાંચવામાં ભૂલ: " + (await res.text()));
     return await res.json();
   },
   appendRow: async function(rangeA1, valuesRow) {
     const st = window.jkFarmerAuthState;
-    if (!st.accessToken || !st.spreadsheetId) throw new Error("Google Sheet સેશન સક્રિય નથી.");
+    if (!st.accessToken || !st.spreadsheetId) throw new Error("ડેટા બેસ સેશન સક્રિય નથી.");
     const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(st.spreadsheetId)}/values/${encodeURIComponent(rangeA1)}:append?valueInputOption=USER_ENTERED`;
     const res = await fetch(url, {
       method: "POST",
@@ -8052,7 +8078,7 @@ window.jkFarmerSheetApi = {
   },
   updateRange: async function(rangeA1, values2D) {
     const st = window.jkFarmerAuthState;
-    if (!st.accessToken || !st.spreadsheetId) throw new Error("Google Sheet સેશન સક્રિય નથી.");
+    if (!st.accessToken || !st.spreadsheetId) throw new Error("ડેટા બેસ સેશન સક્રિય નથી.");
     const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(st.spreadsheetId)}/values/${encodeURIComponent(rangeA1)}?valueInputOption=USER_ENTERED`;
     const res = await fetch(url, {
       method: "PUT",
@@ -8062,7 +8088,7 @@ window.jkFarmerSheetApi = {
       },
       body: JSON.stringify({ values: values2D })
     });
-    if (!res.ok) throw new Error("Sheet અપડેટ કરવામાં ભૂલ: " + (await res.text()));
+    if (!res.ok) throw new Error("ડેટા બેસ અપડેટ કરવામાં ભૂલ: " + (await res.text()));
     return await res.json();
   }
 };
@@ -8099,16 +8125,30 @@ async function completeFarmerGoogleSheetLogin(accessToken) {
     const lp = document.getElementById("loginPage");
     if (lp) lp.style.display = "flex";
 
+    try {
+      localStorage.setItem("jk_farmer_active_db_id", sheetId || "");
+      const savedOwnerRaw = localStorage.getItem("jk_farmer_db_owner_" + (sheetId || "default"));
+      const savedOwner = savedOwnerRaw ? JSON.parse(savedOwnerRaw) : null;
+      const loginEmailEl = document.getElementById("loginPageEmail");
+      if (loginEmailEl) {
+        loginEmailEl.value = (savedOwner && savedOwner.email) || profile.email || "";
+      }
+    } catch (_) {}
+
     if (typeof openLoginRegisterForm === "function") {
       openLoginRegisterForm();
     }
     const regEmailEl = document.getElementById("regEmail");
+    const regNameEl = document.getElementById("regName");
     if (regEmailEl && profile.email) {
       regEmailEl.value = profile.email;
       regEmailEl.readOnly = true;
     }
+    if (regNameEl && profile.name && !String(regNameEl.value || "").trim()) {
+      regNameEl.value = profile.name;
+    }
     setFarmerSheetStatus(
-      "Data Base created! હવે New Registration ફોર્મમાં માલિકની વિગતો ભરી MPIN સેટ કરો.",
+      "Data Base created! New Registration ફોર્મમાં Email ભરેલું છે — વિગતો ભરી MPIN સેટ કરો (Login details નવા ડેટા બેસ મુજબ સેટ થશે).",
       false
     );
     return;
@@ -8142,7 +8182,7 @@ async function completeFarmerGoogleSheetLogin(accessToken) {
     const runFinish = () => {
       if (typeof completeFarmerGoogleSheetLogin === "function") {
         completeFarmerGoogleSheetLogin(token).catch((e) => {
-          setFarmerSheetStatus(e.message || "Google Sheet સેટઅપમાં ભૂલ.", true);
+          setFarmerSheetStatus(e.message || "ડેટા બેસ સેટઅપમાં ભૂલ.", true);
         });
       }
     };
@@ -8185,7 +8225,7 @@ function startFarmerGoogleSheetMode() {
     ? setTimeout(() => {
         if (!settled) {
           setFarmerSheetStatus(
-            "જો APK બ્રાઉઝર/પોપ-અપમાં બ્લેન્ક પેજ કે 400 એરર આવે તો Chrome માં https://virendrasinhrao.github.io/... ખોલીને 🌐 Google Sheet Mode વાપરો.",
+            "જો APK બ્રાઉઝર/પોપ-અપમાં બ્લેન્ક પેજ કે 400 એરર આવે તો Chrome માં https://virendrasinhrao.github.io/... ખોલીને 🌐 ડેટા બેસ Mode વાપરો.",
             true
           );
         }
@@ -8218,7 +8258,7 @@ function startFarmerGoogleSheetMode() {
           await completeFarmerGoogleSheetLogin(tokenResponse.access_token);
         } catch (err) {
           console.error(err);
-          setFarmerSheetStatus(err.message || "Google Sheet સેટઅપમાં ભૂલ.", true);
+          setFarmerSheetStatus(err.message || "ડેટા બેસ સેટઅપમાં ભૂલ.", true);
         }
       }
     });

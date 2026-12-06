@@ -1,22 +1,22 @@
 {
-"appld": "com.jkraofarms.pos",
-"appName": "JK Rao Farms",
-"webDir": "www",
-"bundledWebRuntime": false,
-"server": {
-"androidScheme": "https",
-"allowNavigation": [
-"accounts.google.com",
-"*.google.com",
-"script.google.com",
-"script.googleusercontent.com",
-"*.googleusercontent.com",
-"drive.google.com"
-]
-},
-"android": {
-"allowMixedContent": true,
-"captureInput": true,
-"webContentsDebuggingEnabled": false
-}
+  "appId": "com.jkraofarms.pos",
+  "appName": "J K Rao Farms",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "accounts.google.com",
+      "*.google.com",
+      "script.google.com",
+      "script.googleusercontent.com",
+      "*.googleusercontent.com",
+      "drive.google.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
 }

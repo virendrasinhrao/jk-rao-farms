@@ -213,7 +213,7 @@ jobs:
 
           ALIGNED_APK="android/app/build/outputs/apk/aligned-update.apk"
           SIGNED_APK="android/app/build/outputs/apk/final-update.apk"
-          mkdir -p android/app/build/outputs/apk
+          mkdir -p android/app/build/outputs/apk/debug
 
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release-key.jks
@@ -232,16 +232,15 @@ jobs:
               KS_ALIAS="androiddebugkey"
               KS_PASS="android"
               KEY_PASS="android"
-            fi
-          fi
-                        if [ ! -f "$KS_FILE" ]; then
+              if [ ! -f "$KS_FILE" ]; then
                 mkdir -p "$HOME/.android"
                 keytool -genkeypair -v -keystore "$KS_FILE" \
                   -storepass "$KS_PASS" -keypass "$KEY_PASS" \
                   -alias "$KS_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
                   -dname "CN=J K Rao Farms,OU=App,O=JK Rao Farms,L=Ahmedabad,ST=Gujarat,C=IN"
               fi
-
+            fi
+          fi
 
           "$ZIPALIGN" -p -f 4 "$RAW_APK" "$ALIGNED_APK"
           "$APKSIGNER" sign \
@@ -261,4 +260,3 @@ jobs:
           name: J-K-Rao-Farms-Universal-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
-          

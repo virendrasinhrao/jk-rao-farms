@@ -7909,11 +7909,13 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 <script>
 const JK_FARMER_PUBLIC_CONFIG = {
   CLIENT_ID: "1065031387196-4gmr98su4t6p2qagp0bieegn11k38stm.apps.googleusercontent.com",
-  TEMPLATE_SPREADSHEET_ID: "15u9bF1Q-wxdFheMc9ja8Ky1ee8P3ibmlxdbgkLcs6b4",
+  TEMPLATE_SPREADSHEET_ID: "1gPBqk6HaOodeAZwMeXZkWjWEotffgaa9lRezafW9ixc",
   SHEET_TITLE_PREFIX: "Kheti Hisab - ",
   SCOPES: "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file openid email profile https://www.googleapis.com/auth/drive.readonly"
 };
 
+const OWNER_FIXED_EMAIL = "virendra.rav@gmail.com";
+const OWNER_FIXED_SHEET_NAME = "J K Rao Farms Account";
 
 window.jkFarmerAuthState = window.jkFarmerAuthState || {
   enabled: false,
@@ -7943,6 +7945,20 @@ async function fetchGoogleUserProfile(accessToken) {
   }
 }
 
+async function findSheetByExactName(accessToken, exactName) {
+  const escaped = String(exactName || "").replace(/'/g, "\\'");
+  const q = encodeURIComponent(
+    `name = '${escaped}' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false`
+  );
+  const res = await fetch(
+    `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`,
+    { headers: { Authorization: "Bearer " + accessToken } }
+  );
+  if (!res.ok) return null;
+  const data = await res.json();
+  return data.files && data.files.length > 0 ? data.files[0].id : null;
+}
+
 async function getOrCreateFarmerGoogleSheet(accessToken, userKey) {
   const cleanKey = (userKey || "Farmer").trim();
   const storageKey = "jk_public_farmer_sheet_" + encodeURIComponent(cleanKey.toLowerCase());
@@ -7955,26 +7971,15 @@ async function getOrCreateFarmerGoogleSheet(accessToken, userKey) {
     );
     if (checkRes.ok) {
       const meta = await checkRes.json();
-      if (!meta.trashed && meta.id) return meta.id;
+      if (!meta.trashed && meta.id) return { sheetId: meta.id, isNewCopy: false };
     }
   }
 
   const sheetTitle = JK_FARMER_PUBLIC_CONFIG.SHEET_TITLE_PREFIX + cleanKey;
-  const escapedTitle = sheetTitle.replace(/'/g, "\\'");
-  const query = encodeURIComponent(
-    `name = '${escapedTitle}' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false`
-  );
-  const searchRes = await fetch(
-    `https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name)`,
-    { headers: { Authorization: "Bearer " + accessToken } }
-  );
-  if (searchRes.ok) {
-    const searchJson = await searchRes.json();
-    if (searchJson.files && searchJson.files.length > 0) {
-      const foundId = searchJson.files[0].id;
-      localStorage.setItem(storageKey, foundId);
-      return foundId;
-    }
+  const existingByTitle = await findSheetByExactName(accessToken, sheetTitle);
+  if (existingByTitle) {
+    localStorage.setItem(storageKey, existingByTitle);
+    return { sheetId: existingByTitle, isNewCopy: false };
   }
 
   if (!JK_FARMER_PUBLIC_CONFIG.TEMPLATE_SPREADSHEET_ID ||
@@ -8004,7 +8009,7 @@ async function getOrCreateFarmerGoogleSheet(accessToken, userKey) {
   }
   const copied = await copyRes.json();
   localStorage.setItem(storageKey, copied.id);
-  return copied.id;
+  return { sheetId: copied.id, isNewCopy: true };
 }
 
 window.jkFarmerSheetApi = {
@@ -8049,12 +8054,24 @@ window.jkFarmerSheetApi = {
 };
 
 async function completeFarmerGoogleSheetLogin(accessToken) {
-  setFarmerSheetStatus("ખેડૂતની Google Sheet તૈયાર થઈ રહી છે...", false);
+  setFarmerSheetStatus("ખેડૂતની Google Sheet તપાસી રહ્યા છીએ...", false);
   const profile = await fetchGoogleUserProfile(accessToken);
-  const sheetId = await getOrCreateFarmerGoogleSheet(
-    accessToken,
-    profile.email || profile.name
-  );
+  const email = String(profile.email || "").trim().toLowerCase();
+  const userKey = email || profile.name || "Farmer";
+
+  let sheetId = null;
+  let isNewCopy = false;
+
+  if (email === OWNER_FIXED_EMAIL) {
+    sheetId = await findSheetByExactName(accessToken, OWNER_FIXED_SHEET_NAME);
+  }
+
+  if (!sheetId) {
+    const res = await getOrCreateFarmerGoogleSheet(accessToken, userKey);
+    sheetId = res.sheetId;
+    isNewCopy = res.isNewCopy;
+  }
+
   window.jkFarmerAuthState = {
     enabled: true,
     accessToken: accessToken,
@@ -8062,6 +8079,27 @@ async function completeFarmerGoogleSheetLogin(accessToken) {
     userEmail: profile.email || "",
     userName: profile.name || ""
   };
+
+  if (isNewCopy) {
+    document.body.classList.add("login-locked");
+    const lp = document.getElementById("loginPage");
+    if (lp) lp.style.display = "flex";
+
+    if (typeof openLoginRegisterForm === "function") {
+      openLoginRegisterForm();
+    }
+    const regEmailEl = document.getElementById("regEmail");
+    if (regEmailEl && profile.email) {
+      regEmailEl.value = profile.email;
+      regEmailEl.readOnly = true;
+    }
+    setFarmerSheetStatus(
+      "TEMPLATE_SPREADSHEET કોપી થઈ ગઈ છે. હવે New Registration ફોર્મમાં માલિકની વિગતો ભરી MPIN સેટ કરો.",
+      false
+    );
+    return;
+  }
+
   document.body.classList.remove("login-locked");
   const lp = document.getElementById("loginPage");
   if (lp) lp.style.display = "none";
@@ -8073,7 +8111,6 @@ async function completeFarmerGoogleSheetLogin(accessToken) {
   if (typeof switchTab === "function") switchTab("Dash");
   if (typeof refreshData === "function") refreshData();
 }
-
 
 (function handleFarmerOAuthReturnHash() {
   try {

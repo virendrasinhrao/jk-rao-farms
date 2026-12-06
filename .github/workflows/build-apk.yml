@@ -190,34 +190,62 @@ jobs:
           npx cap sync android
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease || ./gradlew assembleDebug
 
-      - name: Decode Keystore & Sign APK (if Secrets configured)
-        if: env.KEYSTORE_BASE64 != ''
+      - name: Sign APK Consistently for In-Place Update
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release-key.jks
           BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
           ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
           APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
-          RAW_APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          ALIGNED_APK="android/app/build/outputs/apk/debug/app-aligned.apk"
-          SIGNED_APK="android/app/build/outputs/apk/debug/app-signed.apk"
+
+          if [ -f "android/app/build/outputs/apk/release/app-release-unsigned.apk" ]; then
+            RAW_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          elif [ -f "android/app/build/outputs/apk/release/app-release.apk" ]; then
+            RAW_APK="android/app/build/outputs/apk/release/app-release.apk"
+          else
+            RAW_APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          fi
+
+          ALIGNED_APK="android/app/build/outputs/apk/aligned-update.apk"
+          SIGNED_APK="android/app/build/outputs/apk/final-update.apk"
+          mkdir -p android/app/build/outputs/apk
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release-key.jks
+            KS_FILE="android/app/release-key.jks"
+            KS_ALIAS="$KEY_ALIAS"
+            KS_PASS="$KEYSTORE_PASSWORD"
+            KEY_PASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          else
+            if [ -f "android/keystore/jk-rao-release.jks" ]; then
+              KS_FILE="android/keystore/jk-rao-release.jks"
+              KS_ALIAS="${KEY_ALIAS:-jkrao}"
+              KS_PASS="${KEYSTORE_PASSWORD:-123456}"
+              KEY_PASS="${KEY_PASSWORD:-$KS_PASS}"
+            else
+              KS_FILE="$HOME/.android/debug.keystore"
+              KS_ALIAS="androiddebugkey"
+              KS_PASS="android"
+              KEY_PASS="android"
+            fi
+          fi
 
           "$ZIPALIGN" -p -f 4 "$RAW_APK" "$ALIGNED_APK"
           "$APKSIGNER" sign \
-            --ks android/app/release-key.jks \
-            --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass "pass:$KEYSTORE_PASSWORD" \
-            --key-pass "pass:$KEY_PASSWORD" \
+            --ks "$KS_FILE" \
+            --ks-key-alias "$KS_ALIAS" \
+            --ks-pass "pass:$KS_PASS" \
+            --key-pass "pass:$KEY_PASS" \
             --out "$SIGNED_APK" \
             "$ALIGNED_APK"
-          mv "$SIGNED_APK" "$RAW_APK"
-          rm -f android/app/release-key.jks "$ALIGNED_APK"
+
+          cp "$SIGNED_APK" "android/app/build/outputs/apk/debug/app-debug.apk"
+          rm -f android/app/release-key.jks "$ALIGNED_APK" "$SIGNED_APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -225,3 +253,4 @@ jobs:
           name: J-K-Rao-Farms-Universal-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+          

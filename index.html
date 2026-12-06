@@ -1009,8 +1009,14 @@ body.light-mode .jk-faq-answer{color:#34423a}
   </div>
   <p id="loginPageError"></p>
   <div style="margin-top:10px;">
-    <button type="button" onclick="startFarmerGoogleSheetMode()" style="width:100%;padding:12px 14px;border-radius:11px;border:1.5px solid #38bdf8;background:#0f2942;color:#e0f2fe;font-weight:800;font-size:13.5px;cursor:pointer;">
-      🌐 Google Sheet Mode (ખેડૂત પોતાની શીટમાં ડેટા)
+    <button type="button" onclick="startFarmerGoogleSheetMode()" style="width:100%;padding:12px 14px;border-radius:11px;border:1.5px solid #38bdf8;background:#0f2942;color:#e0f2fe;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0;background:#fff;border-radius:50%;padding:2px;">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      <span>Sign up with Google Account</span>
     </button>
   </div>
   <div id="farmerGoogleSheetStatus" style="margin-top:8px;font-size:12px;color:#7dd3fc;text-align:center;line-height:1.45;"></div>
@@ -5668,6 +5674,10 @@ body.light-mode .jk-faq-answer{color:#34423a}
     if(!name){msg.innerText='નામ લખવું જરૂરી છે.';return;}
     if(!/^\S+@\S+\.\S+$/.test(email)){msg.innerText='યોગ્ય Email દાખલ કરો.';return;}
     if(!/^\d{10}$/.test(phone)){msg.innerText='મોબાઇલ નંબર 10 અંકનો હોવો જોઈએ.';return;}
+    if(window.jkFarmerAuthState && window.jkFarmerAuthState.enabled && !window.jkFarmerAuthState.spreadsheetId){
+      msg.innerText='પહેલાં Data Base તૈયાર થવા દો (Creating Data Base -> Data Base created).';
+      return;
+    }
     const version=++FARM_OTP_FLOW_VERSION;
     const btn=document.querySelector('#loginRegisterModal .register-save');btn.disabled=true;btn.innerText='OTP મોકલી રહ્યા છીએ...';
     appPost({action:'requestRegistrationOtp',name:name,email:email,phone:phone,address:address})
@@ -5714,6 +5724,10 @@ body.light-mode .jk-faq-answer{color:#34423a}
     const mpin=String(document.getElementById('loginPageMpin').value||'').trim();
     const err=document.getElementById('loginPageError'),btn=document.getElementById('loginPageButton');
     if(!/^\S+@\S+\.\S+$/.test(email)||!/^\d{6}$/.test(mpin)){err.innerText='યોગ્ય Email અને 6 અંકનો MPIN દાખલ કરો.';return;}
+    if(window.jkFarmerAuthState && window.jkFarmerAuthState.enabled && !window.jkFarmerAuthState.spreadsheetId){
+      err.innerText='એપ્લિકેશન ડેટા બેસ ઉપલબ્ધ નથી. ડેટાબેઝ ઉમેરવા Signup with Google કરો.';
+      return;
+    }
     _loginInFlight=true;
     btn.disabled=true;btn.classList.add('is-logging-in');btn.innerText='LOGGING IN...';err.innerText='ચકાસણી થઈ રહી છે...';
     verifyOwnerPin(email,mpin,false).then(()=>{
@@ -8002,10 +8016,10 @@ async function getOrCreateFarmerGoogleSheet(accessToken, userKey) {
     const errBody = await copyRes.text();
     if (copyRes.status === 403 && errBody.indexOf("ACCESS_TOKEN_SCOPE_INSUFFICIENT") !== -1) {
       throw new Error(
-        "Google Drive ફાઇલ કોપી કરવાની પરવાનગી (drive.file) મળી નથી. કૃપા કરીને 'Google Sheet Mode' ફરી દબાવીને Google સ્ક્રીનમાં બંને પરવાનગી (Select all) પર ટીક કરીને Continue દબાવો."
+        "Google Drive ફાઇલ કોપી કરવાની પરવાનગી (drive.file) મળી નથી. કૃપા કરીને 'Sign up with Google Account' ફરી દબાવીને Google સ્ક્રીનમાં બંને પરવાનગી (Select all) પર ટીક કરીને Continue દબાવો."
       );
     }
-    throw new Error("Template Sheet કોપી થઈ શકી નહીં: " + errBody);
+    throw new Error("Data Base create થઈ શક્યું નહીં: " + errBody);
   }
   const copied = await copyRes.json();
   localStorage.setItem(storageKey, copied.id);
@@ -8054,7 +8068,7 @@ window.jkFarmerSheetApi = {
 };
 
 async function completeFarmerGoogleSheetLogin(accessToken) {
-  setFarmerSheetStatus("ખેડૂતની Google Sheet તપાસી રહ્યા છીએ...", false);
+  setFarmerSheetStatus("Creating Data Base...", false);
   const profile = await fetchGoogleUserProfile(accessToken);
   const email = String(profile.email || "").trim().toLowerCase();
   const userKey = email || profile.name || "Farmer";
@@ -8094,12 +8108,13 @@ async function completeFarmerGoogleSheetLogin(accessToken) {
       regEmailEl.readOnly = true;
     }
     setFarmerSheetStatus(
-      "TEMPLATE_SPREADSHEET કોપી થઈ ગઈ છે. હવે New Registration ફોર્મમાં માલિકની વિગતો ભરી MPIN સેટ કરો.",
+      "Data Base created! હવે New Registration ફોર્મમાં માલિકની વિગતો ભરી MPIN સેટ કરો.",
       false
     );
     return;
   }
 
+  setFarmerSheetStatus("Data Base created", false);
   document.body.classList.remove("login-locked");
   const lp = document.getElementById("loginPage");
   if (lp) lp.style.display = "none";

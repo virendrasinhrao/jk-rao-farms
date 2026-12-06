@@ -234,6 +234,14 @@ jobs:
               KEY_PASS="android"
             fi
           fi
+                        if [ ! -f "$KS_FILE" ]; then
+                mkdir -p "$HOME/.android"
+                keytool -genkeypair -v -keystore "$KS_FILE" \
+                  -storepass "$KS_PASS" -keypass "$KEY_PASS" \
+                  -alias "$KS_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+                  -dname "CN=J K Rao Farms,OU=App,O=JK Rao Farms,L=Ahmedabad,ST=Gujarat,C=IN"
+              fi
+
 
           "$ZIPALIGN" -p -f 4 "$RAW_APK" "$ALIGNED_APK"
           "$APKSIGNER" sign \

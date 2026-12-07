@@ -400,7 +400,7 @@ body.light-mode .dash-box h4 {
 /* HARD LOGIN GATE: keep every application element hidden until owner authentication succeeds */
 html, body { min-height:100%; }
 body.login-locked { background:#101820 !important; color:#e8edf3 !important; padding:0 !important; margin:0 !important; overflow-x:hidden; }
-body.login-locked > :not(#loginPage):not(#jkFarmIntro) { display:none !important; visibility:hidden !important; }
+body.login-locked > :not(#loginPage):not(#jkFarmIntro):not(#appDetailsModal) { display:none !important; visibility:hidden !important; }
 body.login-locked #loginPage { display:flex !important; visibility:visible !important; position:fixed !important; inset:0 !important; z-index:2147483000 !important; width:100vw !important; min-height:100vh !important; box-sizing:border-box !important; align-items:center !important; justify-content:center !important; padding:22px !important; margin:0 !important; background:#101820 !important; }
 @property --jk-green-angle {
   syntax: '<angle>';
@@ -606,12 +606,11 @@ body.login-locked #loginPage { background:#0D1520 !important; }
 
 body:not(.login-locked) #loginPage { display:none !important; }
 /* Login overlays remain visible while the app shell is locked */
-body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #loginRegisterModal[style*="display: flex"], body.login-locked #modernInputModal[style*="display: flex"], body.login-locked #appDetailsModal[style*="display: flex"] { display:flex !important; }
+body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #loginRegisterModal[style*="display: flex"], body.login-locked #modernInputModal[style*="display: flex"] { display:flex !important; }
 body.login-locked #farmOtpModal { position:fixed !important; inset:0 !important; z-index:2147483600 !important; }
 body.login-locked #loginRegisterModal { position:fixed !important; inset:0 !important; z-index:2147483600 !important; }
 body.login-locked #modernInputModal { position:fixed !important; inset:0 !important; z-index:2147483647 !important; }
-body.login-locked #appDetailsModal { position:fixed !important; inset:0 !important; z-index:2147483645 !important; }
-body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #loginRegisterModal[style*="display: flex"], body.login-locked #modernInputModal[style*="display: flex"], body.login-locked #appDetailsModal[style*="display: flex"] { visibility:visible !important; opacity:1 !important; pointer-events:auto !important; }
+body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #loginRegisterModal[style*="display: flex"], body.login-locked #modernInputModal[style*="display: flex"] { visibility:visible !important; opacity:1 !important; pointer-events:auto !important; }
 #loginRegisterModal{display:none;position:fixed;inset:0;z-index:2147483600;background:rgba(3,8,15,.88);align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
 #loginRegisterModal .register-card{width:100%;max-width:440px;max-height:88vh;overflow:auto;background:#172536;color:#f7fafc;border:1px solid #3d536b;border-radius:22px;padding:22px;box-shadow:0 22px 65px rgba(0,0,0,.55)}
 #loginRegisterModal h3{margin:0 0 6px;text-align:center;font-size:23px;color:#7dd3fc}
@@ -992,6 +991,18 @@ body.light-mode .jk-faq-answer{color:#34423a}
     line-height:1.1 !important;
   }
 }
+
+body.login-locked #appDetailsModal[style*="display: flex"],
+body.login-locked #appDetailsModal.is-open {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+}
+
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1029,11 +1040,11 @@ body.light-mode .jk-faq-answer{color:#34423a}
         <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
         <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
       </svg>
-      <span>Sign up with ડેટા બેસ</span>
+      <span>Signup With Google</span>
     </button>
   </div>
   <div id="farmerGoogleSheetStatus" style="margin-top:8px;font-size:12px;color:#7dd3fc;text-align:center;line-height:1.45;"></div>
-  <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(142,155,174,0.2)">
+  <div id="loginAppDetailsRow" style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(142,155,174,0.22)">
     <span id="loginAppVersionLabel" style="font-size:12px;font-weight:800;color:#ffe58f">Version v1.0.0</span>
     <button type="button" class="app-details-btn" style="padding:7px 12px;font-size:12px" onclick="openAppDetailsModal()">ℹ️ App details</button>
   </div>
@@ -1574,7 +1585,7 @@ body.light-mode .jk-faq-answer{color:#34423a}
 		
         <!-- ઉપાડ પહોંચ ફોટો સેક્શન (Capture & Upload) -->
         <div class="form-group">
-          <label style="font-weight: bold; display: block; margin-bottom: 5px;">📷 પહોંચ / રસીદનો ફોટો:</label>
+          <label style="font-weight: bold; display: block; margin-bottom: 5px;">?? પહોંચ / રસીદનો ફોટો:</label>
           <div style="display: flex; gap: 10px; margin-bottom: 8px;">
             <button type="button" onclick="triggerMyCamera('uPhoto')" style="flex: 1; background: #3498db; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px;">📸 કેમેરાથી ફોટો પાડો</button>
             <button type="button" onclick="triggerMyGallery('uPhoto')" style="flex: 1; background: #e67e22; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px;">📁 ફોટો અપલોડ કરો</button>
@@ -8072,7 +8083,7 @@ async function getOrCreateFarmerGoogleSheet(accessToken, userKey) {
     const errBody = await copyRes.text();
     if (copyRes.status === 403 && errBody.indexOf("ACCESS_TOKEN_SCOPE_INSUFFICIENT") !== -1) {
       throw new Error(
-        "Google Drive ફાઇલ કોપી કરવાની પરવાનગી (drive.file) મળી નથી. કૃપા કરીને 'Sign up with ડેટા બેસ' ફરી દબાવીને Google સ્ક્રીનમાં બંને પરવાનગી (Select all) પર ટીક કરીને Continue દબાવો."
+        "Google Drive ફાઇલ કોપી કરવાની પરવાનગી (drive.file) મળી નથી. કૃપા કરીને 'Signup With Google' ફરી દબાવીને Google સ્ક્રીનમાં બંને પરવાનગી (Select all) પર ટીક કરીને Continue દબાવો."
       );
     }
     throw new Error("Data Base create થઈ શક્યું નહીં: " + errBody);
@@ -8318,49 +8329,64 @@ function syncAppVersionDisplay() {
   try {
     const badge = document.getElementById("jkIntroVersionBadge");
     if (badge) badge.textContent = "Version " + JK_APP_VERSION;
-    var loginVer = document.getElementById("loginAppVersionLabel");
+    const loginVer = document.getElementById("loginAppVersionLabel");
     if (loginVer) loginVer.textContent = "Version " + JK_APP_VERSION;
   } catch (_) {}
 }
 
 function openAppDetailsModal() {
-  const modal = document.getElementById("appDetailsModal");
-  const body = document.getElementById("appDetailsBody");
-  if (!modal || !body) return;
+  try {
+    const modal = document.getElementById("appDetailsModal");
+    const body = document.getElementById("appDetailsBody");
+    if (!modal || !body) return;
 
-  const st = window.jkFarmerAuthState || {};
-  const ownerName = (document.getElementById("currentOwnerName") && document.getElementById("currentOwnerName").textContent.trim())
-    || st.userName
-    || st.userEmail
-    || "Owner";
-  const isLocal = (typeof location !== "undefined") && (location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1");
-  const modeLabel = st.enabled ? "Google Sheet Mode" : (isLocal ? "Local / Offline Mode" : "Web / GitHub Pages Mode");
-  const platformLabel = navigator.platform || "Mobile / Web";
+    const st = window.jkFarmerAuthState || {};
+    const ownerEl = document.getElementById("currentOwnerName");
+    const ownerName = (ownerEl && ownerEl.textContent && ownerEl.textContent.trim())
+      || st.userName
+      || st.userEmail
+      || "Owner";
+    const isLocal = (typeof location !== "undefined") && (location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1");
+    const modeLabel = st.enabled ? "Google Sheet Mode" : (isLocal ? "Local / Offline Mode" : "Web / GitHub Pages Mode");
+    const platformLabel = (typeof navigator !== "undefined" && navigator.platform) ? navigator.platform : "Mobile / Web";
+    const verLabel = (typeof JK_APP_VERSION !== "undefined" && JK_APP_VERSION) ? JK_APP_VERSION : "v1.0.0";
+    const buildLabel = (typeof JK_APP_BUILD_DATE !== "undefined" && JK_APP_BUILD_DATE) ? JK_APP_BUILD_DATE : "2026-12-07";
 
-  const rows = [
-    ["App Name", "J K Rao Farms"],
-    ["Version", JK_APP_VERSION],
-    ["Build Date", JK_APP_BUILD_DATE],
-    ["Operator / Owner", ownerName],
-    ["Active Mode", modeLabel],
-    ["Platform", platformLabel]
-  ];
+    const rows = [
+      ["App Name", "J K Rao Farms"],
+      ["Version", verLabel],
+      ["Build Date", buildLabel],
+      ["Operator / Owner", ownerName],
+      ["Active Mode", modeLabel],
+      ["Platform", platformLabel]
+    ];
 
-  body.innerHTML = rows.map(([k, v]) => {
-    const safeK = String(k).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const safeV = String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    return `<div class="app-details-row"><span class="app-details-label">${safeK}</span><span class="app-details-val">${safeV}</span></div>`;
-  }).join("");
+    body.innerHTML = rows.map(([k, v]) => {
+      const safeK = String(k).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const safeV = String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return `<div class="app-details-row"><span class="app-details-label">${safeK}</span><span class="app-details-val">${safeV}</span></div>`;
+    }).join("");
 
-  modal.style.display = "flex";
+    modal.classList.add("is-open");
+    modal.style.display = "flex";
+    modal.style.visibility = "visible";
+    modal.style.opacity = "1";
+  } catch (e) {
+    console.error("openAppDetailsModal error:", e);
+  }
 }
 
 function closeAppDetailsModal() {
-  const modal = document.getElementById("appDetailsModal");
-  if (modal) modal.style.display = "none";
+  try {
+    const modal = document.getElementById("appDetailsModal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.style.display = "none";
+  } catch (_) {}
 }
 
-syncAppVersionDisplay();
+window.openAppDetailsModal = openAppDetailsModal;
+window.closeAppDetailsModal = closeAppDetailsModal;
 </script>
 
 </body>

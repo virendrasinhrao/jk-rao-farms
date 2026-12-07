@@ -1,0 +1,265 @@
+name: Build J K Rao Farms Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'Android versionCode (leave empty to auto-increment from run_number)'
+        required: false
+        default: ''
+      version_name:
+        description: 'Android versionName (e.g. 1.0.2)'
+        required: false
+        default: ''
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configure Android SDK
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+      - name: Prepare web directory
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
+          if [ -f manifest.webmanifest ]; then
+            cp manifest.webmanifest www/manifest.webmanifest
+          elif [ -f manifest.json ]; then
+            cp manifest.json www/manifest.json
+          else
+            echo "ERROR: Manifest file not found"
+            exit 1
+          fi
+
+          if [ -f sw.js ]; then
+            cp sw.js www/sw.js
+          elif [ -f service-worker.js ]; then
+            cp service-worker.js www/service-worker.js
+          fi
+
+          if [ -d icons ]; then
+            cp -R icons www/
+          fi
+
+      - name: Install Capacitor & Add Android Platform
+        run: |
+          npm install
+          npx cap add android
+
+      - name: Generate J K Rao Farms Android App Icon
+        run: |
+          test -f assets/app-icon.png || {
+            echo "ERROR: assets/app-icon.png missing"
+            exit 1
+          }
+
+          python -m pip install --quiet Pillow
+
+          python <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+
+          source = Image.open('assets/app-icon.png').convert('RGBA')
+          res = Path('android/app/src/main/res')
+
+          sizes = {
+              'mdpi': 48,
+              'hdpi': 72,
+              'xhdpi': 96,
+              'xxhdpi': 144,
+              'xxxhdpi': 192
+          }
+
+          for density, size in sizes.items():
+              folder = res / f'mipmap-{density}'
+              folder.mkdir(parents=True, exist_ok=True)
+
+              icon = ImageOps.fit(
+                  source,
+                  (size, size),
+                  method=Image.Resampling.LANCZOS
+              )
+
+              icon.save(folder / 'ic_launcher.png')
+              icon.save(folder / 'ic_launcher_round.png')
+
+          fg_sizes = {
+              'mdpi': 108,
+              'hdpi': 162,
+              'xhdpi': 216,
+              'xxhdpi': 324,
+              'xxxhdpi': 432
+          }
+
+          for density, size in fg_sizes.items():
+              folder = res / f'mipmap-{density}'
+              canvas = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+
+              art = ImageOps.contain(
+                  source,
+                  (int(size * 0.68), int(size * 0.68)),
+                  Image.Resampling.LANCZOS
+              )
+
+              canvas.alpha_composite(
+                  art,
+                  ((size-art.width)//2, (size-art.height)//2)
+              )
+
+              canvas.save(folder / 'ic_launcher_foreground.png')
+
+          anydpi = res / 'mipmap-anydpi-v26'
+          anydpi.mkdir(parents=True, exist_ok=True)
+
+          adaptive = '''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          '''
+
+          (anydpi / 'ic_launcher.xml').write_text(adaptive)
+          (anydpi / 'ic_launcher_round.xml').write_text(adaptive)
+
+          values = res / 'values'
+          values.mkdir(parents=True, exist_ok=True)
+
+          (values / 'ic_launcher_background.xml').write_text(
+              '''<?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#06351B</color>
+          </resources>
+          '''
+          )
+
+          print("J K Rao Farms icons generated successfully.")
+          PY
+
+      - name: Configure Camera & Gallery Permissions
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+
+          if ! grep -q 'android.permission.CAMERA' "$MANIFEST"; then
+            sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />|' "$MANIFEST"
+          fi
+
+      - name: Preserve Full APK Packaging & Signing Compatibility
+        run: |
+          GRADLE_FILE="android/app/build.gradle"
+          if [ -f "$GRADLE_FILE" ]; then
+            sed -i 's/shrinkResources true/shrinkResources false/g' "$GRADLE_FILE"
+            sed -i 's/minifyEnabled true/minifyEnabled false/g' "$GRADLE_FILE"
+          fi
+
+      - name: Update versionCode and versionName
+        run: |
+          GRADLE_FILE="android/app/build.gradle"
+          if [ -n "${{ github.event.inputs.version_code }}" ]; then
+            NEW_VERSION_CODE="${{ github.event.inputs.version_code }}"
+          else
+            NEW_VERSION_CODE=$((100 + ${{ github.run_number }}))
+          fi
+
+          if [ -n "${{ github.event.inputs.version_name }}" ]; then
+            NEW_VERSION_NAME="${{ github.event.inputs.version_name }}"
+          else
+            NEW_VERSION_NAME="1.0.${{ github.run_number }}"
+          fi
+
+          echo "Setting versionCode=$NEW_VERSION_CODE and versionName=$NEW_VERSION_NAME"
+          sed -i "s/versionCode [0-9]*/versionCode $NEW_VERSION_CODE/" "$GRADLE_FILE"
+          sed -i 's/versionName "[^"]*"/versionName "'"$NEW_VERSION_NAME"'"/' "$GRADLE_FILE"
+
+      - name: Sync Capacitor & Build APK
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease || ./gradlew assembleDebug
+
+      - name: Sign APK Consistently for In-Place Update
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+
+          if [ -f "android/app/build/outputs/apk/release/app-release-unsigned.apk" ]; then
+            RAW_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          elif [ -f "android/app/build/outputs/apk/release/app-release.apk" ]; then
+            RAW_APK="android/app/build/outputs/apk/release/app-release.apk"
+          else
+            RAW_APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          fi
+
+          ALIGNED_APK="android/app/build/outputs/apk/aligned-update.apk"
+          SIGNED_APK="android/app/build/outputs/apk/final-update.apk"
+          mkdir -p android/app/build/outputs/apk/debug
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release-key.jks
+            KS_FILE="android/app/release-key.jks"
+            KS_ALIAS="$KEY_ALIAS"
+            KS_PASS="$KEYSTORE_PASSWORD"
+            KEY_PASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          else
+            if [ -f "android/keystore/jk-rao-release.jks" ]; then
+              KS_FILE="android/keystore/jk-rao-release.jks"
+              KS_ALIAS="${KEY_ALIAS:-jkrao}"
+              KS_PASS="${KEYSTORE_PASSWORD:-123456}"
+              KEY_PASS="${KEY_PASSWORD:-$KS_PASS}"
+            else
+              KS_FILE="$HOME/.android/debug.keystore"
+              KS_ALIAS="androiddebugkey"
+              KS_PASS="android"
+              KEY_PASS="android"
+              if [ ! -f "$KS_FILE" ]; then
+                mkdir -p "$HOME/.android"
+                keytool -genkeypair -v -keystore "$KS_FILE"                   -storepass "$KS_PASS" -keypass "$KEY_PASS"                   -alias "$KS_ALIAS" -keyalg RSA -keysize 2048 -validity 10000                   -dname "CN=J K Rao Farms,OU=App,O=JK Rao Farms,L=Ahmedabad,ST=Gujarat,C=IN"
+              fi
+            fi
+          fi
+
+          "$ZIPALIGN" -p -f 4 "$RAW_APK" "$ALIGNED_APK"
+          "$APKSIGNER" sign             --ks "$KS_FILE"             --ks-key-alias "$KS_ALIAS"             --ks-pass "pass:$KS_PASS"             --key-pass "pass:$KEY_PASS"             --v1-signing-enabled true             --v2-signing-enabled true             --v3-signing-enabled true             --out "$SIGNED_APK"             "$ALIGNED_APK"
+          "$APKSIGNER" verify --print-certs "$SIGNED_APK"
+
+          cp "$SIGNED_APK" "android/app/build/outputs/apk/debug/app-debug.apk"
+          rm -f android/app/release-key.jks "$ALIGNED_APK" "$SIGNED_APK"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: J-K-Rao-Farms-Universal-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

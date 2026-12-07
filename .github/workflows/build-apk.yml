@@ -166,6 +166,35 @@ jobs:
             sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />|' "$MANIFEST"
           fi
 
+      - name: Configure App Links for Google OAuth Return
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          python <<'PY'
+          from pathlib import Path
+
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          xml = p.read_text(encoding="utf-8")
+
+          intent_filter = """        <intent-filter android:autoVerify="true">
+          <action android:name="android.intent.action.VIEW" />
+          <category android:name="android.intent.category.DEFAULT" />
+          <category android:name="android.intent.category.BROWSABLE" />
+          <data
+            android:scheme="https"
+            android:host="virendrasinhrao.github.io"
+            android:pathPrefix="/J-K-Rao-Farms" />
+        </intent-filter>
+"""
+
+          target = '<intent-filter>'
+          if 'android:host="virendrasinhrao.github.io"' not in xml and target in xml:
+              xml = xml.replace(target, intent_filter + "        " + target, 1)
+              p.write_text(xml, encoding="utf-8")
+              print("App Link intent-filter added to AndroidManifest.xml.")
+          else:
+              print("App Link intent-filter already present or target not found.")
+          PY
+
       - name: Preserve Full APK Packaging & Signing Compatibility
         run: |
           GRADLE_FILE="android/app/build.gradle"

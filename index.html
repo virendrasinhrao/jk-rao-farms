@@ -606,11 +606,12 @@ body.login-locked #loginPage { background:#0D1520 !important; }
 
 body:not(.login-locked) #loginPage { display:none !important; }
 /* Login overlays remain visible while the app shell is locked */
-body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #loginRegisterModal[style*="display: flex"], body.login-locked #modernInputModal[style*="display: flex"] { display:flex !important; }
+body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #loginRegisterModal[style*="display: flex"], body.login-locked #modernInputModal[style*="display: flex"], body.login-locked #appDetailsModal[style*="display: flex"] { display:flex !important; }
 body.login-locked #farmOtpModal { position:fixed !important; inset:0 !important; z-index:2147483600 !important; }
 body.login-locked #loginRegisterModal { position:fixed !important; inset:0 !important; z-index:2147483600 !important; }
 body.login-locked #modernInputModal { position:fixed !important; inset:0 !important; z-index:2147483647 !important; }
-body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #loginRegisterModal[style*="display: flex"], body.login-locked #modernInputModal[style*="display: flex"] { visibility:visible !important; opacity:1 !important; pointer-events:auto !important; }
+body.login-locked #appDetailsModal { position:fixed !important; inset:0 !important; z-index:2147483645 !important; }
+body.login-locked #farmOtpModal[style*="display: flex"], body.login-locked #loginRegisterModal[style*="display: flex"], body.login-locked #modernInputModal[style*="display: flex"], body.login-locked #appDetailsModal[style*="display: flex"] { visibility:visible !important; opacity:1 !important; pointer-events:auto !important; }
 #loginRegisterModal{display:none;position:fixed;inset:0;z-index:2147483600;background:rgba(3,8,15,.88);align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
 #loginRegisterModal .register-card{width:100%;max-width:440px;max-height:88vh;overflow:auto;background:#172536;color:#f7fafc;border:1px solid #3d536b;border-radius:22px;padding:22px;box-shadow:0 22px 65px rgba(0,0,0,.55)}
 #loginRegisterModal h3{margin:0 0 6px;text-align:center;font-size:23px;color:#7dd3fc}
@@ -1032,6 +1033,10 @@ body.light-mode .jk-faq-answer{color:#34423a}
     </button>
   </div>
   <div id="farmerGoogleSheetStatus" style="margin-top:8px;font-size:12px;color:#7dd3fc;text-align:center;line-height:1.45;"></div>
+  <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(142,155,174,0.2)">
+    <span id="loginAppVersionLabel" style="font-size:12px;font-weight:800;color:#ffe58f">Version v1.0.0</span>
+    <button type="button" class="app-details-btn" style="padding:7px 12px;font-size:12px" onclick="openAppDetailsModal()">ℹ️ App details</button>
+  </div>
  </div>
 </div>
 <!-- J K RAO FARMS branded header -->
@@ -1049,7 +1054,7 @@ body.light-mode .jk-faq-answer{color:#34423a}
     </div>
   </div>
   
-  <div style="display: flex; gap: 8px; align-items: center;">
+  <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end;">
     <!-- Small Slider Toggle Button -->
     <div class="theme-switch-wrapper" title="Light / Dark Mode">
       <span style="font-size: 12px; font-weight: bold;">🌓</span>
@@ -8313,6 +8318,8 @@ function syncAppVersionDisplay() {
   try {
     const badge = document.getElementById("jkIntroVersionBadge");
     if (badge) badge.textContent = "Version " + JK_APP_VERSION;
+    var loginVer = document.getElementById("loginAppVersionLabel");
+    if (loginVer) loginVer.textContent = "Version " + JK_APP_VERSION;
   } catch (_) {}
 }
 

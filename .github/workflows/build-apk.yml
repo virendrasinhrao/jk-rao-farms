@@ -175,25 +175,11 @@ jobs:
           p = Path("android/app/src/main/AndroidManifest.xml")
           xml = p.read_text(encoding="utf-8")
 
-          intent_filter = """        <intent-filter android:autoVerify="true">
-          <action android:name="android.intent.action.VIEW" />
-          <category android:name="android.intent.category.DEFAULT" />
-          <category android:name="android.intent.category.BROWSABLE" />
-          <data
-            android:scheme="https"
-            android:host="virendrasinhrao.github.io"
-            android:pathPrefix="/J-K-Rao-Farms" />
-        </intent-filter>
-"""
+                    MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ] && ! grep -q 'android:host="virendrasinhrao.github.io"' "$MANIFEST"; then
+            sed -i 's|<intent-filter>|<intent-filter android:autoVerify="true">\n          <action android:name="android.intent.action.VIEW" />\n          <category android:name="android.intent.category.DEFAULT" />\n          <category android:name="android.intent.category.BROWSABLE" />\n          <data android:scheme="https" android:host="virendrasinhrao.github.io" android:pathPrefix="/J-K-Rao-Farms" />\n        </intent-filter>\n        <intent-filter>|' "$MANIFEST"
+          fi
 
-          target = '<intent-filter>'
-          if 'android:host="virendrasinhrao.github.io"' not in xml and target in xml:
-              xml = xml.replace(target, intent_filter + "        " + target, 1)
-              p.write_text(xml, encoding="utf-8")
-              print("App Link intent-filter added to AndroidManifest.xml.")
-          else:
-              print("App Link intent-filter already present or target not found.")
-          PY
 
       - name: Preserve Full APK Packaging & Signing Compatibility
         run: |

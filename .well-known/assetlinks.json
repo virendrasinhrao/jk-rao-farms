@@ -1,11 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.jkraofarms.pos",
       "sha256_cert_fingerprints": [
-        "92:C1:52:4E:50:89:F0:5C:9E:C7:46:6A:4C:AA:A2:AF:73:59:F5:67:91:B0:04:6A:6A:F7:08:20:2F:A1:A0:B1"
+        "17:19:D2:0B:F4:7C:5C:E1:A3:1C:09:BB:EA:45:BB:74:45:74:EB:78:36:D0:C9:9F:58:23:D2:20:CD:96:FC:A8"
       ]
     }
   }

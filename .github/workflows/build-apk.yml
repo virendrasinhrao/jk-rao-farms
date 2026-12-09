@@ -64,11 +64,19 @@ jobs:
             cp -R icons www/
           fi
 
-      - name: Install Capacitor & Add Android Platform
+            - name: Install Capacitor & Add Android Platform
         run: |
           npm install
           npx cap add android
           npx cap sync android
+
+          npx esbuild oauth-app-bridge.js \
+            --bundle \
+            --platform=browser \
+            --format=iife \
+            --outfile=www/oauth-app-bridge.js
+
+          python -c "from pathlib import Path; p=Path('www/index.html'); s=p.read_text(); s=s.replace('</head>', '<script src=\"./oauth-app-bridge.js\"></script></head>', 1); p.write_text(s)"
 
       - name: Generate J K Rao Farms Android App Icon
         run: |

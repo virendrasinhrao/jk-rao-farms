@@ -64,7 +64,7 @@ jobs:
             cp -R icons www/
           fi
 
-            - name: Install Capacitor & Add Android Platform
+      - name: Install Capacitor & Add Android Platform
         run: |
           npm install
           npx cap add android

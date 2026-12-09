@@ -8236,6 +8236,60 @@ async function completeFarmerGoogleSheetLogin(accessToken) {
   } catch (_) {}
 })();
 
+(function registerFarmerOAuthAppListener() {
+  try {
+    if (!window.Capacitor ||
+        typeof window.Capacitor.registerPlugin !== "function") return;
+
+    const App = window.Capacitor.registerPlugin("App");
+
+    async function processOAuthReturn(rawUrl) {
+      if (!rawUrl) return;
+
+      let hash = "";
+      try {
+        hash = new URL(rawUrl).hash || "";
+      } catch (_) {
+        const i = rawUrl.indexOf("#");
+        if (i >= 0) hash = rawUrl.substring(i);
+      }
+
+      if (!hash || !hash.includes("access_token=")) return;
+
+      const params = new URLSearchParams(hash.replace(/^#/, ""));
+      const token = params.get("access_token");
+      const error = params.get("error");
+
+      if (error || !token) {
+        setFarmerSheetStatus("Google Login માં ભૂલ આવી.", true);
+        return;
+      }
+
+      try {
+        await completeFarmerGoogleSheetLogin(token);
+      } catch (e) {
+        setFarmerSheetStatus(
+          e.message || "ડેટા બેસ સેટઅપમાં ભૂલ.",
+          true
+        );
+      }
+    }
+
+    App.addListener("appUrlOpen", (event) => {
+      processOAuthReturn(event.url);
+    });
+
+    App.getLaunchUrl().then((result) => {
+      if (result && result.url) {
+        processOAuthReturn(result.url);
+      }
+    }).catch(() => {});
+
+  } catch (e) {
+    console.error("OAuth App Listener:", e);
+  }
+})();
+
 function buildGoogleOAuthUrl(clientId, scopes, redirectUri) {
   const params = new URLSearchParams({
     client_id: clientId,

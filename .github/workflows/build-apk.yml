@@ -64,19 +64,40 @@ jobs:
             cp -R icons www/
           fi
 
-            - name: Install Capacitor & Add Android Platform
+      - name: Install Capacitor, build OAuth bridge & Add Android Platform
         run: |
           npm install
-          npx cap add android
-          npx cap sync android
 
-          npx esbuild oauth-app-bridge.js \
+          test -f oauth-app-bridge.js || {
+            echo "ERROR: oauth-app-bridge.js missing from repository root"
+            exit 1
+          }
+
+          npx cap add android
+
+          npx --yes esbuild oauth-app-bridge.js \
             --bundle \
             --platform=browser \
             --format=iife \
             --outfile=www/oauth-app-bridge.js
 
-          python -c "from pathlib import Path; p=Path('www/index.html'); s=p.read_text(); s=s.replace('</head>', '<script src=\"./oauth-app-bridge.js\"></script></head>', 1); p.write_text(s)"
+          python <<'PY'
+          from pathlib import Path
+
+          p = Path("www/index.html")
+          html = p.read_text(encoding="utf-8")
+          script_tag = '<script src="./oauth-app-bridge.js"></script>'
+
+          if script_tag not in html:
+              if "</head>" not in html:
+                  raise SystemExit("ERROR: </head> not found in www/index.html")
+              html = html.replace("</head>", script_tag + "\n</head>", 1)
+
+          p.write_text(html, encoding="utf-8")
+          print("OAuth Capacitor bridge added to www/index.html")
+          PY
+
+          npx cap sync android
 
       - name: Generate J K Rao Farms Android App Icon
         run: |

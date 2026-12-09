@@ -68,6 +68,7 @@ jobs:
         run: |
           npm install
           npx cap add android
+          npx cap sync android
 
       - name: Generate J K Rao Farms Android App Icon
         run: |

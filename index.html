@@ -2280,6 +2280,13 @@ body.login-locked #appDetailsModal.is-open {
         <label>Allowed Database IDs (comma-separated Spreadsheet IDs)</label>
         <input type="text" id="jkRegAllowedDbs" placeholder="Spreadsheet ID 1, Spreadsheet ID 2">
       </div>
+      <div class="flex-row" style="flex-wrap:wrap;gap:8px;margin-top:8px;">
+        <div><label>Owner 1 Approval Password</label><input type="password" id="jkMasterApprovalPassword" placeholder="Approval Password દાખલ કરો"></div>
+        <div style="display:flex;align-items:flex-end;gap:6px;">
+          <button type="button" onclick="openApprovalPasswordModal('SET_APPR_PW')" style="background:#0284c7;color:#fff;border:0;border-radius:8px;padding:8px 10px;font-weight:700;cursor:pointer;font-size:12px;">Create / Set PW</button>
+          <button type="button" onclick="openApprovalPasswordModal('RESET_APPR_PW')" style="background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:8px 10px;font-weight:700;cursor:pointer;font-size:12px;">Forgot PW</button>
+        </div>
+      </div>
       <button type="button" onclick="submitMasterUserAccessUpdate()" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:800;cursor:pointer;">💾 Access અપડેટ કરો</button>
       <div id="jkMasterAccessMsg" style="margin-top:6px;font-size:12px;font-weight:700;color:#fde68a;"></div>
     </div>
@@ -2301,13 +2308,46 @@ body.login-locked #appDetailsModal.is-open {
   </div>
 </div>
 
+
+<div id="jkApprovalPasswordModal" class="modal" style="display:none;align-items:center;justify-content:center;z-index:2147483645;">
+  <div class="modal-content" style="max-width:460px;width:94%;padding:20px;border-radius:16px;text-align:left;">
+    <h3 id="jkApprPwTitle" style="margin-top:0;color:#7dd3fc;">🔐 Owner 1 Approval Password</h3>
+    <p style="font-size:12px;color:#cbd5e0;margin:0 0 10px;">આ સુવિધા ફક્ત Sheet ના <b>Owner 1</b> માટે જ છે. MPIN થી અલગ Approval Password Email OTP દ્વારા સેટ/રિસેટ થાય છે.</p>
+    <div class="form-group">
+      <label>Owner 1 Email</label>
+      <input type="email" id="jkApprPwEmail" readonly class="readonly-bg">
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button type="button" onclick="sendApprovalPasswordOtp('SET_APPR_PW')" style="flex:1;background:#0284c7;color:#fff;border:0;border-radius:8px;padding:8px;font-weight:700;cursor:pointer;font-size:12px;">📧 Create OTP મોકલો</button>
+      <button type="button" onclick="sendApprovalPasswordOtp('RESET_APPR_PW')" style="flex:1;background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:8px;font-weight:700;cursor:pointer;font-size:12px;">🔁 Forgot OTP મોકલો</button>
+    </div>
+    <div class="form-group">
+      <label>Email OTP (6 અંકનો)</label>
+      <input type="text" id="jkApprPwOtp" maxlength="6" inputmode="numeric" placeholder="6-digit OTP">
+    </div>
+    <div class="form-group">
+      <label>નવો Approval Password (MPIN થી અલગ)</label>
+      <input type="password" id="jkApprPwNew" placeholder="નવો Approval Password">
+    </div>
+    <div class="form-group">
+      <label>નવો Approval Password ફરી લખો</label>
+      <input type="password" id="jkApprPwConfirm" placeholder="ફરી લખો">
+    </div>
+    <div id="jkApprPwMsg" style="font-size:12px;font-weight:700;color:#fde68a;min-height:18px;margin-top:6px;"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button type="button" onclick="saveApprovalPasswordModal()" style="flex:1;background:#16a34a;color:#fff;border:0;border-radius:8px;padding:10px;font-weight:800;cursor:pointer;">💾 Password સેવ કરો</button>
+      <button type="button" onclick="document.getElementById('jkApprovalPasswordModal').style.display='none'" style="flex:1;background:#475569;color:#fff;border:0;border-radius:8px;padding:10px;font-weight:800;cursor:pointer;">બંધ કરો</button>
+    </div>
+  </div>
+</div>
+
 <div id="jkEditApprovalModal" class="modal" style="display:none;align-items:center;justify-content:center;z-index:2147483641;">
   <div class="modal-content" style="max-width:460px;width:94%;padding:20px;border-radius:16px;text-align:left;">
     <h3 style="margin-top:0;color:#fcd34d;">✉️ Edit / Delete મંજૂરી વિનંતી</h3>
     <p style="font-size:12px;color:#cbd5e0;">જૂની એન્ટ્રી બદલવા કે ડિલીટ કરવા માટે Master Owner ને વિનંતી મોકલો.</p>
     <div class="form-group"><label>Sheet Name</label><input type="text" id="jkReqSheetName" placeholder="દા.ત. Sales_Ledger, Upad_Ledger"></div>
     <div class="form-group"><label>Entry ID</label><input type="text" id="jkReqEntryId" placeholder="એન્ટ્રી Id દાખલ કરો"></div>
-    <div class="form-group"><label>Action Type</label><select id="jkReqActionType"><option value="EDIT">EDIT</option><option value="DELETE">DELETE</option></select></div>
+    <div class="form-group"><label>Action Type</label><select id="jkReqActionType"><option value="ACCESS">ACCESS (Read-Only / Database)</option><option value="EDIT">EDIT</option><option value="DELETE">DELETE</option></select></div>
     <div class="form-group"><label>કારણ (Reason)</label><input type="text" id="jkReqReason" placeholder="ફેરફાર કરવાનું કારણ લખો"></div>
     <div style="display:flex;gap:8px;margin-top:12px;">
       <button type="button" onclick="submitEditApprovalRequest()" style="flex:1;background:#d97706;color:#fff;border:0;border-radius:8px;padding:10px;font-weight:800;cursor:pointer;">વિનંતી મોકલો</button>
@@ -2817,7 +2857,7 @@ body.login-locked #appDetailsModal.is-open {
     })
       .then(res => {
         appData = (res && res.data) ? res.data : {};
-        const ap=document.getElementById('ownerApprovalButton'); if(ap) ap.style.display=(appData.__isMasterOwner && Number(appData.__pendingOwnerCount||0)>0)?'inline-block':'none'; 
+        const ap=document.getElementById('ownerApprovalButton'); if(ap) ap.style.display=(appData.__canManageCurrentDb && Number(appData.__pendingOwnerCount||0)>0)?'inline-block':'none'; 
         Array.from(LOCAL_CLOSED_YEARS).forEach(y => {
           if (!isYearActuallyClosedInSheetData(y)) {
             LOCAL_CLOSED_YEARS.delete(y);
@@ -5827,26 +5867,107 @@ body.login-locked #appDetailsModal.is-open {
       if(version===FARM_OTP_FLOW_VERSION&&btn){btn.disabled=false;btn.innerText='OTP Verify';}
     }
   }
-  function submitLoginRegisterForm(){
+  async function submitLoginRegisterForm(){
     const name=String(document.getElementById('regName').value||'').trim();
-    const email=String(document.getElementById('regEmail').value||'').trim();
+    const email=String(document.getElementById('regEmail').value||'').trim().toLowerCase();
     const phone=String(document.getElementById('regPhone').value||'').replace(/\D/g,'');
     const address=String(document.getElementById('regAddress').value||'').trim();
     const msg=document.getElementById('registerFormMessage');
     if(!name){msg.innerText='નામ લખવું જરૂરી છે.';return;}
     if(!/^\S+@\S+\.\S+$/.test(email)){msg.innerText='યોગ્ય Email દાખલ કરો.';return;}
     if(!/^\d{10}$/.test(phone)){msg.innerText='મોબાઇલ નંબર 10 અંકનો હોવો જોઈએ.';return;}
-    if(window.jkFarmerAuthState && window.jkFarmerAuthState.enabled && !window.jkFarmerAuthState.spreadsheetId){
+    const newDbId = String((window.jkFarmerAuthState && window.jkFarmerAuthState.spreadsheetId) || '').trim();
+    if(window.jkFarmerAuthState && window.jkFarmerAuthState.enabled && !newDbId){
       msg.innerText='પહેલાં Data Base તૈયાર થવા દો (Creating Data Base -> Data Base created).';
       return;
     }
+
+    const btn=document.querySelector('#loginRegisterModal .register-save');
+    if(btn){btn.disabled=true;btn.innerText='ચકાસણી ચાલુ છે...';}
+    if(msg) msg.innerText='';
+
+    let disableConfirmed = false;
+    try {
+      const chkRes = await fetchJsonWithTimeout(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'checkEmailInOtherDatabases', email: email, targetSpreadsheetId: newDbId })
+      }, 15000).then(r => r.json());
+      if (chkRes && chkRes.status === 'success' && chkRes.data && chkRes.data.existsInOther) {
+        const ok = await modernConfirm(
+          'તમારું account બીજા Data Base માંથી Disabled થશે; ફરી use કરવા permission લેવી પડશે. શું તમે OK કરો છો?',
+          'બીજા Data Base માં Email હાજર છે'
+        );
+        if (!ok) {
+          closeLoginRegisterForm();
+          document.body.classList.add('login-locked');
+          const lp = document.getElementById('loginPage');
+          if (lp) lp.style.display = 'flex';
+          return;
+        }
+        disableConfirmed = true;
+      }
+    } catch (_) {}
+
+    // If a new template Google Sheet was created, save registration directly into that sheet + MPIN
+    if (newDbId) {
+      try {
+        const pins = await askAndConfirmNewMpin();
+        if (!pins) {
+          closeLoginRegisterForm();
+          document.body.classList.add('login-locked');
+          const lp = document.getElementById('loginPage');
+          if (lp) lp.style.display = 'flex';
+          return;
+        }
+        if (btn) { btn.disabled = true; btn.innerText = 'નવી Sheet માં સેવ થઈ રહ્યું છે...'; }
+        const regRes = await fetchJsonWithTimeout(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'registerNewDatabaseSheet',
+            name: name,
+            email: email,
+            phone: phone,
+            address: address,
+            newMpin: pins.pin,
+            confirmMpin: pins.confirm,
+            targetSpreadsheetId: newDbId,
+            disablePreviousConfirmed: disableConfirmed
+          })
+        }, 20000).then(r => r.json());
+        if (!regRes || regRes.status !== 'success') {
+          throw new Error((regRes && regRes.message) || 'નવી Sheet માં Registration નિષ્ફળ.');
+        }
+        JK_ACTIVE_SPREADSHEET_ID = newDbId;
+        try {
+          localStorage.setItem('jk_active_target_db_id', newDbId);
+          localStorage.setItem('jk_farmer_db_owner_' + newDbId, JSON.stringify({
+            email: email, name: name, phone: phone, address: address, databaseId: newDbId, updatedAt: Date.now()
+          }));
+        } catch (_) {}
+        closeLoginRegisterForm();
+        const loginEmailEl = document.getElementById('loginPageEmail');
+        if (loginEmailEl) loginEmailEl.value = email;
+        document.body.classList.add('login-locked');
+        const lp = document.getElementById('loginPage');
+        if (lp) lp.style.display = 'flex';
+        setFarmerSheetStatus('નવી Sheet સાથે Registration પૂર્ણ થયું! હવે Email અને MPIN થી Login કરો.', false);
+        await modernNotice(regRes.message || 'નવી Template Sheet સાથે Registration સફળતાપૂર્વક પૂર્ણ થયું!', 'સફળ');
+        return;
+      } catch (err) {
+        if (msg) msg.innerText = (err && err.message) || 'Registration નિષ્ફળ.';
+        return;
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = 'આગળ વધો'; }
+      }
+    }
+
     const version=++FARM_OTP_FLOW_VERSION;
-    const btn=document.querySelector('#loginRegisterModal .register-save');btn.disabled=true;btn.innerText='OTP મોકલી રહ્યા છીએ...';
-    appPost({action:'requestRegistrationOtp',name:name,email:email,phone:phone,address:address})
+    if(btn){btn.disabled=true;btn.innerText='OTP મોકલી રહ્યા છીએ...';}
+    appPost({action:'requestRegistrationOtp',name:name,email:email,phone:phone,address:address,targetSpreadsheetId:newDbId||undefined,disablePreviousConfirmed:disableConfirmed})
       .then(res=>{
         if(version!==FARM_OTP_FLOW_VERSION)return;
         const m=document.getElementById('loginRegisterModal');if(m)m.style.display='none';
-        showFarmOtpModal({purpose:'REGISTER',email:email,name:name,phone:phone,address:address,stage:'OTP'});
+        showFarmOtpModal({purpose:'REGISTER',email:email,name:name,phone:phone,address:address,targetSpreadsheetId:newDbId,stage:'OTP'});
         return;
       }).catch(err=>{if(version===FARM_OTP_FLOW_VERSION)msg.innerText=err.message||'OTP મોકલી શકાયો નથી.';})
       .finally(()=>{if(version===FARM_OTP_FLOW_VERSION&&btn){btn.disabled=false;btn.innerText='આગળ વધો';}});
@@ -6002,6 +6123,30 @@ body.login-locked #appDetailsModal.is-open {
     appPost({action:'approveOwnerRegistration',row:row}).then(r=>{alert(r.message);fetchData();setTimeout(openOwnerApprovals,500);}).catch(e=>{alert(e.message);btn.disabled=false;btn.textContent='મંજૂર કરો';});
   }
 
+  function applyReadOnlyAndApprovalUi(info) {
+    const isConnectedMulti = !!(info && info.isMultiDbUser);
+    const canManage = !!(appData && appData.__canManageCurrentDb);
+    const accessMode = String((appData && appData.__accessMode) || (info && info.accessMode) || 'FULL').toUpperCase();
+    const isReadOnly = !canManage && isConnectedMulti && (accessMode === 'READ_ONLY' || !info.hasApprovedCrossAccess);
+
+    const masterBtn = document.getElementById('jkMasterAccessPanelBtn');
+    if (masterBtn) {
+      masterBtn.style.display = canManage ? 'inline-block' : 'none';
+      masterBtn.innerHTML = '🛡️ Owner 1 Approval / Disable';
+    }
+
+    // In READ_ONLY mode: keep view & download enabled, disable edit/delete buttons and prompt for approval
+    document.querySelectorAll('.btn-edit, .btn-delete, .btn-table-delete').forEach(b => {
+      if (isReadOnly) {
+        b.style.opacity = '0.65';
+        b.title = 'Edit/Delete માટે Approval જરૂરી છે';
+      } else {
+        b.style.opacity = '';
+        b.title = '';
+      }
+    });
+  }
+
   async function refreshUserDatabasesList() {
     if (!ADMIN_VERIFICATION_TOKEN) return;
     try {
@@ -6011,19 +6156,23 @@ body.login-locked #appDetailsModal.is-open {
       const bar = document.getElementById('jkActiveDbBar');
       const badge = document.getElementById('jkUserAccessBadge');
       const masterBtn = document.getElementById('jkMasterAccessPanelBtn');
+
+      // Database dropdown opens ONLY when email is connected across >1 sheet and approved (or Master Owner)
+      const showDbDropdown = !!(info.isMaster || (info.isMultiDbUser && info.showDatabaseDropdown));
       if (bar && !document.body.classList.contains('login-locked')) {
-        bar.style.display = 'flex';
+        bar.style.display = showDbDropdown ? 'flex' : 'none';
       }
       if (badge) {
-        const st = String(info.status || 'ACTIVE').toUpperCase();
-        badge.textContent = info.isMaster ? 'MASTER OWNER' : st;
-        badge.style.background = st === 'ACTIVE' ? '#064e3b' : '#7f1d1d';
-        badge.style.color = st === 'ACTIVE' ? '#6ee7b7' : '#fca5a5';
+        const modeTxt = String(info.accessMode || 'FULL').toUpperCase() === 'READ_ONLY' ? 'READ-ONLY' : String(info.status || 'ACTIVE').toUpperCase();
+        badge.textContent = info.isMaster ? 'MASTER OWNER' : modeTxt;
+        badge.style.background = modeTxt === 'READ_ONLY' ? '#1e3a8a' : (String(info.status||'ACTIVE').toUpperCase() === 'ACTIVE' ? '#064e3b' : '#7f1d1d');
+        badge.style.color = modeTxt === 'READ_ONLY' ? '#93c5fd' : (String(info.status||'ACTIVE').toUpperCase() === 'ACTIVE' ? '#6ee7b7' : '#fca5a5');
       }
       if (masterBtn) {
-        masterBtn.style.display = info.isMaster ? 'inline-block' : 'none';
+        const canManage = !!(info.isMaster || (appData && appData.__canManageCurrentDb));
+        masterBtn.style.display = canManage ? 'inline-block' : 'none';
       }
-      if (sel && Array.isArray(info.databases)) {
+      if (sel && Array.isArray(info.databases) && showDbDropdown) {
         const current = getSelectedTargetSpreadsheetId();
         sel.innerHTML = info.databases.map(db =>
           `<option value="${escapeHtml(db.id)}">${escapeHtml(db.name || db.id)}</option>`
@@ -6036,6 +6185,7 @@ body.login-locked #appDetailsModal.is-open {
           try { localStorage.setItem('jk_active_target_db_id', JK_ACTIVE_SPREADSHEET_ID); } catch(_) {}
         }
       }
+      applyReadOnlyAndApprovalUi(info);
     } catch (_) {}
   }
 
@@ -6059,27 +6209,37 @@ body.login-locked #appDetailsModal.is-open {
       const pending = reqs.filter(x => String(x.Status || '') === 'Pending');
       reqBox.innerHTML = pending.length ? pending.map(x => `
         <div style="border:1px solid #475569;border-radius:8px;padding:8px;margin-bottom:6px;background:#1e293b;">
-          <b>${escapeHtml(x.RequestId || '')}</b> · ${escapeHtml(x.ActionType || '')} · <b>${escapeHtml(x.SheetName || '')}</b> (${escapeHtml(x.EntryId || '')})<br>
-          <span>User: ${escapeHtml(x.RequestedBy || '')} · કારણ: ${escapeHtml(x.Reason || '')}</span><br>
+          <b>${escapeHtml(x.RequestId || '')}</b> · <span style="color:#fde68a;">${escapeHtml(x.ActionType || '')}</span> · <b>${escapeHtml(x.SheetName || '')}</b> (${escapeHtml(x.EntryId || '')})<br>
+          <span>User: ${escapeHtml(x.RequestedBy || '')}</span><br>
+          <span style="color:#a7f3d0;font-weight:700;">Message / કારણ: ${escapeHtml(x.Reason || '')}</span><br>
           <div style="display:flex;gap:6px;margin-top:6px;">
-            <button type="button" onclick="reviewEditRequestRow(${Number(x._row)}, 'Approved', this)" style="background:#16a34a;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-weight:700;cursor:pointer;">✓ મંજૂર કરો</button>
-            <button type="button" onclick="reviewEditRequestRow(${Number(x._row)}, 'Rejected', this)" style="background:#dc2626;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-weight:700;cursor:pointer;">✕ નકારો</button>
+            <button type="button" onclick="reviewEditRequestRow(${Number(x._row)}, 'Approved', this)" style="background:#16a34a;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-weight:700;cursor:pointer;">✓ Approve</button>
+            <button type="button" onclick="reviewEditRequestRow(${Number(x._row)}, 'Rejected', this)" style="background:#dc2626;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-weight:700;cursor:pointer;">✕ Reject</button>
           </div>
         </div>
-      `).join('') : '<div style="color:#94a3b8;">કોઈ Pending Edit/Delete વિનંતી નથી.</div>';
+      `).join('') : '<div style="color:#94a3b8;">કોઈ Pending Request નથી.</div>';
     }
 
     if (regBox) {
-      regBox.innerHTML = regs.length ? regs.map(u => `
+      regBox.innerHTML = regs.length ? regs.map(u => {
+        const em = String(u.Email || '');
+        const st = String(u.Status || 'ACTIVE').toUpperCase();
+        const nextSt = st === 'ACTIVE' ? 'DISABLED' : 'ACTIVE';
+        const dbs = String(u.AllowedDatabases || '');
+        const exp = String(u.CanExport || 'YES');
+        return `
         <div style="border:1px solid #334155;border-radius:8px;padding:7px 9px;margin-bottom:5px;background:#1e293b;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <div>
-            <b>${escapeHtml(u.Email || '')}</b> (${escapeHtml(u.Role || '')}) ·
-            <span style="color:${String(u.Status).toUpperCase()==='ACTIVE'?'#4ade80':'#f87171'};font-weight:800;">${escapeHtml(u.Status || 'ACTIVE')}</span> ·
-            Export: ${escapeHtml(u.CanExport || 'YES')}
+            <b>${escapeHtml(em)}</b> (${escapeHtml(u.Role || '')}) ·
+            <span style="color:${st==='ACTIVE'?'#4ade80':'#f87171'};font-weight:800;">${escapeHtml(st)}</span> ·
+            Mode: ${escapeHtml(u.AccessMode || 'FULL')}
           </div>
-          <button type="button" onclick="fillAccessEditor('${escapeHtml(u.Email || '')}','${escapeHtml(u.Status || 'ACTIVE')}','${escapeHtml(u.AllowedDatabases || '')}','${escapeHtml(u.CanExport || 'YES')}')" style="background:#334155;color:#fff;border:0;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;">Edit</button>
-        </div>
-      `).join('') : '<div style="color:#94a3b8;">Registry ખાલી છે.</div>';
+          <div style="display:flex;gap:6px;">
+            <button type="button" onclick="toggleUserDisableStatus('${escapeHtml(em)}','${nextSt}','${escapeHtml(dbs)}','${escapeHtml(exp)}')" style="background:${st==='ACTIVE'?'#dc2626':'#16a34a'};color:#fff;border:0;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;">${st==='ACTIVE'?'Disable':'Approve / Enable'}</button>
+            <button type="button" onclick="fillAccessEditor('${escapeHtml(em)}','${escapeHtml(st)}','${escapeHtml(dbs)}','${escapeHtml(exp)}')" style="background:#334155;color:#fff;border:0;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;">Edit</button>
+          </div>
+        </div>`;
+      }).join('') : '<div style="color:#94a3b8;">Registry ખાલી છે.</div>';
     }
 
     if (audBox) {
@@ -6093,6 +6253,27 @@ body.login-locked #appDetailsModal.is-open {
     modal.style.display = 'flex';
   }
 
+  function toggleUserDisableStatus(email, newStatus, dbs, canExp) {
+    const approvalPassword = getEnteredApprovalPassword();
+    if (!approvalPassword) {
+      alert('Active / Disable કરવા પહેલાં Owner 1 Approval Password દાખલ કરો.');
+      return;
+    }
+    appPost({
+      action: 'masterUpdateUserAccess',
+      targetEmail: email,
+      status: newStatus,
+      allowedDatabases: dbs,
+      canExport: canExp || 'YES',
+      accessMode: 'READ_ONLY',
+      approvalPassword: approvalPassword
+    }).then(r => {
+      alert(r.message || 'Status અપડેટ થયો.');
+      fetchData(true).then(() => openMasterAccessPanel());
+      refreshUserDatabasesList();
+    }).catch(e => alert(e.message || 'ભૂલ આવી.'));
+  }
+
   function fillAccessEditor(email, status, dbs, canExp) {
     const eEl = document.getElementById('jkRegTargetEmail');
     const sEl = document.getElementById('jkRegTargetStatus');
@@ -6104,19 +6285,101 @@ body.login-locked #appDetailsModal.is-open {
     if (xEl) xEl.value = String(canExp || 'YES').toUpperCase() === 'NO' ? 'NO' : 'YES';
   }
 
+  let JK_LAST_APPR_PW_PURPOSE = 'SET_APPR_PW';
+
+  function getEnteredApprovalPassword() {
+    const inp = document.getElementById('jkMasterApprovalPassword');
+    return String((inp && inp.value) || '');
+  }
+
+  function openApprovalPasswordModal(purpose) {
+    if (!(appData && appData.__canManageCurrentDb)) {
+      alert('આ સુવિધા ફક્ત Sheet ના Owner 1 માટે જ છે.');
+      return;
+    }
+    JK_LAST_APPR_PW_PURPOSE = purpose === 'RESET_APPR_PW' ? 'RESET_APPR_PW' : 'SET_APPR_PW';
+    const modal = document.getElementById('jkApprovalPasswordModal');
+    const emEl = document.getElementById('jkApprPwEmail');
+    const titleEl = document.getElementById('jkApprPwTitle');
+    const msgEl = document.getElementById('jkApprPwMsg');
+    if (titleEl) {
+      titleEl.innerText = JK_LAST_APPR_PW_PURPOSE === 'RESET_APPR_PW'
+        ? '🔁 Owner 1 Approval Password (Forgot / Reset)'
+        : '🔐 Owner 1 Approval Password (Create / Set)';
+    }
+    if (emEl) {
+      emEl.value = String((appData && appData.__owner1Email) || (window.jkFarmerAuthState && window.jkFarmerAuthState.userEmail) || '').trim().toLowerCase();
+    }
+    if (msgEl) msgEl.innerText = '';
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function sendApprovalPasswordOtp(purpose) {
+    JK_LAST_APPR_PW_PURPOSE = purpose === 'RESET_APPR_PW' ? 'RESET_APPR_PW' : 'SET_APPR_PW';
+    const email = String(document.getElementById('jkApprPwEmail')?.value || '').trim().toLowerCase();
+    const msgEl = document.getElementById('jkApprPwMsg');
+    if (!email) { if (msgEl) msgEl.innerText = 'Owner 1 Email મળ્યો નથી.'; return; }
+    if (msgEl) msgEl.innerText = 'Email OTP મોકલી રહ્યા છીએ...';
+    appPost({
+      action: 'requestApprovalPasswordOtp',
+      email: email,
+      purpose: JK_LAST_APPR_PW_PURPOSE
+    }).then(r => {
+      if (msgEl) msgEl.innerText = r.message || 'OTP મોકલ્યો છે.';
+    }).catch(e => {
+      if (msgEl) msgEl.innerText = e.message || 'OTP મોકલી શકાયો નથી.';
+    });
+  }
+
+  function saveApprovalPasswordModal() {
+    const email = String(document.getElementById('jkApprPwEmail')?.value || '').trim().toLowerCase();
+    const otp = String(document.getElementById('jkApprPwOtp')?.value || '').trim();
+    const pw = String(document.getElementById('jkApprPwNew')?.value || '');
+    const confirmPw = String(document.getElementById('jkApprPwConfirm')?.value || '');
+    const msgEl = document.getElementById('jkApprPwMsg');
+    if (!/^\d{6}$/.test(otp)) { if (msgEl) msgEl.innerText = '6 અંકનો OTP દાખલ કરો.'; return; }
+    if (pw.length < 4) { if (msgEl) msgEl.innerText = 'Approval Password ઓછામાં ઓછો 4 અક્ષર/અંકનો હોવો જોઈએ.'; return; }
+    if (pw !== confirmPw) { if (msgEl) msgEl.innerText = 'બંને Approval Password સરખા નથી.'; return; }
+    appPost({
+      action: 'saveOwner1ApprovalPassword',
+      email: email,
+      purpose: JK_LAST_APPR_PW_PURPOSE,
+      otp: otp,
+      approvalPassword: pw,
+      confirmApprovalPassword: confirmPw
+    }).then(r => {
+      const mInp = document.getElementById('jkMasterApprovalPassword');
+      if (mInp) mInp.value = pw;
+      if (msgEl) msgEl.innerText = r.message || 'Approval Password સેટ થયો.';
+      setTimeout(() => {
+        const m = document.getElementById('jkApprovalPasswordModal');
+        if (m) m.style.display = 'none';
+      }, 900);
+    }).catch(e => {
+      if (msgEl) msgEl.innerText = e.message || 'ભૂલ આવી.';
+    });
+  }
+
   function submitMasterUserAccessUpdate() {
+    if (!(appData && appData.__canManageCurrentDb)) {
+      alert('આ સુવિધા ફક્ત Sheet ના Owner 1 માટે જ છે.');
+      return;
+    }
     const targetEmail = String(document.getElementById('jkRegTargetEmail')?.value || '').trim();
     const status = String(document.getElementById('jkRegTargetStatus')?.value || 'ACTIVE').trim();
     const allowedDatabases = String(document.getElementById('jkRegAllowedDbs')?.value || '').trim();
     const canExport = String(document.getElementById('jkRegTargetExport')?.value || 'YES').trim();
+    const approvalPassword = getEnteredApprovalPassword();
     const msgEl = document.getElementById('jkMasterAccessMsg');
     if (!targetEmail) { if (msgEl) msgEl.innerText = 'Target Email દાખલ કરો.'; return; }
+    if (!approvalPassword) { if (msgEl) msgEl.innerText = 'Owner 1 Approval Password દાખલ કરો.'; return; }
     appPost({
       action: 'masterUpdateUserAccess',
       targetEmail: targetEmail,
       status: status,
       allowedDatabases: allowedDatabases,
-      canExport: canExport
+      canExport: canExport,
+      approvalPassword: approvalPassword
     }).then(r => {
       if (msgEl) msgEl.innerText = r.message || 'અપડેટ થયું.';
       fetchData(true);
@@ -6127,8 +6390,17 @@ body.login-locked #appDetailsModal.is-open {
   }
 
   function reviewEditRequestRow(row, decision, btn) {
+    if (!(appData && appData.__canManageCurrentDb)) {
+      alert('આ સુવિધા ફક્ત Sheet ના Owner 1 માટે જ છે.');
+      return;
+    }
+    const approvalPassword = getEnteredApprovalPassword();
+    if (!approvalPassword) {
+      alert('Approve / Reject કરવા પહેલાં Owner 1 Approval Password દાખલ કરો.');
+      return;
+    }
     if (btn) btn.disabled = true;
-    appPost({ action: 'reviewEditApproval', row: row, decision: decision }).then(r => {
+    appPost({ action: 'reviewEditApproval', row: row, decision: decision, approvalPassword: approvalPassword }).then(r => {
       alert(r.message || 'પૂર્ણ થયું.');
       fetchData(true).then(() => openMasterAccessPanel());
     }).catch(e => {

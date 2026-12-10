@@ -2708,7 +2708,7 @@ body.login-locked #appDetailsModal.is-open {
     return _nativeFetch(url, options);
   };
   function fetchJsonWithTimeout(url, options, timeoutMs) {
-    const ms = timeoutMs || 18000;
+    const ms = timeoutMs || 35000;
     const opts = Object.assign({}, options || {});
     if (!opts.redirect) opts.redirect = 'follow';
     const hasAbort = typeof AbortController !== 'undefined';
@@ -2732,13 +2732,10 @@ body.login-locked #appDetailsModal.is-open {
         }
         throw new Error('ડેટા બેસ Script માંથી અમાન્ય જવાબ મળ્યો છે (Web App Deployment / Access તપાસો).');
       }
-      return {
-        ok: r.ok,
-        status: r.status,
-        data: parsed,
-        json: async () => parsed,
-        text: async () => rawTxt
-      };
+      const payloadOut = (parsed && typeof parsed === 'object' && parsed.data && typeof parsed.data === 'object' && !parsed.status && parsed.data.status)
+        ? parsed.data
+        : parsed;
+      return payloadOut;
     }).catch(err => {
       if (err && err.name === 'AbortError') {
         throw new Error('ડેટા બેસ / Script નો પ્રતિસાદ સમયસર મળ્યો નથી (Timeout). ફરી પ્રયત્ન કરો.');
@@ -2849,7 +2846,7 @@ body.login-locked #appDetailsModal.is-open {
     if(!ADMIN_VERIFICATION_TOKEN){ if(icon) icon.className=""; return; }
     const syncUrl = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + '_ts=' + Date.now();
     const targetDb = getSelectedTargetSpreadsheetId();
-    return _nativeFetch(syncUrl, {
+    return fetchJsonWithTimeout(syncUrl, {
       method: 'POST',
       cache: 'no-store',
       body: JSON.stringify({
@@ -2859,7 +2856,7 @@ body.login-locked #appDetailsModal.is-open {
         forceSync: true,
         _ts: Date.now()
       })
-    }).then(r => r.json()).then(res => {
+    }, 35000).then(res => {
       if (!res || res.status !== 'success') throw new Error((res && res.message) || 'પ્રક્રિયા નિષ્ફળ.');
       return res;
     })
@@ -5727,7 +5724,7 @@ body.login-locked #appDetailsModal.is-open {
     if(activeDb && !secured.targetSpreadsheetId && secured.action !== 'listUserDatabases' && secured.action !== 'masterUpdateUserAccess') {
       secured.targetSpreadsheetId = activeDb;
     }
-    return fetchJsonWithTimeout(SCRIPT_URL,{method:'POST',body:JSON.stringify(secured)}, 18000).then(res=>{
+    return fetchJsonWithTimeout(SCRIPT_URL,{method:'POST',body:JSON.stringify(secured)}, 35000).then(res=>{
       if(!res || res.status!=='success') {
         const msg = (res&&res.message)||'પ્રક્રિયા નિષ્ફળ.';
         if (String(msg).indexOf('EDIT_APPROVAL_REQUIRED|') === 0) {
@@ -5910,7 +5907,7 @@ body.login-locked #appDetailsModal.is-open {
           targetSpreadsheetId: newDbId,
           sourceSpreadsheetId: sourceDbId
         })
-      }, 15000);
+      }, 35000);
       const chkRes = (chkRaw && typeof chkRaw.json === 'function') ? await chkRaw.json() : chkRaw;
       const existsInOther = !!(chkRes && chkRes.status === 'success' && chkRes.data && chkRes.data.existsInOther);
       if (existsInOther) {
@@ -5957,7 +5954,7 @@ body.login-locked #appDetailsModal.is-open {
             sourceSpreadsheetId: sourceDbId,
             disablePreviousConfirmed: disableConfirmed
           })
-        }, 20000).then(r => r.json());
+        }, 40000).then(r => r.json());
         if (!regRes || regRes.status !== 'success') {
           throw new Error((regRes && regRes.message) || 'નવી Sheet માં Registration નિષ્ફળ.');
         }
@@ -6100,7 +6097,8 @@ body.login-locked #appDetailsModal.is-open {
     verifyOwnerPin(email,mpin,stay).then(()=>{const m=document.getElementById('ownerLoginModal');if(m)m.style.display='none';const pin=document.getElementById('ownerLoginMpin');if(pin)pin.value='';if(criticalMpinMode)LAST_CRITICAL_MPIN=mpin;if(ownerLoginResolve){const done=ownerLoginResolve;ownerLoginResolve=null;criticalMpinMode=false;done(criticalMpinMode?{session:true,mpin:mpin}:{session:true,mpin:mpin});}}).catch(err=>{if(error)error.innerText=err.message;}).finally(()=>{if(btn){btn.disabled=false;btn.classList.remove('is-logging-in');btn.innerText='Login';}});
   }
   function verifyOwnerPin(email,mpin,stayLoggedIn) {
-    return appPost({action:'verifyOwnerMpin',email:email,adminMpin:mpin,stayLoggedIn:stayLoggedIn!==false}).then(res=>{if(!res.token)throw new Error('Owner verification નિષ્ફળ.');saveOwnerSession(res.token,res.email,res.expires,res.name);return res;});
+    var _loginTargetDb = String((window.JK_ACTIVE_SPREADSHEET_ID || '') || (window.jkFarmerAuthState && window.jkFarmerAuthState.spreadsheetId) || (localStorage.getItem('jk_active_target_db_id') || '') || '').trim();
+    return appPost({action:'verifyOwnerMpin',email:email,adminMpin:mpin,stayLoggedIn:stayLoggedIn!==false,targetSpreadsheetId:_loginTargetDb||undefined}).then(res=>{if(!res.token)throw new Error('Owner verification નિષ્ફળ.');saveOwnerSession(res.token,res.email,res.expires,res.name);return res;});
   }
   async function resetAdminMpin(){ loginPageForgotMpin(); }
 

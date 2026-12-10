@@ -226,9 +226,29 @@ jobs:
             NEW_VERSION_NAME="1.0.${{ github.run_number }}"
           fi
 
-          echo "Setting versionCode=$NEW_VERSION_CODE and versionName=$NEW_VERSION_NAME"
+          NEW_BUILD_STAMP="${{ github.run_number }}-${{ github.run_attempt }}"
+
+          echo "Setting versionCode=$NEW_VERSION_CODE, versionName=$NEW_VERSION_NAME, buildStamp=$NEW_BUILD_STAMP"
           sed -i "s/versionCode [0-9]*/versionCode $NEW_VERSION_CODE/" "$GRADLE_FILE"
           sed -i 's/versionName "[^"]*"/versionName "'"$NEW_VERSION_NAME"'"/' "$GRADLE_FILE"
+
+          python - "$NEW_VERSION_NAME" "$NEW_BUILD_STAMP" <<'PY'
+          import re, sys
+          from pathlib import Path
+
+          ver_name = sys.argv[1].lstrip("vV")
+          stamp = sys.argv[2]
+
+          for target in ["index.html", "www/index.html"]:
+              p = Path(target)
+              if not p.exists():
+                  continue
+              txt = p.read_text(encoding="utf-8")
+              txt = re.sub(r'const JK_APP_DEFAULT_VERSION\s*=\s*"[^"]*"', f'const JK_APP_DEFAULT_VERSION = "v{ver_name}"', txt)
+              txt = re.sub(r'const JK_APP_BUILD_STAMP\s*=\s*"[^"]*"', f'const JK_APP_BUILD_STAMP = "{stamp}"', txt)
+              txt = re.sub(r'v1\.0\.[0-9]+', f'v{ver_name}', txt)
+              p.write_text(txt, encoding="utf-8")
+          PY
 
       - name: Sync Capacitor & Build APK
         run: |
@@ -309,3 +329,4 @@ jobs:
           name: J-K-Rao-Farms-Universal-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+          

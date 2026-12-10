@@ -6037,7 +6037,11 @@ body.login-locked #appDetailsModal.is-open {
     verifyOwnerPin(email,mpin,false).then(()=>{
       document.getElementById('loginPageMpin').value='';
       unlockFarmApp();
-      return Promise.resolve(fetchData()).catch(()=>{}).then(()=>appPost({action:'validateOwnerSession',adminToken:ADMIN_VERIFICATION_TOKEN}).catch(()=>null)).then(r=>{
+      return Promise.resolve(fetchData()).catch(fetchErr=>{
+        if (fetchErr && fetchErr.message) {
+          modernNotice('ડેટા લોડ કરવામાં ભૂલ: ' + fetchErr.message, 'ડેટાબેસ સૂચના');
+        }
+      }).then(()=>appPost({action:'validateOwnerSession',adminToken:ADMIN_VERIFICATION_TOKEN}).catch(()=>null)).then(r=>{
         refreshYearActionButtons();
         const y=(r&&r.data&&r.data.pendingYearNotice)||pendingNewYearReminder;
         if(y){pendingNewYearReminder=y;showYearOwnerNotice(y);}
@@ -6202,6 +6206,9 @@ body.login-locked #appDetailsModal.is-open {
         if (current && info.databases.some(d => d.id === current)) {
           sel.value = current;
         } else if (info.databases[0]) {
+          if (current && !info.databases.some(d => d.id === current)) {
+            try { localStorage.removeItem('jk_active_target_db_id'); } catch(_) {}
+          }
           sel.value = info.databases[0].id;
           JK_ACTIVE_SPREADSHEET_ID = info.databases[0].id;
           try { localStorage.setItem('jk_active_target_db_id', JK_ACTIVE_SPREADSHEET_ID); } catch(_) {}

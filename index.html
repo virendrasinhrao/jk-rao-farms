@@ -2723,14 +2723,22 @@ body.login-locked #appDetailsModal.is-open {
     });
     const reqPromise = _nativeFetch(url, opts).then(async r => {
       const rawTxt = await r.text();
+      let parsed = null;
       try {
-        return JSON.parse(rawTxt);
+        parsed = JSON.parse(rawTxt);
       } catch(parseErr) {
         if (!r.ok) {
           throw new Error('Server ભૂલ (' + r.status + '). Google Apps Script Web App Access (Anyone) તપાસો.');
         }
         throw new Error('ડેટા બેસ Script માંથી અમાન્ય જવાબ મળ્યો છે (Web App Deployment / Access તપાસો).');
       }
+      return {
+        ok: r.ok,
+        status: r.status,
+        data: parsed,
+        json: async () => parsed,
+        text: async () => rawTxt
+      };
     }).catch(err => {
       if (err && err.name === 'AbortError') {
         throw new Error('ડેટા બેસ / Script નો પ્રતિસાદ સમયસર મળ્યો નથી (Timeout). ફરી પ્રયત્ન કરો.');
@@ -5877,6 +5885,12 @@ body.login-locked #appDetailsModal.is-open {
     if(!/^\S+@\S+\.\S+$/.test(email)){msg.innerText='યોગ્ય Email દાખલ કરો.';return;}
     if(!/^\d{10}$/.test(phone)){msg.innerText='મોબાઇલ નંબર 10 અંકનો હોવો જોઈએ.';return;}
     const newDbId = String((window.jkFarmerAuthState && window.jkFarmerAuthState.spreadsheetId) || '').trim();
+    const sourceDbId = String(
+      (window.JK_ACTIVE_SPREADSHEET_ID || '') ||
+      (localStorage.getItem('jk_active_target_db_id') || '') ||
+      (localStorage.getItem('jk_farmer_active_db_id') || '') ||
+      ''
+    ).trim();
     if(window.jkFarmerAuthState && window.jkFarmerAuthState.enabled && !newDbId){
       msg.innerText='પહેલાં Data Base તૈયાર થવા દો (Creating Data Base -> Data Base created).';
       return;
@@ -5888,11 +5902,18 @@ body.login-locked #appDetailsModal.is-open {
 
     let disableConfirmed = false;
     try {
-      const chkRes = await fetchJsonWithTimeout(SCRIPT_URL, {
+      const chkRaw = await fetchJsonWithTimeout(SCRIPT_URL, {
         method: 'POST',
-        body: JSON.stringify({ action: 'checkEmailInOtherDatabases', email: email, targetSpreadsheetId: newDbId })
-      }, 15000).then(r => r.json());
-      if (chkRes && chkRes.status === 'success' && chkRes.data && chkRes.data.existsInOther) {
+        body: JSON.stringify({
+          action: 'checkEmailInOtherDatabases',
+          email: email,
+          targetSpreadsheetId: newDbId,
+          sourceSpreadsheetId: sourceDbId
+        })
+      }, 15000);
+      const chkRes = (chkRaw && typeof chkRaw.json === 'function') ? await chkRaw.json() : chkRaw;
+      const existsInOther = !!(chkRes && chkRes.status === 'success' && chkRes.data && chkRes.data.existsInOther);
+      if (existsInOther) {
         const ok = await modernConfirm(
           'તમારું account બીજા Data Base માંથી Disabled થશે; ફરી use કરવા permission લેવી પડશે. શું તમે OK કરો છો?',
           'બીજા Data Base માં Email હાજર છે'
@@ -5906,7 +5927,9 @@ body.login-locked #appDetailsModal.is-open {
         }
         disableConfirmed = true;
       }
-    } catch (_) {}
+    } catch (chkErr) {
+      console.warn('checkEmailInOtherDatabases error:', chkErr);
+    }
 
     // If a new template Google Sheet was created, save registration directly into that sheet + MPIN
     if (newDbId) {
@@ -5931,6 +5954,7 @@ body.login-locked #appDetailsModal.is-open {
             newMpin: pins.pin,
             confirmMpin: pins.confirm,
             targetSpreadsheetId: newDbId,
+            sourceSpreadsheetId: sourceDbId,
             disablePreviousConfirmed: disableConfirmed
           })
         }, 20000).then(r => r.json());
@@ -8995,7 +9019,7 @@ function startFarmerGoogleSheetMode() {
 <script>
 const JK_APP_DEFAULT_VERSION = "v1.0.145";
 const JK_APP_BUILD_DATE = "2026-12-10";
-const JK_APP_BUILD_STAMP = "2026-12-10-2135";
+const JK_APP_BUILD_STAMP = "2026-12-10-2215";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

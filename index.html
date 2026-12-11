@@ -6102,7 +6102,19 @@ body.login-locked #appDetailsModal.is-open {
   }
   function verifyOwnerPin(email,mpin,stayLoggedIn) {
     var _loginTargetDb = String((window.JK_ACTIVE_SPREADSHEET_ID || '') || (window.jkFarmerAuthState && window.jkFarmerAuthState.spreadsheetId) || (localStorage.getItem('jk_active_target_db_id') || '') || '').trim();
-    return appPost({action:'verifyOwnerMpin',email:email,adminMpin:mpin,stayLoggedIn:stayLoggedIn!==false,targetSpreadsheetId:_loginTargetDb||undefined}).then(res=>{if(!res.token)throw new Error('Owner verification નિષ્ફળ.');saveOwnerSession(res.token,res.email,res.expires,res.name);return res;});
+    return appPost({action:'verifyOwnerMpin',email:email,adminMpin:mpin,stayLoggedIn:stayLoggedIn!==false,targetSpreadsheetId:_loginTargetDb||undefined}).then(res=>{
+      if(!res.token)throw new Error('Owner verification નિષ્ફળ.');
+      if(res.spreadsheetId){
+        JK_ACTIVE_SPREADSHEET_ID = String(res.spreadsheetId).trim();
+        try{ localStorage.setItem('jk_active_target_db_id', JK_ACTIVE_SPREADSHEET_ID); }catch(_){}
+        const sel = document.getElementById('jkActiveDatabaseSelect');
+        if(sel && Array.from(sel.options).some(o => o.value === JK_ACTIVE_SPREADSHEET_ID)){
+          sel.value = JK_ACTIVE_SPREADSHEET_ID;
+        }
+      }
+      saveOwnerSession(res.token,res.email,res.expires,res.name);
+      return res;
+    });
   }
   async function resetAdminMpin(){ loginPageForgotMpin(); }
 

@@ -1090,8 +1090,8 @@ body.login-locked #appDetailsModal.is-open {
     <span id="jkUserAccessBadge" style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#064e3b;color:#6ee7b7;">ACTIVE</span>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-    <button type="button" id="jkMasterAccessPanelBtn" onclick="openMasterAccessPanel()" style="display:none;background:#16a34a;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">🛡️ Apruval</button>
-    <button type="button" id="jkEditRequestBtn" onclick="openEditApprovalRequestModal()" style="display:none;background:#b45309;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">✉️ Reqest</button>
+    <button type="button" id="jkMasterAccessPanelBtn" onclick="openMasterAccessPanel()" style="display:inline-block;background:#16a34a;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">🛡️ Apruval</button>
+    <button type="button" id="jkEditRequestBtn" onclick="openEditApprovalRequestModal()" style="display:inline-block;background:#b45309;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">✉️ Reqest</button>
   </div>
 </div>
 
@@ -6188,8 +6188,8 @@ body.login-locked #appDetailsModal.is-open {
 
     const masterBtn = document.getElementById('jkMasterAccessPanelBtn');
     if (masterBtn) {
-      masterBtn.style.display = canManage ? 'inline-block' : 'none';
-      masterBtn.innerHTML = '🛡️ Approve / Active / Disable';
+      masterBtn.style.display = 'inline-block';
+      masterBtn.innerHTML = '🛡️ Apruval';
     }
 
     // In READ_ONLY mode: keep view & download enabled, disable edit/delete buttons and prompt for approval
@@ -6225,14 +6225,11 @@ body.login-locked #appDetailsModal.is-open {
         badge.style.color = modeTxt === 'READ_ONLY' ? '#93c5fd' : (String(info.status||'ACTIVE').toUpperCase() === 'ACTIVE' ? '#6ee7b7' : '#fca5a5');
       }
       const reqBtn = document.getElementById('jkEditRequestBtn');
-      const isMainSheetNow = !getSelectedTargetSpreadsheetId();
       if (reqBtn) {
-        reqBtn.style.display = (!isMainSheetNow && info.showRequestButton) ? 'inline-block' : 'none';
+        reqBtn.style.display = 'inline-block';
       }
       if (masterBtn) {
-        const hasReqGenerated = !!(info.hasGeneratedRequest || (appData && appData.__hasGeneratedRequest));
-        const canApproveOnMain = !!(isMainSheetNow && hasReqGenerated && (info.isMaster || (appData && appData.__canManageCurrentDb)));
-        masterBtn.style.display = canApproveOnMain ? 'inline-block' : 'none';
+        masterBtn.style.display = 'inline-block';
         masterBtn.innerHTML = '🛡️ Apruval';
       }
       if (sel) {
@@ -6265,16 +6262,6 @@ body.login-locked #appDetailsModal.is-open {
   }
 
   function openMasterAccessPanel() {
-    const hasReqGenerated = !!(appData && appData.__hasGeneratedRequest);
-    if (!hasReqGenerated) {
-      alert('કોઈ Request જનરેટ થઈ નથી.');
-      return;
-    }
-    const apw = getEnteredApprovalPassword();
-    if (!apw) {
-      openApprovalPasswordModal('SET_APPR_PW');
-      return;
-    }
     const modal = document.getElementById('jkMasterAccessModal');
     if (!modal) return;
     const reqBox = document.getElementById('jkEditRequestsList');
@@ -9075,7 +9062,7 @@ function startFarmerGoogleSheetMode() {
 <script>
 const JK_APP_DEFAULT_VERSION = "v1.0.145";
 const JK_APP_BUILD_DATE = "2026-12-10";
-const JK_APP_BUILD_STAMP = "2026-12-11-1245";
+const JK_APP_BUILD_STAMP = "2026-12-11-1255";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

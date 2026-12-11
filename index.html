@@ -6282,13 +6282,25 @@ body.login-locked #appDetailsModal.is-open {
         badge.style.color = modeTxt === 'READ_ONLY' ? '#93c5fd' : (String(info.status||'ACTIVE').toUpperCase() === 'ACTIVE' ? '#6ee7b7' : '#fca5a5');
       }
       const reqBtn = document.getElementById('jkEditRequestBtn');
+      const d = window.appData || {};
+      const reqs = Array.isArray(d.Edit_Approval_Requests) ? d.Edit_Approval_Requests : [];
+      const regs = Array.isArray(d.Email_Registry) ? d.Email_Registry : [];
+      const curEmail = String((window.jkFarmerAuthState && window.jkFarmerAuthState.userEmail) || getSavedOwnerEmail() || '').trim().toLowerCase();
+      const localDisabled = regs.some(u =>
+        String(u.Email || '').trim().toLowerCase() === curEmail &&
+        String(u.Status || '').trim().toUpperCase() === 'DISABLED'
+      ) || !!(window.jkFarmerAuthState && window.jkFarmerAuthState.enabled && String(d.__userStatus || '').toUpperCase() === 'DISABLED');
+      const localPending = !!(d.__canManageCurrentDb || d.__isMasterOwner) &&
+        reqs.some(r => String(r.Status || '').trim().toLowerCase() === 'pending');
+
       if (reqBtn) {
-        const showReq = (typeof info.showRequestButton === 'boolean') ? info.showRequestButton : false;
+        const hasDisabledOther = Array.isArray(info && info.disabledOtherDatabases) && info.disabledOtherDatabases.length > 0;
+        const showReq = !!(hasDisabledOther || localDisabled || (info && info.showRequestButton === true));
         reqBtn.style.display = showReq ? 'inline-block' : 'none';
         reqBtn.innerHTML = '✉️ Access Active Request';
       }
       if (masterBtn) {
-        const showAppr = (typeof info.showApproveButton === 'boolean') ? info.showApproveButton : false;
+        const showAppr = (typeof info.showApproveButton === 'boolean') ? (info.showApproveButton || localPending) : localPending;
         masterBtn.style.display = showAppr ? 'inline-block' : 'none';
         masterBtn.innerHTML = '🛡️ Approve Request';
       }

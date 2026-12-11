@@ -2502,24 +2502,20 @@ body.login-locked #appDetailsModal.is-open {
   let activeYearOwnerNotice='';
   let pendingNewYearReminder='';
   function hasBhagiyaEntryInYear(year){
-    const targetYr = String(year || '').trim();
+    const targetYr = normalizeYearCode(year || '');
     if(!targetYr) return true;
     const rows = Array.isArray(appData.Bhagiya_Master) ? appData.Bhagiya_Master : [];
     const yrRows = rows.filter(r => {
-      const rYear = String((r && (r['વર્ષ'] || r['Year'])) || '').trim();
+      const rYear = normalizeYearCode((r && (r['વર્ષ'] || r['Year'] || r['વર્ષ '])) || '');
       const name = String((r && (r['નામ'] || r['Name'] || r['નામ '])) || '').trim();
       return rYear === targetYr && name !== '' && name !== 'નામ';
     });
     if(!yrRows.length) return false;
-    const hasMalik = yrRows.some(r => {
-      const rl = String((r && (r['Role'] || r['Roll'] || r['રોલ'])) || '').trim();
-      return rl === 'માલિક' || rl.toLowerCase() === 'owner';
-    });
     const hasKhedu = yrRows.some(r => {
-      const rl = String((r && (r['Role'] || r['Roll'] || r['રોલ'])) || '').trim();
-      return rl === 'ખેડૂ' || rl.toLowerCase() === 'farmer';
+      const rl = String((r && (r['Role'] || r['Roll'] || r['રોલ'] || r['રોલ '])) || '').trim().toLowerCase();
+      return rl === 'ખેડૂ' || rl === 'ખેડૂત' || rl === 'farmer' || rl === 'bhagiya' || rl === 'ભાગીયા';
     });
-    return hasMalik && hasKhedu;
+    return hasKhedu;
   }
   function checkCurrentYearBhagiyaReminder_(){
     try{
@@ -6090,7 +6086,10 @@ body.login-locked #appDetailsModal.is-open {
         if (fetchErr && fetchErr.message) {
           modernNotice('ડેટા લોડ કરવામાં ભૂલ: ' + fetchErr.message, 'ડેટાબેસ સૂચના');
         }
-      }).then(()=>appPost({action:'validateOwnerSession',adminToken:ADMIN_VERIFICATION_TOKEN}).catch(()=>null)).then(r=>{
+      }).then(()=>{
+        updateApprovalAndRequestButtonsFromAppData_();
+        return appPost({action:'validateOwnerSession',adminToken:ADMIN_VERIFICATION_TOKEN}).catch(()=>null);
+      }).then(r=>{
         refreshYearActionButtons();
         const curDashYr = normalizeYearCode(getSelectedDashboardYear() || getYear(new Date().toISOString().slice(0,10)) || '');
         const y=(r&&r.data&&r.data.pendingYearNotice)||pendingNewYearReminder||((curDashYr && !hasBhagiyaEntryInYear(curDashYr)) ? curDashYr : '');
@@ -6235,10 +6234,37 @@ body.login-locked #appDetailsModal.is-open {
     });
   }
 
+  function updateApprovalAndRequestButtonsFromAppData_() {
+    const reqBtn = document.getElementById('jkEditRequestBtn');
+    const masterBtn = document.getElementById('jkMasterAccessPanelBtn');
+    const d = window.appData || {};
+    const canManage = !!(d.__canManageCurrentDb || d.__isMasterOwner);
+    const reqs = Array.isArray(d.Edit_Approval_Requests) ? d.Edit_Approval_Requests : [];
+    const regs = Array.isArray(d.Email_Registry) ? d.Email_Registry : [];
+    const curEmail = String((window.jkFarmerAuthState && window.jkFarmerAuthState.userEmail) || getSavedOwnerEmail() || '').trim().toLowerCase();
+
+    const hasPendingReq = reqs.some(r => String(r.Status || '').trim().toLowerCase() === 'pending');
+    const isDisabledInOther = regs.some(u =>
+      String(u.Email || '').trim().toLowerCase() === curEmail &&
+      String(u.Status || '').trim().toUpperCase() === 'DISABLED'
+    ) || !!(window.jkFarmerAuthState && window.jkFarmerAuthState.enabled && String(d.__userStatus || '').toUpperCase() === 'DISABLED');
+
+    if (reqBtn) {
+      reqBtn.style.display = isDisabledInOther ? 'inline-block' : 'none';
+      reqBtn.innerHTML = '✉️ Access Active Request';
+    }
+    if (masterBtn) {
+      masterBtn.style.display = (canManage && hasPendingReq) ? 'inline-block' : 'none';
+      masterBtn.innerHTML = '🛡️ Approve Request';
+    }
+  }
+
   async function refreshUserDatabasesList() {
+    updateApprovalAndRequestButtonsFromAppData_();
     if (!ADMIN_VERIFICATION_TOKEN) return;
     try {
-      const res = await appPost({ action: 'listUserDatabases' });
+      const curDbId = String((typeof getSelectedTargetSpreadsheetId === 'function' ? getSelectedTargetSpreadsheetId() : '') || window.JK_ACTIVE_SPREADSHEET_ID || '').trim();
+      const res = await appPost({ action: 'listUserDatabases', targetSpreadsheetId: curDbId || undefined });
       const info = (res && res.data) || {};
       const sel = document.getElementById('jkActiveDatabaseSelect');
       const bar = document.getElementById('jkActiveDbBar');
@@ -6257,11 +6283,13 @@ body.login-locked #appDetailsModal.is-open {
       }
       const reqBtn = document.getElementById('jkEditRequestBtn');
       if (reqBtn) {
-        reqBtn.style.display = info.showRequestButton ? 'inline-block' : 'none';
+        const showReq = (typeof info.showRequestButton === 'boolean') ? info.showRequestButton : false;
+        reqBtn.style.display = showReq ? 'inline-block' : 'none';
         reqBtn.innerHTML = '✉️ Access Active Request';
       }
       if (masterBtn) {
-        masterBtn.style.display = info.showApproveButton ? 'inline-block' : 'none';
+        const showAppr = (typeof info.showApproveButton === 'boolean') ? info.showApproveButton : false;
+        masterBtn.style.display = showAppr ? 'inline-block' : 'none';
         masterBtn.innerHTML = '🛡️ Approve Request';
       }
       if (sel) {
@@ -6290,7 +6318,11 @@ body.login-locked #appDetailsModal.is-open {
   function switchActiveDatabase(dbId) {
     JK_ACTIVE_SPREADSHEET_ID = String(dbId || '').trim();
     try { localStorage.setItem('jk_active_target_db_id', JK_ACTIVE_SPREADSHEET_ID); } catch(_) {}
-    fetchData(true);
+    const reqBtn = document.getElementById('jkEditRequestBtn');
+    const masterBtn = document.getElementById('jkMasterAccessPanelBtn');
+    if (reqBtn) reqBtn.style.display = 'none';
+    if (masterBtn) masterBtn.style.display = 'none';
+    Promise.resolve(fetchData(true)).then(() => refreshUserDatabasesList());
   }
 
   function openMasterAccessPanel() {
@@ -9103,7 +9135,7 @@ function startFarmerGoogleSheetMode() {
 <script>
 const JK_APP_DEFAULT_VERSION = "v1.0.145";
 const JK_APP_BUILD_DATE = "2026-12-10";
-const JK_APP_BUILD_STAMP = "2026-12-11-1325";
+const JK_APP_BUILD_STAMP = "2026-12-11-1405";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

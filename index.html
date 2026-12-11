@@ -1090,8 +1090,8 @@ body.login-locked #appDetailsModal.is-open {
     <span id="jkUserAccessBadge" style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#064e3b;color:#6ee7b7;">ACTIVE</span>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-    <button type="button" id="jkMasterAccessPanelBtn" onclick="openMasterAccessPanel()" style="display:inline-block;background:#16a34a;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">🛡️ Apruval</button>
-    <button type="button" id="jkEditRequestBtn" onclick="openEditApprovalRequestModal()" style="display:inline-block;background:#b45309;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">✉️ Reqest</button>
+    <button type="button" id="jkMasterAccessPanelBtn" onclick="openMasterAccessPanel()" style="display:none;background:#16a34a;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">🛡️ Approve Request</button>
+    <button type="button" id="jkEditRequestBtn" onclick="openEditApprovalRequestModal()" style="display:none;background:#b45309;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">✉️ Access Active Request</button>
   </div>
 </div>
 
@@ -2524,8 +2524,9 @@ body.login-locked #appDetailsModal.is-open {
   function checkCurrentYearBhagiyaReminder_(){
     try{
       if(document.body.classList.contains('login-locked')) return;
-      const yr = normalizeYearCode(getSelectedDashboardYear() || '');
+      const yr = normalizeYearCode(getSelectedDashboardYear() || getYear(new Date().toISOString().slice(0,10)) || '');
       if(yr && !hasBhagiyaEntryInYear(yr)){
+        pendingNewYearReminder = yr;
         showYearOwnerNotice(yr);
       }
     }catch(_){}
@@ -2906,7 +2907,7 @@ body.login-locked #appDetailsModal.is-open {
       });
   }
 
-  // બિલ રેકોર્ડ ફિલ્ટર ડ્રોપડાઉન માસ્ટર શીટમાંથી ભરવા માટેનું ફંક્શન
+  // બિલ રેકોર્ડ ફિલ્ટર ડ્રોપડાઉન માસ્ટર Databaseમાંથી ભરવા માટેનું ફંક્શન
   function populateBillRecordFilters() {
     let filterHastakSelect = document.getElementById("filterHastak");
     if(filterHastakSelect && appData.Bhagiya_Master) {
@@ -5765,7 +5766,27 @@ body.login-locked #appDetailsModal.is-open {
   function saveFarmOtpFlow(flow){try{localStorage.setItem(FARM_OTP_FLOW_KEY,JSON.stringify(flow));}catch(e){}}
   function readFarmOtpFlow(){try{return JSON.parse(localStorage.getItem(FARM_OTP_FLOW_KEY)||'null');}catch(e){return null;}}
   function clearFarmOtpFlow(){try{localStorage.removeItem(FARM_OTP_FLOW_KEY);}catch(e){}}
-  function closeLoginRegisterForm(){FARM_OTP_FLOW_VERSION++;clearFarmOtpFlow();const m=document.getElementById('loginRegisterModal');if(m){m.style.removeProperty('display');m.style.removeProperty('visibility');m.style.removeProperty('opacity');m.style.display='none';}}
+  function closeLoginRegisterForm(){
+    FARM_OTP_FLOW_VERSION++;
+    clearFarmOtpFlow();
+    const m=document.getElementById('loginRegisterModal');
+    if(m){m.style.removeProperty('display');m.style.removeProperty('visibility');m.style.removeProperty('opacity');m.style.display='none';}
+    const regEmailEl=document.getElementById('regEmail');
+    if(regEmailEl) regEmailEl.readOnly=false;
+    if(window.jkFarmerAuthState && window.jkFarmerAuthState.enabled){
+      window.jkFarmerAuthState={enabled:false,accessToken:'',spreadsheetId:'',userEmail:'',userName:''};
+      const prevDb=String(localStorage.getItem('jk_prev_active_db_id')||'').trim();
+      JK_ACTIVE_SPREADSHEET_ID=prevDb;
+      try{
+        if(prevDb) localStorage.setItem('jk_active_target_db_id', prevDb);
+        else localStorage.removeItem('jk_active_target_db_id');
+      }catch(_){}
+      setFarmerSheetStatus('રજિસ્ટ્રેશન રદ્દ થયું. જૂના Database પ્રમાણે Login કરો.', false);
+    }
+    document.body.classList.add('login-locked');
+    const lp=document.getElementById('loginPage');
+    if(lp) lp.style.display='flex';
+  }
   function openLoginRegisterForm(){
     cancelFarmOtpFlow();
     const m=document.getElementById('loginRegisterModal');
@@ -5896,19 +5917,20 @@ body.login-locked #appDetailsModal.is-open {
     const email=String(document.getElementById('regEmail').value||'').trim().toLowerCase();
     const phone=String(document.getElementById('regPhone').value||'').replace(/\D/g,'');
     const address=String(document.getElementById('regAddress').value||'').trim();
+    const role=String(document.getElementById('regRole')?.value||'માલિક').trim() || 'માલિક';
     const msg=document.getElementById('registerFormMessage');
     if(!name){msg.innerText='નામ લખવું જરૂરી છે.';return;}
     if(!/^\S+@\S+\.\S+$/.test(email)){msg.innerText='યોગ્ય Email દાખલ કરો.';return;}
     if(!/^\d{10}$/.test(phone)){msg.innerText='મોબાઇલ નંબર 10 અંકનો હોવો જોઈએ.';return;}
     const newDbId = String((window.jkFarmerAuthState && window.jkFarmerAuthState.spreadsheetId) || '').trim();
     const sourceDbId = String(
+      (localStorage.getItem('jk_prev_active_db_id') || '') ||
       (window.JK_ACTIVE_SPREADSHEET_ID || '') ||
       (localStorage.getItem('jk_active_target_db_id') || '') ||
-      (localStorage.getItem('jk_farmer_active_db_id') || '') ||
       ''
     ).trim();
     if(window.jkFarmerAuthState && window.jkFarmerAuthState.enabled && !newDbId){
-      msg.innerText='પહેલાં Data Base તૈયાર થવા દો (Creating Data Base -> Data Base created).';
+      msg.innerText='પહેલાં Database તૈયાર થવા દો.';
       return;
     }
 
@@ -5931,14 +5953,11 @@ body.login-locked #appDetailsModal.is-open {
       const existsInOther = !!(chkRes && chkRes.status === 'success' && chkRes.data && chkRes.data.existsInOther);
       if (existsInOther) {
         const ok = await modernConfirm(
-          'તમારું account બીજા Data Base માંથી Disabled થશે; ફરી use કરવા permission લેવી પડશે. શું તમે OK કરો છો?',
-          'બીજા Data Base માં Email હાજર છે'
+          'તમારું એકાઉન્ટ બીજા Database માંથી Disabled થશે અને નવા Database સાથે કનેક્ટ થશે. આગળ વધવું છે?',
+          'બીજા Database માં Email પહેલેથી રજિસ્ટર છે'
         );
         if (!ok) {
           closeLoginRegisterForm();
-          document.body.classList.add('login-locked');
-          const lp = document.getElementById('loginPage');
-          if (lp) lp.style.display = 'flex';
           return;
         }
         disableConfirmed = true;
@@ -5947,18 +5966,16 @@ body.login-locked #appDetailsModal.is-open {
       console.warn('checkEmailInOtherDatabases error:', chkErr);
     }
 
-    // If a new template Google Sheet was created, save registration directly into that sheet + MPIN
     if (newDbId) {
       try {
+        const mReg = document.getElementById('loginRegisterModal');
+        if (mReg) mReg.style.display = 'none';
         const pins = await askAndConfirmNewMpin();
         if (!pins) {
           closeLoginRegisterForm();
-          document.body.classList.add('login-locked');
-          const lp = document.getElementById('loginPage');
-          if (lp) lp.style.display = 'flex';
           return;
         }
-        if (btn) { btn.disabled = true; btn.innerText = 'નવી Sheet માં સેવ થઈ રહ્યું છે...'; }
+        if (btn) { btn.disabled = true; btn.innerText = 'નવા Database માં સેવ થઈ રહ્યું છે...'; }
         const regRes = await fetchJsonWithTimeout(SCRIPT_URL, {
           method: 'POST',
           body: JSON.stringify({
@@ -5967,6 +5984,7 @@ body.login-locked #appDetailsModal.is-open {
             email: email,
             phone: phone,
             address: address,
+            role: role,
             newMpin: pins.pin,
             confirmMpin: pins.confirm,
             targetSpreadsheetId: newDbId,
@@ -5975,42 +5993,54 @@ body.login-locked #appDetailsModal.is-open {
           })
         }, 40000).then(r => r.json());
         if (!regRes || regRes.status !== 'success') {
-          throw new Error((regRes && regRes.message) || 'નવી Sheet માં Registration નિષ્ફળ.');
+          throw new Error((regRes && regRes.message) || 'નવા Database માં Registration નિષ્ફળ.');
         }
         JK_ACTIVE_SPREADSHEET_ID = newDbId;
         try {
           localStorage.setItem('jk_active_target_db_id', newDbId);
+          localStorage.removeItem('jk_prev_active_db_id');
           localStorage.setItem('jk_farmer_db_owner_' + newDbId, JSON.stringify({
-            email: email, name: name, phone: phone, address: address, databaseId: newDbId, updatedAt: Date.now()
+            email: email, name: name, phone: phone, address: address, role: role, databaseId: newDbId, updatedAt: Date.now()
           }));
         } catch (_) {}
-        closeLoginRegisterForm();
         const loginEmailEl = document.getElementById('loginPageEmail');
         if (loginEmailEl) loginEmailEl.value = email;
+        const regEmailEl = document.getElementById('regEmail');
+        if (regEmailEl) regEmailEl.readOnly = false;
+
+        // Auto-login with the newly set MPIN & new Database, then open Bhagiya (ખેડૂ) Reminder
+        await verifyOwnerPin(email, pins.pin, false);
+        unlockFarmApp();
+        await Promise.resolve(fetchData()).catch(() => {});
+        await refreshUserDatabasesList();
+        const curYr = normalizeYearCode(getSelectedDashboardYear() || getYear(new Date().toISOString().slice(0,10)));
+        if (curYr && !hasBhagiyaEntryInYear(curYr)) {
+          pendingNewYearReminder = curYr;
+          setTimeout(() => showYearOwnerNotice(curYr), 250);
+        }
+        return;
+      } catch (err) {
         document.body.classList.add('login-locked');
         const lp = document.getElementById('loginPage');
         if (lp) lp.style.display = 'flex';
-        setFarmerSheetStatus('નવી Sheet સાથે Registration પૂર્ણ થયું! હવે Email અને MPIN થી Login કરો.', false);
-        await modernNotice(regRes.message || 'નવી Template Sheet સાથે Registration સફળતાપૂર્વક પૂર્ણ થયું!', 'સફળ');
-        return;
-      } catch (err) {
         if (msg) msg.innerText = (err && err.message) || 'Registration નિષ્ફળ.';
+        await modernNotice((err && err.message) || 'Registration નિષ્ફળ.', 'ભૂલ');
         return;
       } finally {
-        if (btn) { btn.disabled = false; btn.innerText = 'આગળ વધો'; }
+        if (btn) { btn.disabled = false; btn.innerText = 'Save'; }
       }
     }
 
     const version=++FARM_OTP_FLOW_VERSION;
     if(btn){btn.disabled=true;btn.innerText='OTP મોકલી રહ્યા છીએ...';}
-    appPost({action:'requestRegistrationOtp',name:name,email:email,phone:phone,address:address,targetSpreadsheetId:newDbId||undefined,disablePreviousConfirmed:disableConfirmed})
+    appPost({action:'requestRegistrationOtp',name:name,email:email,phone:phone,address:address,role:role,targetSpreadsheetId:newDbId||undefined,disablePreviousConfirmed:disableConfirmed})
       .then(res=>{
         if(version!==FARM_OTP_FLOW_VERSION)return;
         const m=document.getElementById('loginRegisterModal');if(m)m.style.display='none';
-        showFarmOtpModal({purpose:'REGISTER',email:email,name:name,phone:phone,address:address,targetSpreadsheetId:newDbId,stage:'OTP'});
+        showFarmOtpModal({purpose:'REGISTER',email:email,name:name,phone:phone,address:address,role:role,targetSpreadsheetId:newDbId,stage:'OTP'});
         return;
       }).catch(err=>{if(version===FARM_OTP_FLOW_VERSION)msg.innerText=err.message||'OTP મોકલી શકાયો નથી.';})
-      .finally(()=>{if(version===FARM_OTP_FLOW_VERSION&&btn){btn.disabled=false;btn.innerText='આગળ વધો';}});
+      .finally(()=>{if(version===FARM_OTP_FLOW_VERSION&&btn){btn.disabled=false;btn.innerText='Save';}});
   }
   async function loginPageForgotMpin(){
     const vals=await modernInputDialog({
@@ -6062,7 +6092,8 @@ body.login-locked #appDetailsModal.is-open {
         }
       }).then(()=>appPost({action:'validateOwnerSession',adminToken:ADMIN_VERIFICATION_TOKEN}).catch(()=>null)).then(r=>{
         refreshYearActionButtons();
-        const y=(r&&r.data&&r.data.pendingYearNotice)||pendingNewYearReminder;
+        const curDashYr = normalizeYearCode(getSelectedDashboardYear() || getYear(new Date().toISOString().slice(0,10)) || '');
+        const y=(r&&r.data&&r.data.pendingYearNotice)||pendingNewYearReminder||((curDashYr && !hasBhagiyaEntryInYear(curDashYr)) ? curDashYr : '');
         if(y){pendingNewYearReminder=y;showYearOwnerNotice(y);}
       });
     })
@@ -6188,8 +6219,8 @@ body.login-locked #appDetailsModal.is-open {
 
     const masterBtn = document.getElementById('jkMasterAccessPanelBtn');
     if (masterBtn) {
-      masterBtn.style.display = 'inline-block';
-      masterBtn.innerHTML = '🛡️ Apruval';
+      masterBtn.style.display = (info && info.showApproveButton) ? 'inline-block' : 'none';
+      masterBtn.innerHTML = '🛡️ Approve Request';
     }
 
     // In READ_ONLY mode: keep view & download enabled, disable edit/delete buttons and prompt for approval
@@ -6226,11 +6257,12 @@ body.login-locked #appDetailsModal.is-open {
       }
       const reqBtn = document.getElementById('jkEditRequestBtn');
       if (reqBtn) {
-        reqBtn.style.display = 'inline-block';
+        reqBtn.style.display = info.showRequestButton ? 'inline-block' : 'none';
+        reqBtn.innerHTML = '✉️ Access Active Request';
       }
       if (masterBtn) {
-        masterBtn.style.display = 'inline-block';
-        masterBtn.innerHTML = '🛡️ Apruval';
+        masterBtn.style.display = info.showApproveButton ? 'inline-block' : 'none';
+        masterBtn.innerHTML = '🛡️ Approve Request';
       }
       if (sel) {
         const current = getSelectedTargetSpreadsheetId();
@@ -6301,7 +6333,7 @@ body.login-locked #appDetailsModal.is-open {
             Mode: ${escapeHtml(u.AccessMode || 'FULL')}
           </div>
           <div style="display:flex;gap:6px;">
-            <button type="button" onclick="toggleUserDisableStatus('${escapeHtml(em)}','${nextSt}','${escapeHtml(dbs)}','${escapeHtml(exp)}')" style="background:${st==='ACTIVE'?'#dc2626':'#16a34a'};color:#fff;border:0;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;">${st==='ACTIVE'?'Disable':'Approve / Enable'}</button>
+            <button type="button" onclick="toggleUserDisableStatus('${escapeHtml(em)}','${nextSt}','${escapeHtml(dbs)}','${escapeHtml(exp)}')" style="background:${st==='ACTIVE'?'#dc2626':'#16a34a'};color:#fff;border:0;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;">${st==='ACTIVE'?'Disable':'Approve / Active'}</button>
             <button type="button" onclick="fillAccessEditor('${escapeHtml(em)}','${escapeHtml(st)}','${escapeHtml(dbs)}','${escapeHtml(exp)}')" style="background:#334155;color:#fff;border:0;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;">Edit</button>
           </div>
         </div>`;
@@ -7569,7 +7601,7 @@ let billRow = [
     .then(res => {
       if(!res || res.status === "error") {
         let errText = res && res.message ? res.message : "અજ્ઞાત ભૂલ";
-        alert("❌ નિષ્ફળ (Failed): ડેટા ગૂગલ શીટમાં સેવ થયો નથી! (Error: " + errText + ")");
+        alert("❌ નિષ્ફળ (Failed): ડેટા ગૂગલ Databaseમાં સેવ થયો નથી! (Error: " + errText + ")");
         if(btn) { btn.innerHTML = originalBtnText || "💾 સેવ કરો"; btn.disabled = false; }
         return Promise.reject(errText);
       }
@@ -8497,16 +8529,21 @@ function renderBillRecordTable() {
 
 <div id="loginRegisterModal" role="dialog" aria-modal="true" aria-labelledby="loginRegisterTitle">
  <div class="register-card">
-  <h3 id="loginRegisterTitle">🌾 ભાગીદાર નોંધણી</h3>
-  <p class="register-note">માલિકની નવી નોંધણી માટે વિગતો દાખલ કરો</p>
-  <label for="regName">નામ</label><input id="regName" type="text" placeholder="પૂરું નામ" autocomplete="name">
+  <h3 id="loginRegisterTitle">🌾 નવી નોંધણી (New Registration)</h3>
+  <p class="register-note">નવા Database માટે વિગતો દાખલ કરો</p>
   <label for="regEmail">Email</label><input id="regEmail" type="email" required placeholder="name@example.com" autocomplete="email">
   <label for="regPhone">મોબાઇલ નંબર</label><input id="regPhone" type="tel" required inputmode="numeric" maxlength="10" placeholder="10 અંકનો મોબાઇલ નંબર">
+  <label for="regName">નામ</label><input id="regName" type="text" placeholder="પૂરું નામ" autocomplete="name">
   <label for="regAddress">ગામ / સરનામું</label><input id="regAddress" type="text" placeholder="ગામ અથવા સરનામું">
+  <label for="regRole">રોલ (Role)</label>
+  <select id="regRole">
+    <option value="માલિક" selected>માલિક</option>
+    <option value="ખેડૂ">ખેડૂ</option>
+  </select>
   
   <div class="register-actions">
    <button type="button" class="register-cancel" onclick="closeLoginRegisterForm()">રદ કરો</button>
-   <button type="button" class="register-save" onclick="submitLoginRegisterForm()">આગળ વધો</button>
+   <button type="button" class="register-save" onclick="submitLoginRegisterForm()">Save</button>
   </div>
   <p id="registerFormMessage" style="color:#fbbf24;font-size:13px;line-height:1.5"></p>
  </div>
@@ -8769,6 +8806,10 @@ async function completeFarmerGoogleSheetLogin(accessToken) {
   let hasSavedOwner = false;
   let savedOwner = null;
   try {
+    const existingPrevDb = String(JK_ACTIVE_SPREADSHEET_ID || localStorage.getItem("jk_active_target_db_id") || "").trim();
+    if (existingPrevDb && existingPrevDb !== sheetId) {
+      localStorage.setItem("jk_prev_active_db_id", existingPrevDb);
+    }
     localStorage.setItem("jk_farmer_active_db_id", sheetId || "");
     const savedOwnerRaw = localStorage.getItem("jk_farmer_db_owner_" + (sheetId || "default"));
     savedOwner = savedOwnerRaw ? JSON.parse(savedOwnerRaw) : null;
@@ -9062,7 +9103,7 @@ function startFarmerGoogleSheetMode() {
 <script>
 const JK_APP_DEFAULT_VERSION = "v1.0.145";
 const JK_APP_BUILD_DATE = "2026-12-10";
-const JK_APP_BUILD_STAMP = "2026-12-11-1255";
+const JK_APP_BUILD_STAMP = "2026-12-11-1325";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

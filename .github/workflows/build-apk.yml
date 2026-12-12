@@ -14,6 +14,9 @@ on:
         required: false
         default: ''
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -247,8 +250,32 @@ jobs:
               txt = re.sub(r'const JK_APP_DEFAULT_VERSION\s*=\s*"[^"]*"', f'const JK_APP_DEFAULT_VERSION = "v{ver_name}"', txt)
               txt = re.sub(r'const JK_APP_BUILD_STAMP\s*=\s*"[^"]*"', f'const JK_APP_BUILD_STAMP = "{stamp}"', txt)
               txt = re.sub(r'v1\.0\.[0-9]+', f'v{ver_name}', txt)
+              txt = re.sub(r"(service-worker\\.js\\?v=)[^'\" ]+", rf"\\g<1>{stamp}", txt)
               p.write_text(txt, encoding="utf-8")
+
+          sw = Path("service-worker.js")
+          if sw.exists():
+              swtxt = sw.read_text(encoding="utf-8")
+              swtxt = re.sub(
+                  r"const CACHE_NAME\\s*=\\s*['\"][^'\"]+['\"];",
+                  f"const CACHE_NAME = 'jk-rao-farms-pwa-v{ver_name}-{stamp}';",
+                  swtxt,
+                  count=1
+              )
+              sw.write_text(swtxt, encoding="utf-8")
           PY
+
+      - name: Publish matching Web App version to GitHub Pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html service-worker.js
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync Web App version v${NEW_VERSION_NAME#v} [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "Web App version files already match this build."
+          fi
 
       - name: Sync Capacitor & Build APK
         run: |

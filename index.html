@@ -1092,6 +1092,7 @@ body.login-locked #appDetailsModal.is-open {
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
     <button type="button" id="jkMasterAccessPanelBtn" onclick="openMasterAccessPanel()" style="display:none;background:#16a34a;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">🛡️ Approve Request</button>
     <button type="button" id="jkEditRequestBtn" onclick="openEditApprovalRequestModal()" style="display:none;background:#b45309;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">✉️ Access Active Request</button>
+    <button type="button" id="jkWriteRequestBtn" onclick="openWritePermissionRequestModal()" style="display:none;background:#0284c7;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">✍️ Request for Write Permission</button>
   </div>
 </div>
 
@@ -2231,7 +2232,10 @@ body.login-locked #appDetailsModal.is-open {
       <button type="button" onclick="saveYearPartnerSelection()" style="flex:1;background:#082412;color:#fff;border:2px solid #22c55e;border-radius:999px;padding:10px 8px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 0 16px rgba(44,255,5,0.4);">ચાલુ રાખો.</button>
       <button type="button" onclick="openNewBhagiyaMasterFromReminder()" style="flex:1;background:#2B1606;color:#FFFDF8;border:2px solid #F3C64F;border-radius:999px;padding:10px 8px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 0 14px rgba(243,198,79,0.35);">નવા ઉમેરો</button>
     </div>
-    <div style="margin-top:11px;">
+    <div style="margin-top:9px;">
+      <button type="button" onclick="setKheduNotRequiredOption()" style="width:100%;background:#1e293b;color:#fde68a;border:2px solid #f59e0b;border-radius:999px;padding:9px 12px;font-weight:800;font-size:12.5px;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,0.3);">🚫 ખેડૂ Not Required (માલિક હોય તો રીમાઇન્ડર ન આવે)</button>
+    </div>
+    <div style="margin-top:9px;">
       <button type="button" onclick="pauseYearReminderLater()" style="width:100%;background:#3B070B;color:#fff;border:2px solid #ff2a2a;border-radius:999px;padding:10px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 0 16px rgba(255,42,42,0.45);">પછી થી</button>
     </div>
   </div>
@@ -2342,15 +2346,56 @@ body.login-locked #appDetailsModal.is-open {
 </div>
 
 <div id="jkEditApprovalModal" class="modal" style="display:none;align-items:center;justify-content:center;z-index:2147483641;">
-  <div class="modal-content" style="max-width:460px;width:94%;padding:20px;border-radius:16px;text-align:left;">
-    <h3 style="margin-top:0;color:#fcd34d;">✉️ Edit / Delete મંજૂરી વિનંતી</h3>
-    <p style="font-size:12px;color:#cbd5e0;">જૂની એન્ટ્રી બદલવા કે ડિલીટ કરવા માટે Master Owner ને વિનંતી મોકલો.</p>
-    <div class="form-group"><label>Sheet Name</label><input type="text" id="jkReqSheetName" placeholder="દા.ત. Sales_Ledger, Upad_Ledger"></div>
-    <div class="form-group"><label>Entry ID</label><input type="text" id="jkReqEntryId" placeholder="એન્ટ્રી Id દાખલ કરો"></div>
-    <div class="form-group"><label>Action Type</label><select id="jkReqActionType"><option value="ACCESS">ACCESS (Read-Only / Database)</option><option value="EDIT">EDIT</option><option value="DELETE">DELETE</option></select></div>
-    <div class="form-group"><label>કારણ (Reason)</label><input type="text" id="jkReqReason" placeholder="ફેરફાર કરવાનું કારણ લખો"></div>
+  <div class="modal-content" style="max-width:470px;width:94%;padding:20px;border-radius:16px;text-align:left;">
+    <h3 id="jkReqModalTitle" style="margin-top:0;color:#fcd34d;">✉️ Access Active Request</h3>
+    <p id="jkReqModalSub" style="font-size:12px;color:#cbd5e0;margin:0 0 10px;">Sheet Owner 1 ને Access / Write Permission માટે વિનંતી મોકલો.</p>
+
+    <input type="hidden" id="jkReqActionType" value="ACCESS">
+    <input type="hidden" id="jkReqSheetName" value="">
+    <input type="hidden" id="jkReqEntryId" value="">
+
+    <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
+      <div class="form-group" style="flex:1;min-width:180px;">
+        <label>Request Id</label>
+        <input type="text" id="jkReqId" readonly class="readonly-bg">
+      </div>
+      <div class="form-group" style="flex:1;min-width:140px;">
+        <label>Date</label>
+        <input type="date" id="jkReqDate" readonly class="readonly-bg">
+      </div>
+    </div>
+
+    <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
+      <div class="form-group" style="flex:1;min-width:180px;">
+        <label>Email ID</label>
+        <input type="email" id="jkReqEmail" readonly class="readonly-bg">
+      </div>
+      <div class="form-group" style="flex:1;min-width:160px;">
+        <label>Name</label>
+        <input type="text" id="jkReqName" readonly class="readonly-bg">
+      </div>
+    </div>
+
+    <div class="form-group" id="jkReqAccessTypeGroup">
+      <label>Access Type</label>
+      <select id="jkReqAccessType" onchange="onReqAccessTypeChange()">
+        <option value="REJOINING">Rejoining</option>
+        <option value="TEMPORARY">Temporary (Read-Only, Download)</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="jkReqValidUntilGroup" style="display:none;">
+      <label>Valid Until Date (Temporary Access માટે)</label>
+      <input type="date" id="jkReqValidUntil">
+    </div>
+
+    <div class="form-group">
+      <label>Details</label>
+      <textarea id="jkReqReason" rows="3" placeholder="વિનંતીની વિગત (Details) લખો..." style="width:100%;padding:8px;border:1px solid #444;border-radius:6px;box-sizing:border-box;font-size:13px;background:#2d3748;color:#fff;"></textarea>
+    </div>
+
     <div style="display:flex;gap:8px;margin-top:12px;">
-      <button type="button" onclick="submitEditApprovalRequest()" style="flex:1;background:#d97706;color:#fff;border:0;border-radius:8px;padding:10px;font-weight:800;cursor:pointer;">વિનંતી મોકલો</button>
+      <button type="button" id="jkReqSubmitBtn" onclick="submitEditApprovalRequest()" style="flex:1;background:#d97706;color:#fff;border:0;border-radius:8px;padding:10px;font-weight:800;cursor:pointer;">વિનંતી મોકલો</button>
       <button type="button" onclick="document.getElementById('jkEditApprovalModal').style.display='none'" style="flex:1;background:#475569;color:#fff;border:0;border-radius:8px;padding:10px;font-weight:800;cursor:pointer;">બંધ કરો</button>
     </div>
   </div>
@@ -2501,6 +2546,48 @@ body.login-locked #appDetailsModal.is-open {
   function refreshYearActionButtons(){ try{ if(typeof populateDashboardYearFilter==='function') populateDashboardYearFilter(); if(typeof updateDashboard==='function') updateDashboard(); }catch(e){ console.warn('Year action refresh:',e); } }
   let activeYearOwnerNotice='';
   let pendingNewYearReminder='';
+  const runtimeKheduNotRequiredYears = new Set();
+
+  function isKheduNotRequiredForYear(year){
+    const yr = normalizeYearCode(year || '');
+    if(!yr) return false;
+    if(runtimeKheduNotRequiredYears.has(yr)) return true;
+    try{
+      return localStorage.getItem('jk_khedu_not_required_' + yr) === '1';
+    }catch(_){
+      return false;
+    }
+  }
+
+  function setKheduNotRequiredForYear(year, flag){
+    const yr = normalizeYearCode(year || '');
+    if(!yr) return;
+    if(flag){
+      runtimeKheduNotRequiredYears.add(yr);
+      try{ localStorage.setItem('jk_khedu_not_required_' + yr, '1'); }catch(_){}
+    }else{
+      runtimeKheduNotRequiredYears.delete(yr);
+      try{ localStorage.removeItem('jk_khedu_not_required_' + yr); }catch(_){}
+    }
+  }
+
+  function setKheduNotRequiredOption(){
+    const yr = normalizeYearCode(activeYearOwnerNotice || pendingNewYearReminder || getSelectedDashboardYear() || getYear(new Date().toISOString().slice(0,10)) || '');
+    if(!yr) return;
+    setKheduNotRequiredForYear(yr, true);
+    pendingNewYearReminder = '';
+    activeYearOwnerNotice = '';
+    const modal = document.getElementById('yearOwnerNoticeModal');
+    if(modal) modal.style.display = 'none';
+    try {
+      if (typeof ADMIN_VERIFICATION_TOKEN !== 'undefined' && ADMIN_VERIFICATION_TOKEN) {
+        appPost({ action: 'acknowledgeYearNotice', year: yr, continueExisting: false, kheduNotRequired: true }).catch(() => {});
+      }
+    } catch (_) {}
+    alert('✅ ' + yr + ' વર્ષ માટે "ખેડૂ Not Required" સેટ થયું છે. માલિકની એન્ટ્રી હોય (અને ખેડૂ ન હોય) તો પણ હવે રીમાઇન્ડર નહીં આવે.');
+    if(typeof updateDashboard === 'function') updateDashboard();
+  }
+
   function hasBhagiyaEntryInYear(year){
     const targetYr = normalizeYearCode(year || '');
     if(!targetYr) return true;
@@ -2510,11 +2597,21 @@ body.login-locked #appDetailsModal.is-open {
       const name = String((r && (r['નામ'] || r['Name'] || r['નામ '])) || '').trim();
       return rYear === targetYr && name !== '' && name !== 'નામ';
     });
-    if(!yrRows.length) return false;
+    const hasMalik = yrRows.some(r => {
+      const rl = String((r && (r['Role'] || r['Roll'] || r['રોલ'] || r['રોલ '])) || '').trim().toLowerCase();
+      return rl === 'માલિક' || rl === 'owner' || rl === 'malik';
+    });
     const hasKhedu = yrRows.some(r => {
       const rl = String((r && (r['Role'] || r['Roll'] || r['રોલ'] || r['રોલ '])) || '').trim().toLowerCase();
       return rl === 'ખેડૂ' || rl === 'ખેડૂત' || rl === 'farmer' || rl === 'bhagiya' || rl === 'ભાગીયા';
     });
+    const kheduNotReq = isKheduNotRequiredForYear(targetYr);
+    if(!yrRows.length){
+      return !!kheduNotReq;
+    }
+    if(hasMalik && kheduNotReq){
+      return true;
+    }
     return hasKhedu;
   }
   function checkCurrentYearBhagiyaReminder_(){
@@ -6296,16 +6393,27 @@ body.login-locked #appDetailsModal.is-open {
       const localPending = !!(d.__canManageCurrentDb || d.__isMasterOwner) &&
         reqs.some(r => String(r.Status || '').trim().toLowerCase() === 'pending');
 
+      window.JK_LAST_DB_USER_INFO = info;
+      const writeReqBtn = document.getElementById('jkWriteRequestBtn');
+      const hasDisabledOther = Array.isArray(info && info.disabledOtherDatabases) && info.disabledOtherDatabases.length > 0;
+      const hasOtherConn = !!(info && (info.hasEmailInOtherSheets || info.isMultiDbUser || (Array.isArray(info.databases) && info.databases.length > 1))) ||
+        regs.filter(u => String(u.Email || '').trim().toLowerCase() === curEmail).length > 1;
+      const isDisabledFlag = !!(hasDisabledOther || localDisabled);
+      const showReq = (typeof info.showRequestButton === 'boolean')
+        ? (info.showRequestButton || (hasOtherConn && isDisabledFlag))
+        : (hasOtherConn && isDisabledFlag);
+
+      const isReadOnlyMode = !info.isMaster && !info.isOwner1 &&
+        (String(info.accessMode || (d && d.__accessMode) || '').toUpperCase() === 'READ_ONLY');
+      const showWriteReq = !showReq && !!(info.showWriteRequestButton || isReadOnlyMode);
+
       if (reqBtn) {
-        const hasDisabledOther = Array.isArray(info && info.disabledOtherDatabases) && info.disabledOtherDatabases.length > 0;
-        const hasOtherConn = !!(info && (info.hasEmailInOtherSheets || info.isMultiDbUser || (Array.isArray(info.databases) && info.databases.length > 1))) ||
-          regs.filter(u => String(u.Email || '').trim().toLowerCase() === curEmail).length > 1;
-        const isDisabledFlag = !!(hasDisabledOther || localDisabled);
-        const showReq = (typeof info.showRequestButton === 'boolean')
-          ? (info.showRequestButton || (hasOtherConn && isDisabledFlag))
-          : (hasOtherConn && isDisabledFlag);
         reqBtn.style.display = showReq ? 'inline-block' : 'none';
         reqBtn.innerHTML = '✉️ Access Active Request';
+      }
+      if (writeReqBtn) {
+        writeReqBtn.style.display = showWriteReq ? 'inline-block' : 'none';
+        writeReqBtn.innerHTML = '✍️ Request for Write Permission';
       }
       if (masterBtn) {
         const showAppr = (typeof info.showApproveButton === 'boolean') ? (info.showApproveButton || localPending) : localPending;
@@ -6339,8 +6447,10 @@ body.login-locked #appDetailsModal.is-open {
     JK_ACTIVE_SPREADSHEET_ID = String(dbId || '').trim();
     try { localStorage.setItem('jk_active_target_db_id', JK_ACTIVE_SPREADSHEET_ID); } catch(_) {}
     const reqBtn = document.getElementById('jkEditRequestBtn');
+    const writeReqBtn = document.getElementById('jkWriteRequestBtn');
     const masterBtn = document.getElementById('jkMasterAccessPanelBtn');
     if (reqBtn) reqBtn.style.display = 'none';
+    if (writeReqBtn) writeReqBtn.style.display = 'none';
     if (masterBtn) masterBtn.style.display = 'none';
     Promise.resolve(fetchData(true)).then(() => refreshUserDatabasesList());
   }
@@ -6357,17 +6467,28 @@ body.login-locked #appDetailsModal.is-open {
 
     if (reqBox) {
       const pending = reqs.filter(x => String(x.Status || '') === 'Pending');
-      reqBox.innerHTML = pending.length ? pending.map(x => `
-        <div style="border:1px solid #475569;border-radius:8px;padding:8px;margin-bottom:6px;background:#1e293b;">
-          <b>${escapeHtml(x.RequestId || '')}</b> · <span style="color:#fde68a;">${escapeHtml(x.ActionType || '')}</span> · <b>${escapeHtml(x.SheetName || '')}</b> (${escapeHtml(x.EntryId || '')})<br>
-          <span>User: ${escapeHtml(x.RequestedBy || '')}</span><br>
-          <span style="color:#a7f3d0;font-weight:700;">Message / કારણ: ${escapeHtml(x.Reason || '')}</span><br>
-          <div style="display:flex;gap:6px;margin-top:6px;">
-            <button type="button" onclick="reviewEditRequestRow(${Number(x._row)}, 'Approved', this)" style="background:#16a34a;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-weight:700;cursor:pointer;">✓ Approve</button>
-            <button type="button" onclick="reviewEditRequestRow(${Number(x._row)}, 'Rejected', this)" style="background:#dc2626;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-weight:700;cursor:pointer;">✕ Reject</button>
+      reqBox.innerHTML = pending.length ? pending.map(x => {
+        let meta = {};
+        try { meta = x.PayloadJson ? JSON.parse(String(x.PayloadJson)) : {}; } catch (_) {}
+        const actType = String(x.ActionType || 'ACCESS').toUpperCase();
+        const isWriteReq = actType === 'WRITE_ACCESS';
+        const approveLabel = isWriteReq ? '✓ Approve Write Permission' : '✓ Approve (Read-Only)';
+        const accessTypeTxt = meta.accessType ? ` · Type: <b>${escapeHtml(meta.accessType)}</b>` : '';
+        const validUntilTxt = meta.validUntil ? ` (Valid Until: ${escapeHtml(meta.validUntil)})` : '';
+        const reqDateTxt = meta.requestDate ? ` · Date: <b>${escapeHtml(meta.requestDate)}</b>` : '';
+        const reqNameTxt = meta.requesterName ? ` (${escapeHtml(meta.requesterName)})` : '';
+        return `
+        <div style="border:1px solid #475569;border-radius:8px;padding:10px;margin-bottom:8px;background:#1e293b;">
+          <div><b>Request Id:</b> <span style="color:#7dd3fc;">${escapeHtml(x.RequestId || '')}</span>${reqDateTxt}</div>
+          <div><b>Email (Requested):</b> <span style="color:#fde68a;">${escapeHtml(x.RequestedBy || '')}</span>${reqNameTxt}</div>
+          <div><b>Sheet:</b> ${escapeHtml(x.SheetName || '')}${accessTypeTxt}${validUntilTxt}</div>
+          <div style="color:#a7f3d0;font-weight:700;margin-top:4px;"><b>Details:</b> ${escapeHtml(x.Reason || meta.details || '')}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button type="button" onclick="reviewEditRequestRow(${Number(x._row)}, 'Approved', this)" style="background:#16a34a;color:#fff;border:0;border-radius:6px;padding:6px 12px;font-weight:800;cursor:pointer;">${approveLabel}</button>
+            <button type="button" onclick="reviewEditRequestRow(${Number(x._row)}, 'Rejected', this)" style="background:#dc2626;color:#fff;border:0;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer;">✕ Reject</button>
           </div>
-        </div>
-      `).join('') : '<div style="color:#94a3b8;">કોઈ Pending Request નથી.</div>';
+        </div>`;
+      }).join('') : '<div style="color:#94a3b8;">કોઈ Pending Request નથી.</div>';
     }
 
     if (regBox) {
@@ -6560,30 +6681,109 @@ body.login-locked #appDetailsModal.is-open {
     });
   }
 
+  function prefillRequestModalBase_(mode) {
+    const info = window.JK_LAST_DB_USER_INFO || {};
+    const curEmail = String(info.email || (window.jkFarmerAuthState && window.jkFarmerAuthState.userEmail) || getSavedOwnerEmail() || '').trim().toLowerCase();
+    const curName = String(info.userName || (window.jkFarmerAuthState && window.jkFarmerAuthState.userName) || document.getElementById('currentOwnerName')?.title || curEmail).trim();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const reqId = 'REQ-' + Date.now();
+
+    const idEl = document.getElementById('jkReqId');
+    const dtEl = document.getElementById('jkReqDate');
+    const emEl = document.getElementById('jkReqEmail');
+    const nmEl = document.getElementById('jkReqName');
+    const actEl = document.getElementById('jkReqActionType');
+    const typeGroup = document.getElementById('jkReqAccessTypeGroup');
+    const validGroup = document.getElementById('jkReqValidUntilGroup');
+    const reasonEl = document.getElementById('jkReqReason');
+    const titleEl = document.getElementById('jkReqModalTitle');
+    const subEl = document.getElementById('jkReqModalSub');
+    const subBtn = document.getElementById('jkReqSubmitBtn');
+
+    if (idEl) idEl.value = reqId;
+    if (dtEl) dtEl.value = todayStr;
+    if (emEl) emEl.value = curEmail;
+    if (nmEl) nmEl.value = curName;
+    if (reasonEl) reasonEl.value = '';
+
+    if (mode === 'WRITE_ACCESS') {
+      if (actEl) actEl.value = 'WRITE_ACCESS';
+      if (titleEl) titleEl.innerText = '✍️ Request for Write Permission';
+      if (subEl) subEl.innerText = 'હાલ તમારી પાસે માત્ર Read-Only પરવાનગી છે. ડેટા લખવા / સુધારવા માટે Write Permission ની વિનંતી મોકલો.';
+      if (typeGroup) typeGroup.style.display = 'none';
+      if (validGroup) validGroup.style.display = 'none';
+      if (subBtn) subBtn.style.background = '#0284c7';
+    } else {
+      if (actEl) actEl.value = 'ACCESS';
+      if (titleEl) titleEl.innerText = '✉️ Access Active Request';
+      if (subEl) subEl.innerText = 'Sheet Access Active કરવા માટે Access Type અને Details ભરીને વિનંતી મોકલો (પ્રથમ મંજૂરી Read-Only મળશે).';
+      if (typeGroup) typeGroup.style.display = 'block';
+      const accSel = document.getElementById('jkReqAccessType');
+      if (accSel) accSel.value = 'REJOINING';
+      onReqAccessTypeChange();
+      if (subBtn) subBtn.style.background = '#d97706';
+    }
+  }
+
+  function onReqAccessTypeChange() {
+    const val = String(document.getElementById('jkReqAccessType')?.value || 'REJOINING').toUpperCase();
+    const validGroup = document.getElementById('jkReqValidUntilGroup');
+    if (validGroup) {
+      validGroup.style.display = (val === 'TEMPORARY') ? 'block' : 'none';
+    }
+  }
+
   function openEditApprovalRequestModal(sheetName, entryId, noticeText) {
     const m = document.getElementById('jkEditApprovalModal');
     if (!m) return;
+    prefillRequestModalBase_('ACCESS');
     if (sheetName) document.getElementById('jkReqSheetName').value = sheetName;
     if (entryId) document.getElementById('jkReqEntryId').value = entryId;
     if (noticeText) alert(noticeText);
     m.style.display = 'flex';
   }
 
+  function openWritePermissionRequestModal() {
+    const m = document.getElementById('jkEditApprovalModal');
+    if (!m) return;
+    prefillRequestModalBase_('WRITE_ACCESS');
+    m.style.display = 'flex';
+  }
+
   function submitEditApprovalRequest() {
+    const requestId = String(document.getElementById('jkReqId')?.value || '').trim();
+    const requestDate = String(document.getElementById('jkReqDate')?.value || '').trim();
+    const requesterName = String(document.getElementById('jkReqName')?.value || '').trim();
     const sheetName = String(document.getElementById('jkReqSheetName')?.value || '').trim();
     const entryId = String(document.getElementById('jkReqEntryId')?.value || '').trim();
-    const actionType = String(document.getElementById('jkReqActionType')?.value || 'EDIT').trim();
+    const actionType = String(document.getElementById('jkReqActionType')?.value || 'ACCESS').trim();
+    const accessType = actionType === 'WRITE_ACCESS'
+      ? 'WRITE_PERMISSION'
+      : String(document.getElementById('jkReqAccessType')?.value || 'REJOINING').trim();
+    const validUntil = String(document.getElementById('jkReqValidUntil')?.value || '').trim();
     const reason = String(document.getElementById('jkReqReason')?.value || '').trim();
-    if (!reason) { alert('કારણ લખવું જરૂરી છે.'); return; }
+
+    if (actionType !== 'WRITE_ACCESS' && accessType === 'TEMPORARY' && !validUntil) {
+      alert('Temporary Access માટે Valid Until Date પસંદ કરો.');
+      return;
+    }
+    if (!reason) { alert('Details લખવું જરૂરી છે.'); return; }
+
     appPost({
       action: 'requestEditApproval',
+      requestId: requestId,
+      requestDate: requestDate,
+      requesterName: requesterName,
       sheetName: sheetName,
       entryId: entryId,
       actionType: actionType,
+      accessType: accessType,
+      validUntil: validUntil,
       reason: reason
     }).then(r => {
       document.getElementById('jkEditApprovalModal').style.display = 'none';
       alert(r.message || 'વિનંતી મોકલાઈ ગઈ.');
+      refreshUserDatabasesList();
     }).catch(e => alert(e.message || 'ભૂલ આવી.'));
   }
 

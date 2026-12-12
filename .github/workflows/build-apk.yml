@@ -250,14 +250,14 @@ jobs:
               txt = re.sub(r'const JK_APP_DEFAULT_VERSION\s*=\s*"[^"]*"', f'const JK_APP_DEFAULT_VERSION = "v{ver_name}"', txt)
               txt = re.sub(r'const JK_APP_BUILD_STAMP\s*=\s*"[^"]*"', f'const JK_APP_BUILD_STAMP = "{stamp}"', txt)
               txt = re.sub(r'v1\.0\.[0-9]+', f'v{ver_name}', txt)
-              txt = re.sub(r"(service-worker\\.js\\?v=)[^'\" ]+", rf"\\g<1>{stamp}", txt)
+              txt = re.sub(r"(service-worker\.js\?v=)[^'\" ]+", rf"\g<1>{stamp}", txt)
               p.write_text(txt, encoding="utf-8")
 
           sw = Path("service-worker.js")
           if sw.exists():
               swtxt = sw.read_text(encoding="utf-8")
               swtxt = re.sub(
-                  r"const CACHE_NAME\\s*=\\s*['\"][^'\"]+['\"];",
+                  r"const CACHE_NAME\s*=\s*['\"][^'\"]+['\"];",
                   f"const CACHE_NAME = 'jk-rao-farms-pwa-v{ver_name}-{stamp}';",
                   swtxt,
                   count=1

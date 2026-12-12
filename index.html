@@ -6363,12 +6363,29 @@ body.login-locked #appDetailsModal.is-open {
     }
 
     // In READ_ONLY mode: keep view & download enabled, disable edit/delete buttons and prompt for approval
-    document.querySelectorAll('.btn-edit, .btn-delete, .btn-table-delete, .btn-submit').forEach(b => {
-      // READ-ONLY: no edit/delete/save/new-entry submission. View, filters, print and download remain enabled.
-      const lockThis = isReadOnly && (b.matches('.btn-edit, .btn-delete, .btn-table-delete, .btn-submit'));
+    document.querySelectorAll('button, input[type="submit"], input[type="button"]').forEach(b => {
+      const cls = b.matches('.btn-edit, .btn-delete, .btn-table-delete, .btn-submit');
+      const handler = String(b.getAttribute('onclick') || '').toLowerCase();
+      const caption = String(b.innerText || b.value || '').toLowerCase();
+      const mutationHandler = /save|submit|delete|remove|edit|update|addnew|newentry|insert/.test(handler);
+      const mutationCaption = /નવી એન્ટ્રી|ઉમેરો|સેવ કરો|સાચવો|ડિલીટ|કાઢી નાખો|ફેરફાર|edit|delete|save|add new|new entry/.test(caption);
+      const isSubmit = b.matches('input[type="submit"]') || b.type === 'submit';
+      const lockThis = isReadOnly && (cls || mutationHandler || mutationCaption || isSubmit);
       b.disabled = !!lockThis;
       b.style.opacity = lockThis ? '0.55' : '';
-      b.title = lockThis ? 'Write Permission મળ્યા પછી જ નવી એન્ટ્રી / ફેરફાર કરી શકશો.' : '';
+      b.title = lockThis ? 'READ-ONLY: Write Permission મળ્યા પછી જ નવી એન્ટ્રી / Edit / Delete કરી શકશો.' : '';
+    });
+    document.querySelectorAll('form').forEach(f => {
+      if (!f.dataset.jkReadonlyGuard) {
+        f.dataset.jkReadonlyGuard = '1';
+        f.addEventListener('submit', ev => {
+          if (document.body.classList.contains('jk-readonly-mode')) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            alert('આ Database માટે READ-ONLY પરવાનગી છે. નવી એન્ટ્રી અથવા ફેરફાર માટે Write Permission જરૂરી છે.');
+          }
+        }, true);
+      }
     });
   }
 

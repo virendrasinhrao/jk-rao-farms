@@ -2233,7 +2233,7 @@ body.login-locked #appDetailsModal.is-open {
       <button type="button" onclick="openNewBhagiyaMasterFromReminder()" style="flex:1;background:#2B1606;color:#FFFDF8;border:2px solid #F3C64F;border-radius:999px;padding:10px 8px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 0 14px rgba(243,198,79,0.35);">નવા ઉમેરો</button>
     </div>
     <div style="margin-top:9px;">
-      <button type="button" onclick="setKheduNotRequiredOption()" style="width:100%;background:#1e293b;color:#fde68a;border:2px solid #f59e0b;border-radius:999px;padding:9px 12px;font-weight:800;font-size:12.5px;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,0.3);">🚫 ખેડૂ Not Required (માલિક હોય તો રીમાઇન્ડર ન આવે)</button>
+      <button type="button" id="jkKheduNotRequiredBtn" onclick="setKheduNotRequiredOption()" style="width:100%;background:#1e293b;color:#fde68a;border:2px solid #f59e0b;border-radius:999px;padding:9px 12px;font-weight:800;font-size:12.5px;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,0.3);">🚫 ખેડૂ Not Required (માલિક હોય તો રીમાઇન્ડર ન આવે)</button>
     </div>
     <div style="margin-top:9px;">
       <button type="button" onclick="pauseYearReminderLater()" style="width:100%;background:#3B070B;color:#fff;border:2px solid #ff2a2a;border-radius:999px;padding:10px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 0 16px rgba(255,42,42,0.45);">પછી થી</button>
@@ -2575,17 +2575,32 @@ body.login-locked #appDetailsModal.is-open {
     const yr = normalizeYearCode(activeYearOwnerNotice || pendingNewYearReminder || getSelectedDashboardYear() || getYear(new Date().toISOString().slice(0,10)) || '');
     if(!yr) return;
     setKheduNotRequiredForYear(yr, true);
-    pendingNewYearReminder = '';
-    activeYearOwnerNotice = '';
-    const modal = document.getElementById('yearOwnerNoticeModal');
-    if(modal) modal.style.display = 'none';
+    const completeLocally = hasBhagiyaEntryInYear(yr);
+    const applyResult = res => {
+      if (res && res.pendingYearNotice) {
+        pendingNewYearReminder = yr;
+        activeYearOwnerNotice = yr;
+        showYearOwnerNotice(yr, res.missingRoles || ['OWNER']);
+        alert('ખેડૂની એન્ટ્રી જરૂરી નથી તરીકે સાચવી. હવે ફક્ત માલિકની એન્ટ્રી બાકી છે.');
+      } else {
+        pendingNewYearReminder = '';
+        activeYearOwnerNotice = '';
+        const modal = document.getElementById('yearOwnerNoticeModal');
+        if(modal) modal.style.display = 'none';
+        alert('✅ ' + yr + ' વર્ષ માટે ખેડૂ Not Required સેટ થયું છે. માલિકની એન્ટ્રી હોય તો Reminder નહીં આવે.');
+      }
+      if(typeof updateDashboard === 'function') updateDashboard();
+    };
     try {
       if (typeof ADMIN_VERIFICATION_TOKEN !== 'undefined' && ADMIN_VERIFICATION_TOKEN) {
-        appPost({ action: 'acknowledgeYearNotice', year: yr, continueExisting: false, kheduNotRequired: true }).catch(() => {});
+        appPost({ action: 'acknowledgeYearNotice', year: yr, continueExisting: false, kheduNotRequired: true })
+          .then(applyResult)
+          .catch(err => { setKheduNotRequiredForYear(yr, false); alert('સેટિંગ સાચવવામાં ભૂલ: ' + (err.message || err)); });
+      } else {
+        if (completeLocally) { pendingNewYearReminder=''; activeYearOwnerNotice=''; const modal=document.getElementById('yearOwnerNoticeModal'); if(modal) modal.style.display='none'; }
+        else showYearOwnerNotice(yr, ['OWNER']);
       }
-    } catch (_) {}
-    alert('✅ ' + yr + ' વર્ષ માટે "ખેડૂ Not Required" સેટ થયું છે. માલિકની એન્ટ્રી હોય (અને ખેડૂ ન હોય) તો પણ હવે રીમાઇન્ડર નહીં આવે.');
-    if(typeof updateDashboard === 'function') updateDashboard();
+    } catch (_) { if (!completeLocally) showYearOwnerNotice(yr, ['OWNER']); }
   }
 
   function hasBhagiyaEntryInYear(year){
@@ -2597,22 +2612,11 @@ body.login-locked #appDetailsModal.is-open {
       const name = String((r && (r['નામ'] || r['Name'] || r['નામ '])) || '').trim();
       return rYear === targetYr && name !== '' && name !== 'નામ';
     });
-    const hasMalik = yrRows.some(r => {
-      const rl = String((r && (r['Role'] || r['Roll'] || r['રોલ'] || r['રોલ '])) || '').trim().toLowerCase();
-      return rl === 'માલિક' || rl === 'owner' || rl === 'malik';
-    });
-    const hasKhedu = yrRows.some(r => {
-      const rl = String((r && (r['Role'] || r['Roll'] || r['રોલ'] || r['રોલ '])) || '').trim().toLowerCase();
-      return rl === 'ખેડૂ' || rl === 'ખેડૂત' || rl === 'farmer' || rl === 'bhagiya' || rl === 'ભાગીયા';
-    });
+    const roleOf = r => String((r && (r['Role'] || r['Roll'] || r['રોલ'] || r['રોલ '])) || '').trim().toLowerCase();
+    const hasMalik = yrRows.some(r => ['માલિક','owner','malik'].includes(roleOf(r)));
+    const hasKhedu = yrRows.some(r => ['ખેડૂ','ખેડુ','ખેડૂત','farmer','bhagiya','ભાગીયા','ભાગીદાર'].includes(roleOf(r)));
     const kheduNotReq = isKheduNotRequiredForYear(targetYr);
-    if(!yrRows.length){
-      return !!kheduNotReq;
-    }
-    if(hasMalik && kheduNotReq){
-      return true;
-    }
-    return hasKhedu;
+    return hasMalik && (hasKhedu || kheduNotReq);
   }
   function checkCurrentYearBhagiyaReminder_(){
     try{
@@ -2656,7 +2660,8 @@ body.login-locked #appDetailsModal.is-open {
     if(selYear && yr && [...selYear.options].some(o => o.value === yr)){
       selYear.value = yr;
     }
-    alert('🔔 નવા વર્ષ (' + yr + ') માટે માલિક અને ખેડૂ બંને નવા વર્ષ માટે જરૂરી છે (સિલેક્ટ કરી ચાલુ રાખો યા નવા ઉમેરો)');
+    const needText = 'બાકી રહેલી Role';
+    alert('🔔 નવા વર્ષ (' + yr + ') માટે ' + needText + ' ની એન્ટ્રી જરૂરી છે (સિલેક્ટ કરી ચાલુ રાખો યા નવા ઉમેરો).');
     openMasterModal('Bhagiya_Master');
     openAddMasterForm();
     const addModal = document.getElementById('modalAddEditMaster');
@@ -2673,7 +2678,7 @@ body.login-locked #appDetailsModal.is-open {
     if(modal) modal.style.display = 'none';
     alert('⏸️ રીમાઇન્ડર બંધ થાય છે. જ્યાં સુધી નવા વર્ષમાં ભાગ્યા એન્ટ્રી નહીં થાય ત્યાં સુધી નવા લોગિન અથવા નવી એન્ટ્રી વખતે આ Reminder આવશે.');
   }
-  function showYearOwnerNotice(year) {
+  function showYearOwnerNotice(year, missingRolesOverride) {
   activeYearOwnerNotice = String(year || '').trim();
   const modal = document.getElementById('yearOwnerNoticeModal');
   const list = document.getElementById('yearPartnerSelectionList');
@@ -2681,52 +2686,53 @@ body.login-locked #appDetailsModal.is-open {
 
   const start = parseInt(activeYearOwnerNotice.split('-')[0], 10);
   if (isNaN(start)) return;
+  const roleOf = r => String((r && (r['રોલ'] || r['Role'] || r['Roll'] || '')) || '').trim().toLowerCase();
+  const isOwnerRole = role => ['માલિક','owner','malik'].includes(role);
+  const isFarmerRole = role => ['ખેડૂ','ખેડુ','ખેડૂત','farmer','bhagiya','ભાગીયા','ભાગીદાર'].includes(role);
+  const currentRows = (appData.Bhagiya_Master || []).filter(r => normalizeYearCode(r['વર્ષ'] || r['Year'] || '') === normalizeYearCode(activeYearOwnerNotice) && String(r['નામ'] || r['Name'] || '').trim());
+  const hasOwner = currentRows.some(r => isOwnerRole(roleOf(r)));
+  const hasFarmer = currentRows.some(r => isFarmerRole(roleOf(r)));
+  const farmerNotRequired = isKheduNotRequiredForYear(activeYearOwnerNotice);
+  const missingRoles = Array.isArray(missingRolesOverride)
+    ? missingRolesOverride
+    : [!hasOwner ? 'OWNER' : '', (!hasFarmer && !farmerNotRequired) ? 'FARMER' : ''].filter(Boolean);
+  const needOwner = missingRoles.includes('OWNER');
+  const needFarmer = missingRoles.includes('FARMER');
+  if (!needOwner && !needFarmer) { if(modal) modal.style.display='none'; return; }
 
   const prev = (start - 1) + '-' + String(start).slice(-2);
-  const rows = (appData.Bhagiya_Master || []).filter(r => {
-    const y = String(r['વર્ષ'] || r['Year'] || '').trim();
-    return y === prev;
-  });
-
+  const rows = (appData.Bhagiya_Master || []).filter(r => normalizeYearCode(r['વર્ષ'] || r['Year'] || '') === normalizeYearCode(prev));
   const seen = new Set();
   const partners = rows.filter(r => {
     const n = String(r['નામ'] || r['Name'] || '').trim();
-    const k = n.toLowerCase();
-    if (!n || seen.has(k)) return false;
+    const role = roleOf(r);
+    const roleNeeded = (needOwner && isOwnerRole(role)) || (needFarmer && isFarmerRole(role));
+    const k = role + '|' + n.toLowerCase();
+    if (!n || !roleNeeded || seen.has(k)) return false;
     seen.add(k);
     return true;
   });
+
+  const missingText = [needOwner ? 'માલિક' : '', needFarmer ? 'ખેડૂ' : ''].filter(Boolean).join(' અને ');
+  const heading = modal ? modal.querySelector('h3') : null;
+  if (heading) heading.textContent = '🔔 નવા વર્ષ માટે ' + missingText + ' ની એન્ટ્રી બાકી છે.';
+  const notReqBtn = document.getElementById('jkKheduNotRequiredBtn');
+  if (notReqBtn) notReqBtn.style.display = needFarmer ? 'block' : 'none';
 
   if (partners.length) {
     list.innerHTML = partners.map(r => {
       const n = String(r['નામ'] || r['Name'] || '').trim();
       const role = String(r['રોલ'] || r['Role'] || r['Roll'] || '').trim();
       return `
-        <label style="
-          display:grid;
-          grid-template-columns:40px minmax(0,1fr) auto;
-          align-items:center;
-          gap:10px;
-          width:100%;
-          box-sizing:border-box;
-          padding:12px 8px;
-          border-bottom:1px solid #edf1ed;
-          text-align:left;
-        ">
+        <label style="display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:12px 8px;border-bottom:1px solid #edf1ed;text-align:left;">
           <input type="checkbox" class="year-partner-check" value="${escapeHtml(n)}" style="width:22px;height:22px;margin:0;justify-self:center;">
           <span style="display:block;min-width:0;font-weight:600;line-height:1.5;overflow-wrap:anywhere;color:inherit;">${escapeHtml(n)}</span>
           <small style="display:block;max-width:75px;text-align:right;line-height:1.4;color:#64748b;overflow-wrap:anywhere;">${escapeHtml(role)}</small>
-        </label>
-      `;
+        </label>`;
     }).join('');
   } else {
-    list.innerHTML = `
-      <p style="text-align:center;color:#64748b;padding:15px">
-        પાછલા વર્ષના ભાગીદારો મળ્યા નથી.
-      </p>
-    `;
+    list.innerHTML = '<p style="text-align:center;color:#64748b;padding:15px">પાછલા વર્ષમાં જરૂરી Role (' + escapeHtml(missingText) + ') ના ભાગીદાર મળ્યા નથી. “નવા ઉમેરો” દબાવી નવી એન્ટ્રી કરો.</p>';
   }
-
   if (modal) modal.style.display = 'flex';
 }
 
@@ -2773,8 +2779,14 @@ body.login-locked #appDetailsModal.is-open {
     appPost({action:'acknowledgeYearNotice', year:year, continueExisting:true, selectedNames:selected})
       .then(res => {
         setSavingAnimation(contBtn, false, '', origBtnHtml);
-        finishYearNotice(year);
-        alert((res.copiedCount || selected.length || 0) + ' ભાગીદાર નવા વર્ષમાં સેવ થયા.');
+        alert((res.copiedCount || 0) + ' ભાગીદાર નવા વર્ષમાં સેવ થયા.');
+        if (res && res.pendingYearNotice) {
+          pendingNewYearReminder = year;
+          activeYearOwnerNotice = year;
+          showYearOwnerNotice(year, res.missingRoles || []);
+        } else {
+          finishYearNotice(year);
+        }
         fetchData();
       })
       .catch(async () => {
@@ -2802,9 +2814,11 @@ body.login-locked #appDetailsModal.is-open {
             savedCount++;
           }
           setSavingAnimation(contBtn, false, '', origBtnHtml);
-          finishYearNotice(year);
           alert(savedCount + ' ભાગીદાર નવા વર્ષ (' + year + ') માં સેવ થયા.');
-          fetchData();
+          fetchData().then(() => {
+            if (hasBhagiyaEntryInYear(year)) finishYearNotice(year);
+            else { pendingNewYearReminder = year; showYearOwnerNotice(year); }
+          });
         } catch (err2) {
           setSavingAnimation(contBtn, false, '', origBtnHtml);
           alert('ભાગીદાર સેવ કરવામાં ભૂલ: ' + (err2 && err2.message ? err2.message : err2));
@@ -5376,12 +5390,18 @@ body.login-locked #appDetailsModal.is-open {
       .then(result => {
         setSavingAnimation(mSaveBtn, false, '', mSaveOrig);
         if(!result || result.status !== 'success') throw new Error((result && result.message) || 'રેકોર્ડ સેવ થયો નથી.');
+        if (sheetKey === 'Bhagiya_Master') {
+          const savedRole = String(rowValues[5] || '').trim().toLowerCase();
+          const savedYear = normalizeYearCode(rowValues[0] || '');
+          if (['ખેડૂ','ખેડુ','ખેડૂત','farmer','bhagiya','ભાગીયા','ભાગીદાર'].includes(savedRole)) setKheduNotRequiredForYear(savedYear, false);
+        }
         alert(result.message || "રેકોર્ડ સફળતાપૂર્વક સેવ થઈ ગયો!");
         document.getElementById("modalAddEditMaster").style.display = "none";
         fetchData().then(() => {
-          const curYr = document.getElementById('dashboardYearFilter')?.value || activeYearOwnerNotice || pendingNewYearReminder;
-          if(sheetKey === 'Bhagiya_Master' && hasBhagiyaEntryInYear(curYr)){
-            finishYearNotice(curYr);
+          const curYr = normalizeYearCode(document.getElementById('dashboardYearFilter')?.value || activeYearOwnerNotice || pendingNewYearReminder || '');
+          if(sheetKey === 'Bhagiya_Master' && curYr){
+            if (hasBhagiyaEntryInYear(curYr)) finishYearNotice(curYr);
+            else { pendingNewYearReminder = curYr; showYearOwnerNotice(curYr); }
           }
         });
         openMasterModal(sheetKey);
@@ -6188,6 +6208,17 @@ body.login-locked #appDetailsModal.is-open {
         updateApprovalAndRequestButtonsFromAppData_();
         return appPost({action:'validateOwnerSession',adminToken:ADMIN_VERIFICATION_TOKEN}).catch(()=>null);
       }).then(r=>{
+        if (r && r.data && Array.isArray(r.data.kheduNotRequiredYears)) {
+          const serverYears = new Set(r.data.kheduNotRequiredYears.map(normalizeYearCode));
+          try {
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+              const key = localStorage.key(i) || '';
+              if (key.indexOf('jk_khedu_not_required_') === 0 && !serverYears.has(normalizeYearCode(key.substring('jk_khedu_not_required_'.length)))) localStorage.removeItem(key);
+            }
+          } catch (_) {}
+          runtimeKheduNotRequiredYears.clear();
+          serverYears.forEach(y => setKheduNotRequiredForYear(y, true));
+        }
         refreshYearActionButtons();
         const curDashYr = normalizeYearCode(getSelectedDashboardYear() || getYear(new Date().toISOString().slice(0,10)) || '');
         const y=(r&&r.data&&r.data.pendingYearNotice)||pendingNewYearReminder||((curDashYr && !hasBhagiyaEntryInYear(curDashYr)) ? curDashYr : '');
@@ -6399,16 +6430,17 @@ body.login-locked #appDetailsModal.is-open {
       const hasOtherConn = !!(info && (info.hasEmailInOtherSheets || info.isMultiDbUser || (Array.isArray(info.databases) && info.databases.length > 1))) ||
         regs.filter(u => String(u.Email || '').trim().toLowerCase() === curEmail).length > 1;
       const isDisabledFlag = !!(hasDisabledOther || localDisabled);
-      const showReq = (typeof info.showRequestButton === 'boolean')
+      const showReq = !info.hasPendingAccessRequest && ((typeof info.showRequestButton === 'boolean')
         ? (info.showRequestButton || (hasOtherConn && isDisabledFlag))
-        : (hasOtherConn && isDisabledFlag);
+        : (hasOtherConn && isDisabledFlag));
 
       const hasDisabledNow = Array.isArray(info && info.disabledOtherDatabases) && info.disabledOtherDatabases.length > 0;
+      // પોતાનાં નવા Database નો Owner હોવા છતાં જૂના Disabled Database માટે Request કરી શકે.
+      const finalShowReq = !!showReq;
       const isReadOnlyMode = !info.isMaster && !hasDisabledNow &&
         (String(info.accessMode || (d && d.__accessMode) || '').toUpperCase() === 'READ_ONLY');
-      const showWriteReq = !finalShowReq && !!(info.showWriteRequestButton || isReadOnlyMode);
+      const showWriteReq = !finalShowReq && !info.hasPendingWriteRequest && !!(info.showWriteRequestButton || isReadOnlyMode);
 
-      const finalShowReq = !!(showReq && !info.isOwner1);
       const rawShowAppr = (typeof info.showApproveButton === 'boolean') ? (info.showApproveButton || localPending) : localPending;
       const finalShowAppr = !!(rawShowAppr && !finalShowReq);
       if (reqBtn) {
@@ -6598,7 +6630,8 @@ body.login-locked #appDetailsModal.is-open {
     appPost({
       action: 'requestApprovalPasswordOtp',
       email: email,
-      purpose: JK_LAST_APPR_PW_PURPOSE
+      purpose: JK_LAST_APPR_PW_PURPOSE,
+      targetSpreadsheetId: getSelectedTargetSpreadsheetId()
     }).then(r => {
       if (msgEl) msgEl.innerText = r.message || 'OTP મોકલ્યો છે.';
     }).catch(e => {
@@ -6621,7 +6654,8 @@ body.login-locked #appDetailsModal.is-open {
       purpose: JK_LAST_APPR_PW_PURPOSE,
       otp: otp,
       approvalPassword: pw,
-      confirmApprovalPassword: confirmPw
+      confirmApprovalPassword: confirmPw,
+      targetSpreadsheetId: getSelectedTargetSpreadsheetId()
     }).then(r => {
       const mInp = document.getElementById('jkMasterApprovalPassword');
       if (mInp) mInp.value = pw;

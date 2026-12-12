@@ -6463,15 +6463,20 @@ body.login-locked #appDetailsModal.is-open {
         sel.innerHTML = dbArr.map(db =>
           `<option value="${escapeHtml(db.id)}">${escapeHtml(db.name || db.id)}</option>`
         ).join('');
-        if (current && info.databases.some(d => d.id === current)) {
-          sel.value = current;
-        } else if (info.databases[0]) {
-          if (current && !info.databases.some(d => d.id === current)) {
-            try { localStorage.removeItem('jk_active_target_db_id'); } catch(_) {}
-          }
-          sel.value = info.databases[0].id;
-          JK_ACTIVE_SPREADSHEET_ID = info.databases[0].id;
+
+        // Main Owner માટે હંમેશા પોતાનું મુખ્ય Database default રાખવું.
+        const signedInEmail = String((window.jkFarmerAuthState && window.jkFarmerAuthState.userEmail) || getSavedOwnerEmail() || '').trim().toLowerCase();
+        const ownerMainDb = signedInEmail === 'virendra.rav@gmail.com'
+          ? dbArr.find(db => String(db.name || '').trim().toLowerCase() === 'j k rao farms account')
+          : null;
+        const preferredDb = ownerMainDb || (current ? dbArr.find(db => String(db.id) === current) : null) || dbArr[0];
+        if (preferredDb && preferredDb.id) {
+          const changedDb = String(current || '') !== String(preferredDb.id);
+          sel.value = preferredDb.id;
+          JK_ACTIVE_SPREADSHEET_ID = String(preferredDb.id);
           try { localStorage.setItem('jk_active_target_db_id', JK_ACTIVE_SPREADSHEET_ID); } catch(_) {}
+          // જો અગાઉ બીજું Database ખુલ્યું હોય તો મુખ્ય Databaseનું data પણ ફરી load કરવું.
+          if (changedDb) setTimeout(() => { try { fetchData(true); } catch (_) {} }, 0);
         }
       }
       applyReadOnlyAndApprovalUi(info);

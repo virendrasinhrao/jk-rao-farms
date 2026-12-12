@@ -6469,7 +6469,9 @@ body.login-locked #appDetailsModal.is-open {
         const ownerMainDb = signedInEmail === 'virendra.rav@gmail.com'
           ? dbArr.find(db => String(db.name || '').trim().toLowerCase() === 'j k rao farms account')
           : null;
-        const preferredDb = ownerMainDb || (current ? dbArr.find(db => String(db.id) === current) : null) || dbArr[0];
+        const manuallyChosen = (() => { try { return sessionStorage.getItem('jk_manual_db_choice') === '1'; } catch (_) { return false; } })();
+        const currentDb = current ? dbArr.find(db => String(db.id) === current) : null;
+        const preferredDb = ownerMainDb || (manuallyChosen && currentDb ? currentDb : null) || dbArr.find(db => db.isOwnDb) || currentDb || dbArr[0];
         if (preferredDb && preferredDb.id) {
           const changedDb = String(current || '') !== String(preferredDb.id);
           sel.value = preferredDb.id;
@@ -6484,6 +6486,7 @@ body.login-locked #appDetailsModal.is-open {
   }
 
   function switchActiveDatabase(dbId) {
+    try { sessionStorage.setItem('jk_manual_db_choice', '1'); } catch (_) {}
     JK_ACTIVE_SPREADSHEET_ID = String(dbId || '').trim();
     try { localStorage.setItem('jk_active_target_db_id', JK_ACTIVE_SPREADSHEET_ID); } catch(_) {}
     const reqBtn = document.getElementById('jkEditRequestBtn');
@@ -6507,28 +6510,34 @@ body.login-locked #appDetailsModal.is-open {
 
     if (reqBox) {
       const pending = reqs.filter(x => String(x.Status || '') === 'Pending');
-      reqBox.innerHTML = pending.length ? pending.map(x => {
-        let meta = {};
-        try { meta = x.PayloadJson ? JSON.parse(String(x.PayloadJson)) : {}; } catch (_) {}
-        const actType = String(x.ActionType || 'ACCESS').toUpperCase();
-        const isWriteReq = actType === 'WRITE_ACCESS';
-        const approveLabel = isWriteReq ? '✓ Approve Write Permission' : '✓ Approve (Read-Only)';
-        const accessTypeTxt = meta.accessType ? ` · Type: <b>${escapeHtml(meta.accessType)}</b>` : '';
-        const validUntilTxt = meta.validUntil ? ` (Valid Until: ${escapeHtml(meta.validUntil)})` : '';
-        const reqDateTxt = meta.requestDate ? ` · Date: <b>${escapeHtml(meta.requestDate)}</b>` : '';
-        const reqNameTxt = meta.requesterName ? ` (${escapeHtml(meta.requesterName)})` : '';
-        return `
-        <div style="border:1px solid #475569;border-radius:8px;padding:10px;margin-bottom:8px;background:#1e293b;">
-          <div><b>Request Id:</b> <span style="color:#7dd3fc;">${escapeHtml(x.RequestId || '')}</span>${reqDateTxt}</div>
-          <div><b>Email (Requested):</b> <span style="color:#fde68a;">${escapeHtml(x.RequestedBy || '')}</span>${reqNameTxt}</div>
-          <div><b>Sheet:</b> ${escapeHtml(x.SheetName || '')}${accessTypeTxt}${validUntilTxt}</div>
-          <div style="color:#a7f3d0;font-weight:700;margin-top:4px;"><b>Details:</b> ${escapeHtml(x.Reason || meta.details || '')}</div>
-          <div style="display:flex;gap:6px;margin-top:8px;">
-            <button type="button" onclick="reviewEditRequestRow(${Number(x._row)}, 'Approved', this)" style="background:#16a34a;color:#fff;border:0;border-radius:6px;padding:6px 12px;font-weight:800;cursor:pointer;">${approveLabel}</button>
-            <button type="button" onclick="reviewEditRequestRow(${Number(x._row)}, 'Rejected', this)" style="background:#dc2626;color:#fff;border:0;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer;">✕ Reject</button>
-          </div>
-        </div>`;
-      }).join('') : '<div style="color:#94a3b8;">કોઈ Pending Request નથી.</div>';
+      if (!pending.length) {
+        reqBox.innerHTML = '<div style="color:#94a3b8;">કોઈ Pending Request નથી.</div>';
+      } else {
+        const options = pending.map(x => {
+          const email = String(x.RequestedBy || '').trim().toLowerCase();
+          const action = String(x.ActionType || 'ACCESS').trim().toUpperCase();
+          return `<option value="${Number(x._row)}" data-action="${escapeHtml(action)}">${escapeHtml(email)}</option>`;
+        }).join('');
+        reqBox.innerHTML = `
+          <div style="display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:10px;">
+            <label style="font-weight:800;color:#e2e8f0;">Request Email
+              <select id="jkApprovalRequestEmail" onchange="syncApprovalRequestSelection()" style="display:block;width:100%;margin-top:5px;padding:10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #64748b;">${options}</select>
+            </label>
+            <label style="font-weight:800;color:#e2e8f0;">Permission
+              <select id="jkApprovalRequestPermission" disabled style="display:block;width:100%;margin-top:5px;padding:10px;border-radius:8px;background:#1e293b;color:#facc15;border:1px solid #64748b;">
+                <option value="READ_ONLY">READ-ONLY (View + Download)</option>
+                <option value="FULL">WRITE PERMISSION</option>
+              </select>
+            </label>
+            <div id="jkApprovalRequestDetails" style="color:#a7f3d0;font-size:13px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" onclick="reviewSelectedApprovalRequest('Approved',this)" style="background:#16a34a;color:#fff;border:0;border-radius:7px;padding:9px 13px;font-weight:800;cursor:pointer;">✓ Approve Selected Request</button>
+              <button type="button" onclick="reviewSelectedApprovalRequest('Rejected',this)" style="background:#dc2626;color:#fff;border:0;border-radius:7px;padding:9px 13px;font-weight:800;cursor:pointer;">✕ Reject</button>
+            </div>
+            <div style="color:#fbbf24;font-size:12px;">Email અને Permission Request પ્રમાણે આપમેળે પસંદ થશે. Approve / Reject માટે ફક્ત Owner 1 Approval Password દાખલ કરો.</div>
+          </div>`;
+        syncApprovalRequestSelection();
+      }
     }
 
     if (regBox) {
@@ -6703,6 +6712,33 @@ body.login-locked #appDetailsModal.is-open {
     });
   }
 
+  function syncApprovalRequestSelection() {
+    const sel = document.getElementById('jkApprovalRequestEmail');
+    const perm = document.getElementById('jkApprovalRequestPermission');
+    const details = document.getElementById('jkApprovalRequestDetails');
+    if (!sel) return;
+    const row = Number(sel.value || 0);
+    const req = ((appData && appData.Edit_Approval_Requests) || []).find(x => Number(x._row) === row);
+    if (!req) return;
+    const meta = (() => { try { return req.PayloadJson ? JSON.parse(String(req.PayloadJson)) : {}; } catch (_) { return {}; } })();
+    const action = String(req.ActionType || 'ACCESS').trim().toUpperCase();
+    const isWrite = action === 'WRITE_ACCESS';
+    if (perm) perm.value = isWrite ? 'FULL' : 'READ_ONLY';
+    if (details) {
+      details.innerHTML = '<b>Database:</b> ' + escapeHtml(req.SheetName || '') +
+        ' · <b>Request:</b> ' + (isWrite ? 'WRITE PERMISSION' : 'READ-ONLY ACCESS') +
+        (meta.requestDate ? ' · <b>Date:</b> ' + escapeHtml(meta.requestDate) : '') +
+        '<br><b>Details:</b> ' + escapeHtml(req.Reason || meta.details || '');
+    }
+  }
+
+  function reviewSelectedApprovalRequest(decision, btn) {
+    const sel = document.getElementById('jkApprovalRequestEmail');
+    const row = Number(sel && sel.value || 0);
+    if (!row) { alert('Pending Request પસંદ કરો.'); return; }
+    reviewEditRequestRow(row, decision, btn);
+  }
+
   function reviewEditRequestRow(row, decision, btn) {
     if (!(appData && appData.__canManageCurrentDb)) {
       alert('આ સુવિધા ફક્ત Sheet ના Owner 1 માટે જ છે.');
@@ -6713,8 +6749,10 @@ body.login-locked #appDetailsModal.is-open {
       alert('Approve / Reject કરવા પહેલાં Owner 1 Approval Password દાખલ કરો.');
       return;
     }
+    const selectedRequest = ((appData && appData.Edit_Approval_Requests) || []).find(x => Number(x._row) === Number(row));
+    if (!selectedRequest) { alert('આ Request મળી નથી. Refresh કરીને ફરી પ્રયાસ કરો.'); return; }
     if (btn) btn.disabled = true;
-    appPost({ action: 'reviewEditApproval', row: row, decision: decision, approvalPassword: approvalPassword }).then(r => {
+    appPost({ action: 'reviewEditApproval', row: row, decision: decision, targetSpreadsheetId: String(selectedRequest.SpreadsheetId || '').trim(), approvalPassword: approvalPassword }).then(r => {
       alert(r.message || 'પૂર્ણ થયું.');
       // Approved/Rejected request is no longer pending: refresh server state and hide Approve button when none remain.
       return fetchData(true).then(() => refreshUserDatabasesList()).then(() => {

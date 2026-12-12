@@ -6407,17 +6407,19 @@ body.login-locked #appDetailsModal.is-open {
         (String(info.accessMode || (d && d.__accessMode) || '').toUpperCase() === 'READ_ONLY');
       const showWriteReq = !showReq && !!(info.showWriteRequestButton || isReadOnlyMode);
 
+      const finalShowReq = !!(showReq && !info.isOwner1);
+      const rawShowAppr = (typeof info.showApproveButton === 'boolean') ? (info.showApproveButton || localPending) : localPending;
+      const finalShowAppr = !!(rawShowAppr && !finalShowReq);
       if (reqBtn) {
-        reqBtn.style.display = showReq ? 'inline-block' : 'none';
-        reqBtn.innerHTML = '✉️ Access Active Request';
+        reqBtn.style.display = finalShowReq ? 'inline-block' : 'none';
+        reqBtn.innerHTML = '✉️ Request for Access';
       }
       if (writeReqBtn) {
         writeReqBtn.style.display = showWriteReq ? 'inline-block' : 'none';
         writeReqBtn.innerHTML = '✍️ Request for Write Permission';
       }
       if (masterBtn) {
-        const showAppr = (typeof info.showApproveButton === 'boolean') ? (info.showApproveButton || localPending) : localPending;
-        masterBtn.style.display = showAppr ? 'inline-block' : 'none';
+        masterBtn.style.display = finalShowAppr ? 'inline-block' : 'none';
         masterBtn.innerHTML = '🛡️ Approve Request';
       }
       if (sel) {

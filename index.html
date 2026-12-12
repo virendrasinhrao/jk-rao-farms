@@ -2894,6 +2894,7 @@ body.login-locked #appDetailsModal.is-open {
         renderBillRecordTable();
         if (typeof filterBillRecordTable === 'function') filterBillRecordTable();
         if (typeof filterGallery === 'function' && document.getElementById('searchGallery')?.value) filterGallery();
+        if (typeof refreshUserDatabasesList === 'function') { try { refreshUserDatabasesList(); } catch(_) {} }
         if(icon) icon.className = "";
       })
       .catch(err => { 
@@ -6249,8 +6250,10 @@ body.login-locked #appDetailsModal.is-open {
       String(u.Status || '').trim().toUpperCase() === 'DISABLED'
     ) || !!(window.jkFarmerAuthState && window.jkFarmerAuthState.enabled && String(d.__userStatus || '').toUpperCase() === 'DISABLED');
 
+    const hasOtherSheetConn = regs.filter(u => String(u.Email || '').trim().toLowerCase() === curEmail).length > 1 ||
+      !!(d && (d.__isMultiDbUser || (Array.isArray(d.__userDatabases) && d.__userDatabases.length > 1)));
     if (reqBtn) {
-      reqBtn.style.display = isDisabledInOther ? 'inline-block' : 'none';
+      reqBtn.style.display = (hasOtherSheetConn && isDisabledInOther) ? 'inline-block' : 'none';
       reqBtn.innerHTML = '✉️ Access Active Request';
     }
     if (masterBtn) {
@@ -6295,7 +6298,12 @@ body.login-locked #appDetailsModal.is-open {
 
       if (reqBtn) {
         const hasDisabledOther = Array.isArray(info && info.disabledOtherDatabases) && info.disabledOtherDatabases.length > 0;
-        const showReq = !!(hasDisabledOther || localDisabled || (info && info.showRequestButton === true));
+        const hasOtherConn = !!(info && (info.hasEmailInOtherSheets || info.isMultiDbUser || (Array.isArray(info.databases) && info.databases.length > 1))) ||
+          regs.filter(u => String(u.Email || '').trim().toLowerCase() === curEmail).length > 1;
+        const isDisabledFlag = !!(hasDisabledOther || localDisabled);
+        const showReq = (typeof info.showRequestButton === 'boolean')
+          ? (info.showRequestButton || (hasOtherConn && isDisabledFlag))
+          : (hasOtherConn && isDisabledFlag);
         reqBtn.style.display = showReq ? 'inline-block' : 'none';
         reqBtn.innerHTML = '✉️ Access Active Request';
       }

@@ -6403,9 +6403,10 @@ body.login-locked #appDetailsModal.is-open {
         ? (info.showRequestButton || (hasOtherConn && isDisabledFlag))
         : (hasOtherConn && isDisabledFlag);
 
-      const isReadOnlyMode = !info.isMaster && !info.isOwner1 &&
+      const hasDisabledNow = Array.isArray(info && info.disabledOtherDatabases) && info.disabledOtherDatabases.length > 0;
+      const isReadOnlyMode = !info.isMaster && !hasDisabledNow &&
         (String(info.accessMode || (d && d.__accessMode) || '').toUpperCase() === 'READ_ONLY');
-      const showWriteReq = !showReq && !!(info.showWriteRequestButton || isReadOnlyMode);
+      const showWriteReq = !finalShowReq && !!(info.showWriteRequestButton || isReadOnlyMode);
 
       const finalShowReq = !!(showReq && !info.isOwner1);
       const rawShowAppr = (typeof info.showApproveButton === 'boolean') ? (info.showApproveButton || localPending) : localPending;
@@ -6709,6 +6710,8 @@ body.login-locked #appDetailsModal.is-open {
     if (reasonEl) reasonEl.value = '';
 
     if (mode === 'WRITE_ACCESS') {
+      if (emEl) { emEl.readOnly = true; emEl.classList.add('readonly-bg'); }
+      if (subEl) { subEl.style.display = 'block'; }
       if (actEl) actEl.value = 'WRITE_ACCESS';
       if (titleEl) titleEl.innerText = '✍️ Request for Write Permission';
       if (subEl) subEl.innerText = 'હાલ તમારી પાસે માત્ર Read-Only પરવાનગી છે. ડેટા લખવા / સુધારવા માટે Write Permission ની વિનંતી મોકલો.';
@@ -6717,8 +6720,9 @@ body.login-locked #appDetailsModal.is-open {
       if (subBtn) subBtn.style.background = '#0284c7';
     } else {
       if (actEl) actEl.value = 'ACCESS';
-      if (titleEl) titleEl.innerText = '✉️ Access Active Request';
-      if (subEl) subEl.innerText = 'Sheet Access Active કરવા માટે Access Type અને Details ભરીને વિનંતી મોકલો (પ્રથમ મંજૂરી Read-Only મળશે).';
+      if (titleEl) titleEl.innerText = '✉️ Request for Access';
+      if (subEl) { subEl.innerText = ''; subEl.style.display = 'none'; }
+      if (emEl) { emEl.readOnly = false; emEl.classList.remove('readonly-bg'); }
       if (typeGroup) typeGroup.style.display = 'block';
       const accSel = document.getElementById('jkReqAccessType');
       if (accSel) accSel.value = 'REJOINING';
@@ -6755,6 +6759,7 @@ body.login-locked #appDetailsModal.is-open {
   function submitEditApprovalRequest() {
     const requestId = String(document.getElementById('jkReqId')?.value || '').trim();
     const requestDate = String(document.getElementById('jkReqDate')?.value || '').trim();
+    const enteredEmail = String(document.getElementById('jkReqEmail')?.value || '').trim().toLowerCase();
     const requesterName = String(document.getElementById('jkReqName')?.value || '').trim();
     const sheetName = String(document.getElementById('jkReqSheetName')?.value || '').trim();
     const entryId = String(document.getElementById('jkReqEntryId')?.value || '').trim();
@@ -6771,8 +6776,16 @@ body.login-locked #appDetailsModal.is-open {
     }
     if (!reason) { alert('Details લખવું જરૂરી છે.'); return; }
 
+    const info = window.JK_LAST_DB_USER_INFO || {};
+    const disabledList = Array.isArray(info.disabledOtherDatabases) ? info.disabledOtherDatabases : [];
+    const reqTargetDbId = (actionType === 'ACCESS' && disabledList.length > 0)
+      ? String(disabledList[0].spreadsheetId || '').trim()
+      : String((typeof getSelectedTargetSpreadsheetId === 'function' ? getSelectedTargetSpreadsheetId() : '') || window.JK_ACTIVE_SPREADSHEET_ID || '').trim();
+
     appPost({
       action: 'requestEditApproval',
+      targetEmail: enteredEmail || undefined,
+      targetSpreadsheetId: reqTargetDbId || undefined,
       requestId: requestId,
       requestDate: requestDate,
       requesterName: requesterName,

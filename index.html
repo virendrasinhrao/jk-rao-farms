@@ -6444,7 +6444,12 @@ body.login-locked #appDetailsModal.is-open {
     const masterBtn = document.getElementById('jkMasterAccessPanelBtn');
     const isMaster = !!info.isMaster || !!(window.appData && window.appData.__isMasterOwner);
     const isOwnDb = !!info.isOwnActiveDb;
-    const disabled = !!info.activeDatabaseDisabled;
+    const selectedDbId = String((typeof getSelectedTargetSpreadsheetId === 'function' ? getSelectedTargetSpreadsheetId() : '') || window.JK_ACTIVE_SPREADSHEET_ID || '').trim();
+    const disabledList = Array.isArray(info.disabledOtherDatabases) ? info.disabledOtherDatabases : [];
+    const disabledInList = !!selectedDbId && disabledList.some(db =>
+      String((db && (db.spreadsheetId || db.id || db.targetSpreadsheetId)) || '').trim() === selectedDbId
+    );
+    const disabled = !!info.activeDatabaseDisabled || disabledInList;
     const readOnly = !isMaster && !disabled && !isOwnDb &&
       (String(info.accessMode || '').toUpperCase() === 'READ_ONLY' || !!info.isReadOnlyApproved);
     const pendingAccess = !!info.hasPendingAccessRequest;
@@ -6502,8 +6507,14 @@ body.login-locked #appDetailsModal.is-open {
 
       window.JK_LAST_DB_USER_INFO = info;
       const writeReqBtn = document.getElementById('jkWriteRequestBtn');
-      const finalShowReq = !info.isMaster && !info.isOwnActiveDb && !!info.activeDatabaseDisabled;
-      const isReadOnlyMode = !info.isMaster && !info.activeDatabaseDisabled && !info.isOwnActiveDb &&
+      const selectedDbIdForRequest = String(curDbId || '').trim();
+      const disabledDbList = Array.isArray(info.disabledOtherDatabases) ? info.disabledOtherDatabases : [];
+      const selectedDbInDisabledList = !!selectedDbIdForRequest && disabledDbList.some(db =>
+        String((db && (db.spreadsheetId || db.id || db.targetSpreadsheetId)) || '').trim() === selectedDbIdForRequest
+      );
+      const selectedDbDisabled = !!info.activeDatabaseDisabled || selectedDbInDisabledList;
+      const finalShowReq = !info.isMaster && !info.isOwnActiveDb && (selectedDbDisabled || !!info.hasPendingAccessRequest);
+      const isReadOnlyMode = !info.isMaster && !selectedDbDisabled && !info.isOwnActiveDb &&
         (String(info.accessMode || '').toUpperCase() === 'READ_ONLY' || !!info.isReadOnlyApproved);
       const showWriteReq = isReadOnlyMode && !info.hasPendingWriteRequest;
       const finalShowAppr = !!info.showApproveButton;

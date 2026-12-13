@@ -1024,7 +1024,31 @@ body.login-locked #appDetailsModal.is-open {
   z-index: 2147483647 !important;
 }
 
-\n/* Subtle animated emphasis for Access / Write Permission / Approval actions */\n#jkEditRequestBtn, #jkWriteRequestBtn, #jkMasterAccessPanelBtn { animation:jkPermissionGlow 1.8s ease-in-out infinite; }\n@keyframes jkPermissionGlow { 0%,100%{filter:brightness(1);box-shadow:0 0 0 rgba(56,189,248,0)} 50%{filter:brightness(1.12);box-shadow:0 0 12px rgba(56,189,248,.42)} }\n</style>
+\n/* Subtle animated emphasis for Access / Write Permission / Approval actions */\n#jkEditRequestBtn, #jkWriteRequestBtn, #jkMasterAccessPanelBtn { animation:jkPermissionGlow 1.8s ease-in-out infinite; }\n@keyframes jkPermissionGlow { 0%,100%{filter:brightness(1);box-shadow:0 0 0 rgba(56,189,248,0)} 50%{filter:brightness(1.12);box-shadow:0 0 12px rgba(56,189,248,.42)} }\n
+/* Final compact mobile login sizing: override later legacy mobile rules */
+@media screen and (max-width: 600px) {
+  body.login-locked #loginPage .login-card {
+    width: min(92vw, 320px) !important;
+    max-width: 320px !important;
+    max-height: calc(100dvh - 20px) !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    padding: 12px 14px !important;
+    margin: auto !important;
+    border-radius: 16px !important;
+  }
+  body.login-locked #loginPage .login-brand-wrap { margin-bottom: 6px !important; }
+  body.login-locked #loginPage .login-brand-wrap img { max-height: 38px !important; width: auto !important; }
+  body.login-locked #loginPage .login-sub { font-size: 18px !important; margin-bottom: 3px !important; }
+  body.login-locked #loginPage .login-desc { font-size: 10px !important; margin-bottom: 5px !important; }
+  body.login-locked #loginPage label { margin: 6px 0 3px !important; font-size: 11px !important; }
+  body.login-locked #loginPage input { padding: 7px 9px !important; font-size: 13px !important; }
+  body.login-locked #loginPage .login-btn-wrap { margin-top: 7px !important; }
+  body.login-locked #loginPage .login-main { padding: 8px 10px !important; }
+  body.login-locked #loginPage .login-links { gap: 5px !important; margin-top: 6px !important; }
+  body.login-locked #loginPage .login-links button { padding: 6px 5px !important; font-size: 11px !important; }
+}
+</style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="login-locked">

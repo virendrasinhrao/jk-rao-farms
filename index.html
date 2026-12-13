@@ -424,6 +424,23 @@ body.login-locked { background:#0D1520 !important; }
 body.login-locked #loginPage { background:#0D1520 !important; }
 #loginPage { background:#0D1520 !important; }
 #loginPage .login-card { width:100%; max-width:410px; box-sizing:border-box; padding:28px 24px; border-radius:22px; background:#1A2636; border:1px solid rgba(72, 232, 40, 0.35); box-shadow:0 20px 55px rgba(0,0,0,0.75), 0 0 28px rgba(72, 232, 40, 0.16); color:#FFFFFF; text-align:left; }
+/* Compact owner login for short mobile viewports */
+@media (max-height: 820px), (max-width: 430px) {
+  body.login-locked #loginPage { padding:10px 12px !important; overflow-y:auto !important; align-items:flex-start !important; }
+  #loginPage .login-card { max-width:370px; padding:15px 16px; border-radius:16px; margin:auto; }
+  #loginPage .login-brand-wrap { margin-bottom:7px; }
+  #loginPage .login-brand-wrap img { max-height:52px !important; width:auto !important; }
+  #loginPage .login-sub { font-size:20px; margin-bottom:3px; }
+  #loginPage .login-desc { font-size:12px; margin-bottom:9px; }
+  #loginPage label { margin:8px 0 4px; font-size:12px; }
+  #loginPage input { padding:9px 11px; font-size:14px; }
+  #loginPage .login-btn-wrap { margin-top:11px; }
+  #loginPage .login-main { padding:10px 14px; }
+  #loginPage .login-links { gap:6px; margin-top:7px; }
+  #loginPage .login-links button { padding:8px 7px; font-size:13px; }
+  #loginPage #loginPageError { margin:5px 0; font-size:12px; }
+  #loginPage #loginAppDetailsRow { margin-top:8px !important; padding-top:7px !important; }
+}
 #loginPage .login-brand-wrap { text-align:center; margin-bottom:14px; }
 #loginPage .login-brand { display:inline-block; background:#48E828; color:#0A2412; font-size:12px; font-weight:800; letter-spacing:0.6px; padding:6px 18px; border-radius:999px; box-shadow:0 0 24px rgba(72, 232, 40, 0.85), 0 0 42px rgba(57, 255, 20, 0.5); margin:0; }
 #loginPage .login-sub { text-align:center; font-size:24px; font-weight:800; margin:0 0 6px; color:#FFFFFF; }
@@ -5856,6 +5873,18 @@ body.login-locked #appDetailsModal.is-open {
   }
 
   function appPost(payload) {
+    const actionName = String((payload && payload.action) || '');
+    const readOnlyMutationActions = new Set([
+      'saveLiveDashboard','acknowledgeYearNotice','closeYear','undoCloseYear',
+      'saveSales','savePesticideBill','saveFertilizerBill','saveTractorExpense','saveUpadLedger',
+      'saveBhagiya','saveVepari','saveCrop','saveFertilizer','savePhoto',
+      'deleteRecord','deleteMasterRecord','updateSales','updatePesticideBill','updateFertilizerBill',
+      'updateTractorExpense','updateUpadLedger','addSales','addPesticideBill','addFertilizerBill',
+      'addTractorExpense','addUpadLedger','insertRecord','updateRecord','removeRecord'
+    ]);
+    if (document.body.classList.contains('jk-readonly-mode') && readOnlyMutationActions.has(actionName)) {
+      return Promise.reject(new Error('આ Database માટે READ-ONLY પરવાનગી છે. નવી એન્ટ્રી, Edit અથવા Delete કરવા WRITE PERMISSION જરૂરી છે.'));
+    }
     const secured=Object.assign({},payload);
     if(ADMIN_VERIFICATION_TOKEN && !secured.adminToken) secured.adminToken=ADMIN_VERIFICATION_TOKEN;
     const activeDb = getSelectedTargetSpreadsheetId();
@@ -6211,13 +6240,15 @@ body.login-locked #appDetailsModal.is-open {
     btn.disabled=true;btn.classList.add('is-logging-in');btn.innerText='LOGGING IN...';err.innerText='Getting Details...';
     verifyOwnerPin(email,mpin,false).then(()=>{
       document.getElementById('loginPageMpin').value='';
-      return Promise.resolve(fetchData(true)).catch(fetchErr=>{
-        if (fetchErr && fetchErr.message) throw fetchErr;
-      }).then(()=>refreshUserDatabasesList()).then(()=>{
+      // Load the selected database and session metadata in parallel to avoid an extra
+      // serial network round-trip during login. fetchData already refreshes the DB list.
+      return Promise.all([
+        Promise.resolve(fetchData(true)),
+        appPost({action:'validateOwnerSession',adminToken:ADMIN_VERIFICATION_TOKEN}).catch(()=>null)
+      ]).then(results=>{
+        const r=results[1];
         unlockFarmApp();
         updateApprovalAndRequestButtonsFromAppData_();
-        return appPost({action:'validateOwnerSession',adminToken:ADMIN_VERIFICATION_TOKEN}).catch(()=>null);
-      }).then(r=>{
         if (r && r.data && Array.isArray(r.data.kheduNotRequiredYears)) {
           const serverYears = new Set(r.data.kheduNotRequiredYears.map(normalizeYearCode));
           try {
@@ -6453,10 +6484,11 @@ body.login-locked #appDetailsModal.is-open {
       window.JK_LAST_DB_USER_INFO = info;
       const writeReqBtn = document.getElementById('jkWriteRequestBtn');
       // Request button belongs only to the currently selected disabled database, never to the user's own active database.
-      const finalShowReq = !info.hasPendingAccessRequest && !!info.activeDatabaseDisabled && !!info.showRequestButton;
+      const finalShowReq = !info.hasPendingAccessRequest && !!info.activeDatabaseDisabled;
       const isReadOnlyMode = !info.isMaster && !info.activeDatabaseDisabled &&
         (String(info.accessMode || (d && d.__accessMode) || '').toUpperCase() === 'READ_ONLY');
-      const showWriteReq = !finalShowReq && !info.hasPendingWriteRequest && !!(info.showWriteRequestButton || isReadOnlyMode);
+      const showWriteReq = !info.activeDatabaseDisabled && !finalShowReq &&
+        !info.hasPendingWriteRequest && !!(info.showWriteRequestButton || isReadOnlyMode);
 
       const rawShowAppr = (typeof info.showApproveButton === 'boolean') ? (info.showApproveButton || localPending) : localPending;
       const finalShowAppr = !!(rawShowAppr && !finalShowReq);

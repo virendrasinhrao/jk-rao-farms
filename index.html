@@ -6421,7 +6421,13 @@ body.login-locked #appDetailsModal.is-open {
       const isEditDelete = b.matches('.btn-edit, .btn-delete, .btn-table-delete');
       const mutationHandler = /save|submit|delete|remove|edit|update|add|newentry|insert/.test(handler);
       const mutationCaption = /નવી એન્ટ્રી|નવો ઉમેરો|ઉમેરો|સેવ કરો|સાચવો|ડિલીટ|કાઢી નાખો|ફેરફાર|edit|delete|save|add new|new entry/.test(caption);
-      const lockThis = isWriteLocked && (isEditDelete || mutationHandler || mutationCaption);
+      const isPermissionRequest =
+  b.id === 'jkEditRequestBtn' ||
+  b.id === 'jkWriteRequestBtn';
+
+const lockThis = !isPermissionRequest &&
+  isWriteLocked &&
+  (isEditDelete || mutationHandler || mutationCaption);
       b.disabled = !!lockThis;
       b.setAttribute('aria-disabled', lockThis ? 'true' : 'false');
       b.style.opacity = lockThis ? '0.5' : '';

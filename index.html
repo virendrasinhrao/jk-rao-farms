@@ -427,17 +427,17 @@ body.login-locked #loginPage { background:#0D1520 !important; }
 /* Compact owner login for short mobile viewports */
 @media (max-height: 820px), (max-width: 430px) {
   body.login-locked #loginPage { padding:10px 12px !important; overflow-y:auto !important; align-items:flex-start !important; }
-  #loginPage .login-card { max-width:370px; padding:15px 16px; border-radius:16px; margin:auto; }
+  #loginPage .login-card { max-width:340px; padding:11px 13px; border-radius:16px; margin:auto; }
   #loginPage .login-brand-wrap { margin-bottom:7px; }
-  #loginPage .login-brand-wrap img { max-height:52px !important; width:auto !important; }
-  #loginPage .login-sub { font-size:20px; margin-bottom:3px; }
-  #loginPage .login-desc { font-size:12px; margin-bottom:9px; }
+  #loginPage .login-brand-wrap img { max-height:42px !important; width:auto !important; }
+  #loginPage .login-sub { font-size:18px; margin-bottom:2px; }
+  #loginPage .login-desc { font-size:11px; margin-bottom:6px; }
   #loginPage label { margin:8px 0 4px; font-size:12px; }
-  #loginPage input { padding:9px 11px; font-size:14px; }
-  #loginPage .login-btn-wrap { margin-top:11px; }
-  #loginPage .login-main { padding:10px 14px; }
+  #loginPage input { padding:7px 10px; font-size:14px; }
+  #loginPage .login-btn-wrap { margin-top:8px; }
+  #loginPage .login-main { padding:8px 12px; }
   #loginPage .login-links { gap:6px; margin-top:7px; }
-  #loginPage .login-links button { padding:8px 7px; font-size:13px; }
+  #loginPage .login-links button { padding:7px 6px; font-size:12px; }
   #loginPage #loginPageError { margin:5px 0; font-size:12px; }
   #loginPage #loginAppDetailsRow { margin-top:8px !important; padding-top:7px !important; }
 }
@@ -1024,7 +1024,7 @@ body.login-locked #appDetailsModal.is-open {
   z-index: 2147483647 !important;
 }
 
-</style>
+\n/* Subtle animated emphasis for Access / Write Permission / Approval actions */\n#jkEditRequestBtn, #jkWriteRequestBtn, #jkMasterAccessPanelBtn { animation:jkPermissionGlow 1.8s ease-in-out infinite; }\n@keyframes jkPermissionGlow { 0%,100%{filter:brightness(1);box-shadow:0 0 0 rgba(56,189,248,0)} 50%{filter:brightness(1.12);box-shadow:0 0 12px rgba(56,189,248,.42)} }\n</style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="login-locked">
@@ -6381,73 +6381,68 @@ body.login-locked #appDetailsModal.is-open {
   }
 
   function applyReadOnlyAndApprovalUi(info) {
-    const isConnectedMulti = !!(info && info.isMultiDbUser);
-    const canManage = !!(appData && appData.__canManageCurrentDb);
-    const accessMode = String((appData && appData.__accessMode) || (info && info.accessMode) || 'FULL').toUpperCase();
-    const isReadOnly = !canManage && !info.activeDatabaseDisabled && (accessMode === 'READ_ONLY' || (!!info.isReadOnlyApproved));
+    info = info || window.JK_LAST_DB_USER_INFO || {};
+    const isMaster = !!info.isMaster || !!(window.appData && window.appData.__isMasterOwner);
+    const isReadOnly = !isMaster && !info.activeDatabaseDisabled &&
+      (String(info.accessMode || '').toUpperCase() === 'READ_ONLY' || !!info.isReadOnlyApproved);
+    const isWriteLocked = !isMaster && (!!info.activeDatabaseDisabled || isReadOnly);
     document.body.classList.toggle('jk-readonly-mode', isReadOnly);
+    document.body.classList.toggle('jk-write-locked-mode', isWriteLocked);
 
-    const masterBtn = document.getElementById('jkMasterAccessPanelBtn');
-    if (masterBtn) {
-      masterBtn.style.display = (info && info.showApproveButton) ? 'inline-block' : 'none';
-      masterBtn.innerHTML = '🛡️ Approve Request';
-    }
-
-    // In READ_ONLY mode: keep view & download enabled, disable edit/delete buttons and prompt for approval
+    // Navigation, menus, filters, viewing, print and downloads remain available.
+    // Only actual create/save/edit/delete actions are disabled.
     document.querySelectorAll('button, input[type="submit"], input[type="button"]').forEach(b => {
-      const cls = b.matches('.btn-edit, .btn-delete, .btn-table-delete, .btn-submit');
       const handler = String(b.getAttribute('onclick') || '').toLowerCase();
       const caption = String(b.innerText || b.value || '').toLowerCase();
-      const mutationHandler = /save|submit|delete|remove|edit|update|addnew|newentry|insert/.test(handler);
-      const mutationCaption = /નવી એન્ટ્રી|ઉમેરો|સેવ કરો|સાચવો|ડિલીટ|કાઢી નાખો|ફેરફાર|edit|delete|save|add new|new entry/.test(caption);
-      const isSubmit = b.matches('input[type="submit"]') || b.type === 'submit';
-      const lockThis = isReadOnly && (cls || mutationHandler || mutationCaption || isSubmit);
+      const isEditDelete = b.matches('.btn-edit, .btn-delete, .btn-table-delete');
+      const mutationHandler = /save|submit|delete|remove|edit|update|add|newentry|insert/.test(handler);
+      const mutationCaption = /નવી એન્ટ્રી|નવો ઉમેરો|ઉમેરો|સેવ કરો|સાચવો|ડિલીટ|કાઢી નાખો|ફેરફાર|edit|delete|save|add new|new entry/.test(caption);
+      const lockThis = isWriteLocked && (isEditDelete || mutationHandler || mutationCaption);
       b.disabled = !!lockThis;
-      b.style.opacity = lockThis ? '0.55' : '';
-      b.title = lockThis ? 'READ-ONLY: Write Permission મળ્યા પછી જ નવી એન્ટ્રી / Edit / Delete કરી શકશો.' : '';
+      b.setAttribute('aria-disabled', lockThis ? 'true' : 'false');
+      b.style.opacity = lockThis ? '0.5' : '';
+      b.style.cursor = lockThis ? 'not-allowed' : '';
+      b.title = lockThis ? (isReadOnly
+        ? 'Write Permission મળ્યા પછી જ નવી એન્ટ્રી / Edit / Delete કરી શકશો.'
+        : 'Access મંજૂર થયા પછી જ નવી એન્ટ્રી / ફેરફાર કરી શકશો.') : '';
     });
-    document.querySelectorAll('form').forEach(f => {
-      if (!f.dataset.jkReadonlyGuard) {
-        f.dataset.jkReadonlyGuard = '1';
-        f.addEventListener('submit', ev => {
-          if (document.body.classList.contains('jk-readonly-mode')) {
-            ev.preventDefault();
-            ev.stopImmediatePropagation();
-            alert('આ Database માટે READ-ONLY પરવાનગી છે. નવી એન્ટ્રી અથવા ફેરફાર માટે Write Permission જરૂરી છે.');
-          }
-        }, true);
-      }
-    });
-  }
-
-  function updateApprovalAndRequestButtonsFromAppData_() {
-    const reqBtn = document.getElementById('jkEditRequestBtn');
     const masterBtn = document.getElementById('jkMasterAccessPanelBtn');
-    const d = window.appData || {};
-    const canManage = !!(d.__canManageCurrentDb || d.__isMasterOwner);
-    const reqs = Array.isArray(d.Edit_Approval_Requests) ? d.Edit_Approval_Requests : [];
-    const regs = Array.isArray(d.Email_Registry) ? d.Email_Registry : [];
-    const curEmail = String((window.jkFarmerAuthState && window.jkFarmerAuthState.userEmail) || getSavedOwnerEmail() || '').trim().toLowerCase();
-
-    const hasPendingReq = reqs.some(r => String(r.Status || '').trim().toLowerCase() === 'pending');
-    const isDisabledInOther = regs.some(u =>
-      String(u.Email || '').trim().toLowerCase() === curEmail &&
-      String(u.Status || '').trim().toUpperCase() === 'DISABLED'
-    ) || !!(window.jkFarmerAuthState && window.jkFarmerAuthState.enabled && String(d.__userStatus || '').toUpperCase() === 'DISABLED');
-
-    const hasOtherSheetConn = regs.filter(u => String(u.Email || '').trim().toLowerCase() === curEmail).length > 1 ||
-      !!(d && (d.__isMultiDbUser || (Array.isArray(d.__userDatabases) && d.__userDatabases.length > 1)));
-    if (reqBtn) {
-      reqBtn.style.display = (hasOtherSheetConn && isDisabledInOther) ? 'inline-block' : 'none';
-      reqBtn.innerHTML = '✉️ Access Active Request';
-    }
     if (masterBtn) {
-      masterBtn.style.display = (canManage && hasPendingReq) ? 'inline-block' : 'none';
+      masterBtn.style.display = (!isMaster && !!info.showApproveButton) ? 'inline-block' : 'none';
       masterBtn.innerHTML = '🛡️ Approve Request';
     }
   }
 
-  async function refreshUserDatabasesList() {
+  function updateApprovalAndRequestButtonsFromAppData_()function updateApprovalAndRequestButtonsFromAppData_() {
+    const info = window.JK_LAST_DB_USER_INFO || {};
+    const reqBtn = document.getElementById('jkEditRequestBtn');
+    const writeReqBtn = document.getElementById('jkWriteRequestBtn');
+    const masterBtn = document.getElementById('jkMasterAccessPanelBtn');
+    const isMaster = !!info.isMaster || !!(window.appData && window.appData.__isMasterOwner);
+    const isOwnDb = !!info.isOwnActiveDb;
+    const disabled = !!info.activeDatabaseDisabled;
+    const readOnly = !isMaster && !disabled && !isOwnDb &&
+      (String(info.accessMode || '').toUpperCase() === 'READ_ONLY' || !!info.isReadOnlyApproved);
+    const pendingAccess = !!info.hasPendingAccessRequest;
+    const pendingWrite = !!info.hasPendingWriteRequest;
+
+    // Strict sequence: Access request first; Write request only after Read-Only approval.
+    if (reqBtn) {
+      reqBtn.style.display = (!isMaster && !isOwnDb && disabled) ? 'inline-block' : 'none';
+      reqBtn.innerHTML = pendingAccess ? '⏳ Access Request Pending' : '✉️ Request for Access';
+      reqBtn.disabled = pendingAccess;
+    }
+    if (writeReqBtn) {
+      writeReqBtn.style.display = (readOnly && !pendingWrite) ? 'inline-block' : 'none';
+      writeReqBtn.innerHTML = pendingWrite ? '⏳ Write Request Pending' : '✍️ Request for Write Permission';
+      writeReqBtn.disabled = pendingWrite;
+    }
+    if (masterBtn) {
+      masterBtn.style.display = (!isMaster && !!info.showApproveButton) ? 'inline-block' : 'none';
+    }
+  }
+
+  async function refreshUserDatabasesList()async function refreshUserDatabasesList() {
     updateApprovalAndRequestButtonsFromAppData_();
     if (!ADMIN_VERIFICATION_TOKEN) return;
     try {
@@ -6483,22 +6478,20 @@ body.login-locked #appDetailsModal.is-open {
 
       window.JK_LAST_DB_USER_INFO = info;
       const writeReqBtn = document.getElementById('jkWriteRequestBtn');
-      // Request button belongs only to the currently selected disabled database, never to the user's own active database.
-      const finalShowReq = !info.hasPendingAccessRequest && !!info.activeDatabaseDisabled;
-      const isReadOnlyMode = !info.isMaster && !info.activeDatabaseDisabled &&
-        (String(info.accessMode || (d && d.__accessMode) || '').toUpperCase() === 'READ_ONLY');
-      const showWriteReq = !info.activeDatabaseDisabled && !finalShowReq &&
-        !info.hasPendingWriteRequest && !!(info.showWriteRequestButton || isReadOnlyMode);
-
-      const rawShowAppr = (typeof info.showApproveButton === 'boolean') ? (info.showApproveButton || localPending) : localPending;
-      const finalShowAppr = !!(rawShowAppr && !finalShowReq);
+      const finalShowReq = !info.isMaster && !info.isOwnActiveDb && !!info.activeDatabaseDisabled;
+      const isReadOnlyMode = !info.isMaster && !info.activeDatabaseDisabled && !info.isOwnActiveDb &&
+        (String(info.accessMode || '').toUpperCase() === 'READ_ONLY' || !!info.isReadOnlyApproved);
+      const showWriteReq = isReadOnlyMode && !info.hasPendingWriteRequest;
+      const finalShowAppr = !!info.showApproveButton;
       if (reqBtn) {
         reqBtn.style.display = finalShowReq ? 'inline-block' : 'none';
-        reqBtn.innerHTML = '✉️ Request for Access';
+        reqBtn.innerHTML = info.hasPendingAccessRequest ? '⏳ Access Request Pending' : '✉️ Request for Access';
+        reqBtn.disabled = !!info.hasPendingAccessRequest;
       }
       if (writeReqBtn) {
         writeReqBtn.style.display = showWriteReq ? 'inline-block' : 'none';
-        writeReqBtn.innerHTML = '✍️ Request for Write Permission';
+        writeReqBtn.innerHTML = info.hasPendingWriteRequest ? '⏳ Write Request Pending' : '✍️ Request for Write Permission';
+        writeReqBtn.disabled = !!info.hasPendingWriteRequest;
       }
       if (masterBtn) {
         masterBtn.style.display = finalShowAppr ? 'inline-block' : 'none';
@@ -6934,15 +6927,7 @@ body.login-locked #appDetailsModal.is-open {
     }).catch(e => alert(e.message || 'ભૂલ આવી.'));
   }
 
-  const _origLoginSubmit = loginPageSubmit;
-  loginPageSubmit = function() {
-    const ret = _origLoginSubmit.apply(this, arguments);
-    setTimeout(refreshUserDatabasesList, 400);
-    return ret;
-  };
-
-
-  function updateDashboard() {
+  // Login flow already refreshes the selected database permissions after fetchData().\n\n  function updateDashboard() {
     const num = (v) => {
       if (v === null || v === undefined || v === '') return 0;
       const n = parseFloat(String(v).replace(/[₹,\s]/g, '').replace(/[^0-9.\-]/g, ''));
@@ -9008,7 +8993,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 }
 </script>
 <script>
-(function(){var intro=document.getElementById('jkFarmIntro');if(!intro)return;intro.addEventListener('click',function(){if(intro.parentNode)intro.parentNode.removeChild(intro);});window.setTimeout(function(){if(intro.parentNode)intro.parentNode.removeChild(intro);},10450);})();
+(function(){var intro=document.getElementById('jkFarmIntro');if(!intro)return;intro.addEventListener('click',function(){if(intro.parentNode)intro.parentNode.removeChild(intro);});window.setTimeout(function(){if(intro.parentNode)intro.parentNode.removeChild(intro);},1400);})();
 </script>
 <script>
 (function(){

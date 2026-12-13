@@ -6413,7 +6413,7 @@ body.login-locked #appDetailsModal.is-open {
     }
   }
 
-  function updateApprovalAndRequestButtonsFromAppData_()function updateApprovalAndRequestButtonsFromAppData_() {
+  function updateApprovalAndRequestButtonsFromAppData_() {
     const info = window.JK_LAST_DB_USER_INFO || {};
     const reqBtn = document.getElementById('jkEditRequestBtn');
     const writeReqBtn = document.getElementById('jkWriteRequestBtn');
@@ -6442,7 +6442,7 @@ body.login-locked #appDetailsModal.is-open {
     }
   }
 
-  async function refreshUserDatabasesList()async function refreshUserDatabasesList() {
+  async function refreshUserDatabasesList() {
     updateApprovalAndRequestButtonsFromAppData_();
     if (!ADMIN_VERIFICATION_TOKEN) return;
     try {
@@ -6927,7 +6927,9 @@ body.login-locked #appDetailsModal.is-open {
     }).catch(e => alert(e.message || 'ભૂલ આવી.'));
   }
 
-  // Login flow already refreshes the selected database permissions after fetchData().\n\n  function updateDashboard() {
+  // Login flow already refreshes the selected database permissions after fetchData().
+
+  function updateDashboard() {
     const num = (v) => {
       if (v === null || v === undefined || v === '') return 0;
       const n = parseFloat(String(v).replace(/[₹,\s]/g, '').replace(/[^0-9.\-]/g, ''));

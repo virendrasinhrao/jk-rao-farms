@@ -6464,6 +6464,11 @@ body.jk-login-busy #loginPage button,body.jk-login-busy #loginPage input,body.jk
 
   // Bind directly instead of relying on inline onclick (more reliable in Android WebView).
   window.loginPageSubmit = loginPageSubmit;
+  // Keep legacy inline onclick handlers available in browsers and Android WebView.
+  window.triggerBtnRing = triggerBtnRing;
+  window.openLoginRegisterForm = openLoginRegisterForm;
+  window.loginPageForgotEmail = loginPageForgotEmail;
+  window.loginPageForgotMpin = loginPageForgotMpin;
   (function bindOwnerLoginButton_(){
     const loginBtn = document.getElementById('loginPageButton');
     if (loginBtn && !loginBtn.dataset.jkLoginBound) {

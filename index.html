@@ -1062,27 +1062,6 @@ body.apk-mode .section.active{width:100%!important;max-width:none!important;box-
 body.apk-mode .section.active>.card{max-width:none!important}
 body.apk-mode input,body.apk-mode select,body.apk-mode textarea,body.apk-mode button{-webkit-tap-highlight-color:transparent}
 body.apk-mode .btn-submit,body.apk-mode .btn-back,body.apk-mode .btn-action-pill{min-height:42px}
-@media(min-width:900px){
- body.web-mode{padding:16px 22px 24px!important;background:#eaf1ec!important;color:#172b21!important}
- body.web-mode .jk-farm-top-header{width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0 0 10px!important;padding:12px 18px!important;border-radius:14px!important}
- body.web-mode .jk-farm-top-header img{width:54px!important;height:54px!important}
- body.web-mode .header-bar{width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0 0 9px!important;padding:10px 16px!important;border-radius:12px!important}
- body.web-mode #jkActiveDbBar{width:100%!important;max-width:none!important;margin:0 0 12px!important;padding:10px 14px!important}
- body.web-mode>.card{display:grid!important;grid-template-columns:218px minmax(0,1fr)!important;align-items:start!important;column-gap:18px!important;width:100%!important;max-width:none!important;margin:0!important;padding:16px!important;box-sizing:border-box!important;border-radius:16px!important;border-top-width:4px!important}
- body.web-mode>.card>.nav{grid-column:1!important;grid-row:1/span 40!important;position:sticky!important;top:14px!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:7px!important;width:100%!important;max-width:none!important;max-height:calc(100vh - 28px)!important;overflow-y:auto!important;margin:0!important;padding:11px!important;box-sizing:border-box!important;border-radius:13px!important;background:#10291b!important;border:1px solid #285b3b!important}
- body.web-mode>.card>.nav>button{flex:0 0 auto!important;width:100%!important;min-width:0!important;min-height:42px!important;padding:10px 12px!important;text-align:left!important;font-size:12px!important;border-radius:8px!important}
- body.web-mode>.card>.nav>.jk-nav-report-actions{flex:0 0 auto!important;flex-direction:column!important;width:100%!important;margin-top:8px!important}
- body.web-mode>.card>.nav .jk-report-pdf-btn{width:100%!important;min-width:0!important}
- body.web-mode>.card>.section.active{grid-column:2!important;grid-row:auto!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
- body.web-mode #formDash.section.active{max-width:none!important;align-items:stretch!important;padding:0!important;gap:12px!important}
- body.web-mode #formDash .jk-dash-top-bar{border-radius:14px!important;padding:16px 18px!important}
- body.web-mode #formDash .jk-dash-panels-row{flex-direction:row!important;align-items:stretch!important;gap:14px!important}
- body.web-mode #formDash .jk-dash-scroll-panel{flex:1 1 0!important;width:50%!important;max-width:50%!important;padding:16px!important}
- body.web-mode .section.active .card{max-width:none!important}
-}
-@media(max-width:899px){body.web-mode{padding-left:7px!important;padding-right:7px!important}}
-
-
 /* APK UI refinement: reduce oversized mobile controls while preserving Web layout. */
 body.apk-mode .card{padding:8px!important;border-radius:12px!important}
 body.apk-mode .jk-farm-top-header{padding:7px 9px!important;margin:2px 0 5px!important}
@@ -9756,9 +9735,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.211";
+const JK_APP_DEFAULT_VERSION = "v1.0.179";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "211-1";
+const JK_APP_BUILD_STAMP = "179-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

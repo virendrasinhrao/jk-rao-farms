@@ -6391,6 +6391,8 @@ body.jk-login-busy #loginPage button,body.jk-login-busy #loginPage input,body.jk
       return;
     }
     _loginInFlight=true;
+    const loginStartedAt = Date.now();
+    const releaseLoginBusy = (typeof window.beginGlobalBusy_ === 'function') ? window.beginGlobalBusy_('લોગિન ચાલુ છે... કૃપા કરીને રાહ જુઓ.') : function(){};
     // Clear the previous user's selected database and visible data before authenticating a different login.
     appData = {};
     try { localStorage.removeItem('jk_active_target_db_id'); } catch(_) {}
@@ -6430,7 +6432,7 @@ body.jk-login-busy #loginPage button,body.jk-login-busy #loginPage input,body.jk
       });
     })
     .catch(e=>{err.innerText=e.message||'Login નિષ્ફળ. ડેટા બેસ કનેક્શન અથવા વિગતો તપાસો.';})
-    .finally(()=>{setLoginPageBusy_(false);_loginInFlight=false;btn.disabled=false;btn.classList.remove('is-logging-in');btn.innerText='LOGIN';});
+    .finally(async()=>{const waitMs=Math.max(0,10000-(Date.now()-loginStartedAt));if(waitMs)await new Promise(resolve=>setTimeout(resolve,waitMs));setLoginPageBusy_(false);_loginInFlight=false;btn.disabled=false;btn.classList.remove('is-logging-in');btn.innerText='LOGIN';releaseLoginBusy();});
   }
 
   async function loginPageForgotEmail(){
@@ -9919,6 +9921,47 @@ finally{updateBtn.disabled=false;}
 });
 setTimeout(checkForApkUpdate,1800);
 });
+})();
+</script>
+<script id="jk-global-busy-manager">
+(function(){
+  let busyCount=0;
+  let busyMessages=[];
+  let overlay=null;
+  function ensureOverlay(){
+    if(overlay && overlay.isConnected) return overlay;
+    overlay=document.getElementById('jkGlobalBusyOverlay');
+    if(!overlay){
+      overlay=document.createElement('div');
+      overlay.id='jkGlobalBusyOverlay';
+      overlay.setAttribute('role','status');
+      overlay.setAttribute('aria-live','polite');
+      overlay.innerHTML='<div class="jk-busy-card"><div class="jk-busy-spinner"></div><div class="jk-busy-message">કૃપા કરીને રાહ જુઓ...</div></div>';
+      document.body.appendChild(overlay);
+    }
+    return overlay;
+  }
+  function render(){
+    const el=ensureOverlay();
+    const msg=el.querySelector('.jk-busy-message');
+    if(msg) msg.textContent=busyMessages.length?busyMessages[busyMessages.length-1]:'કૃપા કરીને રાહ જુઓ...';
+    el.classList.toggle('is-active',busyCount>0);
+    document.documentElement.classList.toggle('jk-global-busy-active',busyCount>0);
+    if(busyCount>0) el.setAttribute('aria-busy','true'); else el.removeAttribute('aria-busy');
+  }
+  window.beginGlobalBusy_=function(message){
+    busyCount++; busyMessages.push(String(message||'કૃપા કરીને રાહ જુઓ...')); render();
+    let released=false;
+    return function(){ if(released)return; released=true; busyCount=Math.max(0,busyCount-1); busyMessages.pop(); render(); };
+  };
+  // Block keyboard-triggered actions as well as pointer/touch clicks while a request is running.
+  ['click','dblclick','pointerdown','pointerup','touchstart','touchend','keydown','keyup','submit','change'].forEach(type=>{
+    document.addEventListener(type,function(ev){
+      if(busyCount>0 && ev.target!==overlay && !(overlay&&overlay.contains(ev.target))){
+        ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
+      }
+    },true);
+  });
 })();
 </script>
 </body>

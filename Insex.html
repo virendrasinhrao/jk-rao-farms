@@ -1160,7 +1160,7 @@ body.jk-login-busy #loginPage button,body.jk-login-busy #loginPage input,body.jk
   <label for="loginPageMpin">6-Digit MPIN</label>
   <input id="loginPageMpin" type="password" maxlength="6" inputmode="numeric" autocomplete="current-password" placeholder="••••••">
   <div class="login-btn-wrap">
-   <button class="login-main" id="loginPageButton" type="button" onclick="loginPageSubmit()">LOGIN</button>
+   <button class="login-main" id="loginPageButton" type="button">LOGIN</button>
   </div>
   <div class="login-links">
    <button type="button" onclick="triggerBtnRing(this, openLoginRegisterForm)">New Registration</button>
@@ -6462,8 +6462,19 @@ body.jk-login-busy #loginPage button,body.jk-login-busy #loginPage input,body.jk
     });
   }
 
-  // Expose the inline Login button handler explicitly for Android WebView.
+  // Bind directly instead of relying on inline onclick (more reliable in Android WebView).
   window.loginPageSubmit = loginPageSubmit;
+  (function bindOwnerLoginButton_(){
+    const loginBtn = document.getElementById('loginPageButton');
+    if (loginBtn && !loginBtn.dataset.jkLoginBound) {
+      loginBtn.dataset.jkLoginBound = '1';
+      loginBtn.addEventListener('click', function(ev){
+        ev.preventDefault();
+        ev.stopPropagation();
+        loginPageSubmit();
+      }, false);
+    }
+  })();
 
   async function loginPageForgotEmail(){
     const vals=await modernInputDialog({

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jk-rao-farms-pwa-v1.0.195-195-1';
+const CACHE_NAME = 'jk-rao-farms-pwa-v1.0.196-196-1';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));

@@ -6406,7 +6406,7 @@ body.jk-login-busy #loginPage button,body.jk-login-busy #loginPage input,body.jk
     const loginStartedAt = Date.now();
     let loginSucceeded = false;
     let loginNoticeYear = '';
-    const releaseLoginBusy = (typeof window.beginGlobalBusy_ === 'function') ? window.beginGlobalBusy_('લોગિન ચાલુ છે... કૃપા કરીને રાહ જુઓ.') : function(){};
+    const releaseLoginBusy = function(){}; // Keep the login modal visible; the global overlay was covering its 10-second button animation.
     // Clear the previous user's selected database and visible data before authenticating a different login.
     appData = {};
     try { localStorage.removeItem('jk_active_target_db_id'); } catch(_) {}

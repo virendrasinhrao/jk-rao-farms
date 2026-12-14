@@ -3483,7 +3483,10 @@ body.jk-login-busy #loginPage button,body.jk-login-busy #loginPage input,body.jk
     const box = document.getElementById('nkDocumentPreview');
     if (!box) return;
     const wName = String(document.getElementById('nkName')?.value || '').trim() || 'Nokarnamu';
-    const docHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>ખેડૂત નોકરનામું - J K RAO FARMS</title><style>body{font-family:Noto Sans Gujarati,Nirmala UI,sans-serif;padding:18px;background:#fff;color:#111;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #374151;padding:6px 8px;}</style></head><body>' + box.outerHTML + '</body></html>';
+    const docHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>ખેડૂત નોકરનામું - J K RAO FARMS</title><style>body{font-family:Noto Sans Gujarati,Nirmala UI,sans-serif;padding:18px;background:#fff;color:#111;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #374151;padding:6px 8px;}</style></head><body>' + box.outerHTML + '
+
+
+</body></html>';
     try {
       let em = '';
       if (typeof getSavedOwnerEmail === 'function') em = String(getSavedOwnerEmail() || '').trim();
@@ -9882,5 +9885,41 @@ window.closeAppDetailsModal = closeAppDetailsModal;
 })();
 </script>
 
+<style id="jk-apk-update-style">#jkApkUpdateNotice{display:none;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:999999;background:#10291b;color:#f2fff5;border:1px solid #48b86a;border-radius:15px;padding:14px;box-shadow:0 12px 35px rgba(0,0,0,.42);font:14px/1.45 system-ui,sans-serif}#jkApkUpdateNotice .jk-update-title{font-size:15px;font-weight:800;color:#9dffb2;margin-bottom:4px}#jkApkUpdateNotice .jk-update-actions{display:flex;gap:9px;margin-top:12px}#jkApkUpdateNotice button{border:0;border-radius:9px;padding:10px 14px;font-weight:800;font-size:13px}#jkApkUpdateNow{background:#7de895;color:#092313;flex:1}#jkApkUpdateLater{background:#294536;color:#fff}</style>
+<div id="jkApkUpdateNotice" role="dialog" aria-live="polite" aria-label="App update available"><div class="jk-update-title">નવી Update ઉપલબ્ધ છે</div><div id="jkApkUpdateMessage">J K Rao Farms નું નવું વર્ઝન ઉપલબ્ધ છે.</div><div class="jk-update-actions"><button id="jkApkUpdateNow" type="button">Update કરો</button><button id="jkApkUpdateLater" type="button">પછી</button></div></div>
+<script id="jk-apk-auto-update">
+(function(){
+"use strict";
+var manifestUrl="https://virendrasinhrao.github.io/jk-rao-farms/app-update.json",notice,message,updateBtn,laterBtn,latestManifest=null;
+function closeNotice(){if(notice)notice.style.display="none";}
+function showNotice(t){if(!notice)return;message.textContent=t||("નવું વર્ઝન "+(latestManifest.version||"")+" ઉપલબ્ધ છે.");notice.style.display="block";}
+async function checkForApkUpdate(){
+try{
+if(!document.body||!document.body.classList.contains("apk-mode"))return;
+var cap=window.Capacitor,updater=cap&&cap.Plugins&&cap.Plugins.JKApkUpdater;
+if(!updater||typeof updater.getInstalledVersionCode!=="function")return;
+var installed=await updater.getInstalledVersionCode(),installedCode=Number(installed&&installed.versionCode||0);
+var response=await fetch(manifestUrl+"?t="+Date.now(),{cache:"no-store"});if(!response.ok)return;
+var data=await response.json(),latestCode=Number(data&&data.versionCode||0);
+if(!latestCode||latestCode<=installedCode||!data.apkUrl)return;
+latestManifest=data;showNotice("હાલનું વર્ઝન "+installedCode+" છે. નવું વર્ઝન "+(data.version||latestCode)+" ઉપલબ્ધ છે.");
+}catch(e){console.log("APK update check skipped:",e);}
+}
+document.addEventListener("DOMContentLoaded",function(){
+notice=document.getElementById("jkApkUpdateNotice");message=document.getElementById("jkApkUpdateMessage");updateBtn=document.getElementById("jkApkUpdateNow");laterBtn=document.getElementById("jkApkUpdateLater");
+if(laterBtn)laterBtn.addEventListener("click",closeNotice);
+if(updateBtn)updateBtn.addEventListener("click",async function(){
+if(!latestManifest||!latestManifest.apkUrl)return;
+var cap=window.Capacitor,updater=cap&&cap.Plugins&&cap.Plugins.JKApkUpdater;
+if(!updater||typeof updater.downloadAndInstall!=="function"){showNotice("આ APKમાં Update સુવિધા ઉપલબ્ધ નથી. કૃપા કરીને નવી APK ઇન્સ્ટોલ કરો.");return;}
+updateBtn.disabled=true;updateBtn.textContent="Update ડાઉનલોડ થાય છે...";
+try{var result=await updater.downloadAndInstall({url:latestManifest.apkUrl});if(result&&result.needsPermission){showNotice("Android Settingsમાં “Allow from this source” ચાલુ કરો, પછી Update ફરી દબાવો.");updateBtn.textContent="ફરી Update કરો";}else{updateBtn.textContent="Installer ખૂલી રહ્યું છે...";}}
+catch(e){showNotice("Update શરૂ થઈ શક્યું નથી. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.");updateBtn.textContent="ફરી પ્રયાસ કરો";}
+finally{updateBtn.disabled=false;}
+});
+setTimeout(checkForApkUpdate,1800);
+});
+})();
+</script>
 </body>
 </html>

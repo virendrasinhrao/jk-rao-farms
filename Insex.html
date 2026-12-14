@@ -6462,6 +6462,9 @@ body.jk-login-busy #loginPage button,body.jk-login-busy #loginPage input,body.jk
     });
   }
 
+  // Expose the inline Login button handler explicitly for Android WebView.
+  window.loginPageSubmit = loginPageSubmit;
+
   async function loginPageForgotEmail(){
     const vals=await modernInputDialog({
       title:'Forgot Email',

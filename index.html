@@ -1110,6 +1110,45 @@ body.apk-mode #loginPage #loginAppDetailsRow{margin-top:6px!important;padding-to
 body.jk-login-busy #loginPage{pointer-events:none!important;user-select:none!important;-webkit-user-select:none!important}
 body.jk-login-busy #loginPage button,body.jk-login-busy #loginPage input,body.jk-login-busy #loginPage a{pointer-events:none!important;cursor:wait!important}
 
+
+/* Google signup button: match New Registration button sizing */
+#loginPage .jk-google-signup-btn {
+  position:relative;
+  width:100%;
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:9px 9px;
+  border:1px solid rgba(142, 155, 174, 0.22);
+  border-radius:10px;
+  background:#4285f4;
+  color:#FFFFFF;
+  font-size:12px;
+  font-weight:700;
+  line-height:normal;
+  cursor:pointer;
+  overflow:hidden;
+}
+@media (max-width:600px) {
+  #loginPage .jk-google-signup-btn { padding:9px 8px; font-size:12px; }
+}
+@media (max-height:650px) and (max-width:600px) {
+  #loginPage .jk-google-signup-btn { padding-top:7px; padding-bottom:7px; }
+}
+body.apk-mode #loginPage .jk-google-signup-btn {
+  min-height:30px;
+  padding:6px 5px;
+  font-size:10px;
+  gap:6px;
+}
+body.apk-mode #loginPage .jk-google-signup-btn svg {
+  width:12px !important;
+  height:12px !important;
+  flex-basis:12px !important;
+}
+
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
@@ -1163,14 +1202,14 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
   </div>
   <p id="loginPageError"></p>
   <div style="margin-top:10px;">
-    <button type="button" onclick="startFarmerGoogleSheetMode()" style="width:100%;padding:12px 14px;border-radius:11px;border:1.5px solid #38bdf8;background:#0f2942;color:#e0f2fe;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;">
-      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0;background:#fff;border-radius:50%;padding:2px;">
+    <button class="jk-google-signup-btn" type="button" onclick="startFarmerGoogleSheetMode()">
+      <svg width="14" height="14" viewBox="0 0 48 48" aria-hidden="true" style="width:14px;height:14px;flex:0 0 14px;background:#fff;border-radius:3px;padding:1px;">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
         <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
         <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
         <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
       </svg>
-      <span>Signup With Google</span>
+      <span style="flex:1;text-align:center;white-space:nowrap;">Continue with Google</span>
     </button>
   </div>
   <div id="farmerGoogleSheetStatus" style="margin-top:8px;font-size:12px;color:#7dd3fc;text-align:center;line-height:1.45;"></div>
@@ -6390,6 +6429,7 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
       return;
     }
     _loginInFlight=true;
+    const _loginAnimationStart = Date.now();
     // Clear the previous user's selected database and visible data before authenticating a different login.
     appData = {};
     try { localStorage.removeItem('jk_active_target_db_id'); } catch(_) {}
@@ -6429,7 +6469,7 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
       });
     })
     .catch(e=>{err.innerText=e.message||'Login નિષ્ફળ. ડેટા બેસ કનેક્શન અથવા વિગતો તપાસો.';})
-    .finally(()=>{setLoginPageBusy_(false);_loginInFlight=false;btn.disabled=false;btn.classList.remove('is-logging-in');btn.innerText='LOGIN';});
+    .finally(()=>new Promise(resolve=>setTimeout(resolve,Math.max(0,5000-(Date.now()-_loginAnimationStart)))).then(()=>{setLoginPageBusy_(false);_loginInFlight=false;btn.disabled=false;btn.classList.remove('is-logging-in');btn.innerText='LOGIN';}));
   }
 
   async function loginPageForgotEmail(){
@@ -9758,9 +9798,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.218";
+const JK_APP_DEFAULT_VERSION = "v1.0.212";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "218-1";
+const JK_APP_BUILD_STAMP = "212-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

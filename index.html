@@ -434,8 +434,8 @@ body.login-locked #loginPage { background:#0D1520 !important; }
   #loginPage .login-desc { font-size:11px; margin-bottom:6px; }
   #loginPage label { margin:8px 0 4px; font-size:12px; }
   #loginPage input { padding:7px 10px; font-size:14px; }
-#loginPage .login-btn-wrap { margin-top:8px; }
-#loginPage .login-main { padding:7px 6px; font-size:12px; }
+  #loginPage .login-btn-wrap { margin-top:8px; }
+  #loginPage .login-main { padding:8px 12px; }
   #loginPage .login-links { gap:6px; margin-top:7px; }
   #loginPage .login-links button { padding:7px 6px; font-size:12px; }
   #loginPage #loginPageError { margin:5px 0; font-size:12px; }
@@ -452,26 +452,11 @@ body.login-locked #loginPage { background:#0D1520 !important; }
 #loginPage button { cursor:pointer; border:0; border-radius:9px; padding:12px 10px; font-weight:700; font-size:15px; }
 #loginPage .login-btn-wrap { position:relative; margin-top:13px; z-index:1; overflow:visible; }
 #loginPage .login-btn-wrap::after { display:none; }
-#loginPage .login-btn-wrap:has(.login-main.is-logging-in)::after {
-  content:"";
-  display:block;
-  position:absolute;
-  right:-10px;
-  top:50%;
-  transform:translateY(-50%);
-  width:56px;
-  height:56px;
-  border-radius:50%;
-  background:radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(57,255,20,0.88) 30%, rgba(72,232,40,0.5) 58%, rgba(72,232,40,0) 78%);
-  filter:blur(8px);
-  pointer-events:none;
-  z-index:1;
-  animation:jkPulseStreak 0.8s ease-in-out infinite;
-}
+#loginPage .login-btn-wrap:has(.login-main.is-logging-in)::after { content:""; display:block; position:absolute; right:-18px; top:50%; transform:translateY(-50%); width:94px; height:94px; border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(57,255,20,0.88) 30%, rgba(72,232,40,0.5) 58%, rgba(72,232,40,0) 78%); filter:blur(14px); pointer-events:none; z-index:1; animation:jkPulseStreak 1.4s ease-in-out infinite; }
 #loginPage .login-main { position:relative; z-index:2; display:block; width:100%; padding:10px 15px; border-radius:11px !important; border:1px solid rgba(72, 232, 40, 0.45) !important; background:#169B6B !important; color:#FFFFFF !important; font-size:15px; font-weight:800; letter-spacing:0.6px; overflow:visible !important; box-shadow:0 4px 14px rgba(0, 0, 0, 0.35) !important; transition:filter 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
-#loginPage .login-main::before { display:none; content:""; position:absolute; inset:-4px; border-radius:16px; padding:3px; background:conic-gradient(from var(--jk-green-angle), rgba(57, 255, 20, 0.16) 0deg, rgba(57, 255, 20, 0.16) 272deg, #39FF14 306deg, #48E828 336deg, #FFFFFF 354deg, #39FF14 360deg); -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; }
+#loginPage .login-main::before { display:none; content:""; position:absolute; inset:-8px; border-radius:16px; padding:6.5px; background:conic-gradient(from var(--jk-green-angle), rgba(57, 255, 20, 0.16) 0deg, rgba(57, 255, 20, 0.16) 272deg, #39FF14 306deg, #48E828 336deg, #FFFFFF 354deg, #39FF14 360deg); -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; }
 #loginPage .login-main.is-logging-in { background:#0A2412 !important; filter:brightness(1.15); box-shadow:0 0 36px rgba(57, 255, 20, 0.95), 0 0 64px rgba(72, 232, 40, 0.6), inset 0 0 22px rgba(72, 232, 40, 0.48) !important; }
-#loginPage .login-main.is-logging-in::before { display:block; animation:jkSpinGreenRing 0.5s linear infinite; filter:brightness(1.2) 0 0 10px #FFFFFF) 0 0 20px #39FF14) drop-shadow(0 0 78px #48E828) drop-shadow(0 0 30px #48E828); }
+#loginPage .login-main.is-logging-in::before { display:block; animation:jkSpinGreenRing 0.7s linear infinite; filter:brightness(1.4) drop-shadow(0 0 24px #FFFFFF) drop-shadow(0 0 48px #39FF14) drop-shadow(0 0 78px #48E828) drop-shadow(0 0 112px #39FF14); }
 #loginPage .login-links { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px; }
 #loginPage .login-links button { position:relative; background:#313E4E; border:1px solid rgba(142, 155, 174, 0.22); color:#F3F6FA; font-size:12px; font-weight:700; border-radius:10px !important; padding:9px 9px; overflow:visible !important; }
 #loginPage .login-links button:hover { background:#3B4B5F; color:#FFFFFF; }
@@ -1138,6 +1123,18 @@ body.jk-login-busy #loginPage button,body.jk-login-busy #loginPage input,body.jk
 #jkApkUpdateStatus{font-size:12px;line-height:1.4;margin:10px 0 0;color:#c7f5d5;display:none}
 </style>
 
+
+<style id="jk-login-button-match-forgot-mpin">
+/* Match LOGIN button and its animation to the Forgot MPIN button dimensions */
+#loginPage .login-btn-wrap{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;overflow:hidden!important;justify-items:stretch!important;align-items:stretch!important}
+#loginPage .login-main{grid-column:1 / -1!important;justify-self:center!important;width:calc((100% - 8px) / 2)!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;padding:9px 9px!important;font-size:12px!important;line-height:normal!important;border-radius:10px!important;overflow:hidden!important}
+#loginPage .login-btn-wrap:has(.login-main.is-logging-in)::after{right:0!important;top:50%!important;width:18px!important;height:18px!important;filter:blur(4px)!important}
+#loginPage .login-main::before{inset:0!important;padding:2px!important;border-radius:10px!important}
+#loginPage .login-main.is-logging-in{box-shadow:0 0 5px rgba(57,255,20,.85),inset 0 0 5px rgba(72,232,40,.35)!important}
+#loginPage .login-main.is-logging-in::before{filter:brightness(1.2) drop-shadow(0 0 4px #39FF14)!important}
+@media(max-width:600px){#loginPage .login-main{padding:7px 6px!important;font-size:12px!important}}
+body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!important;font-size:10px!important}
+</style>
 </head>
 <body class="login-locked">
 <div id="jkFarmIntro" class="jk-farm-intro" aria-label="J K Rao Farms loading">
@@ -9761,9 +9758,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.216";
+const JK_APP_DEFAULT_VERSION = "v1.0.212";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "216-1";
+const JK_APP_BUILD_STAMP = "212-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

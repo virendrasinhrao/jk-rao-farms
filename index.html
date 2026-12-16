@@ -1152,24 +1152,73 @@ body.apk-mode #loginPage .jk-google-signup-btn svg {
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
+
 <style id="jk-apk-update-style">
-#jkApkUpdateNotice{display:none;position:fixed;inset:0;z-index:2147483646;padding:14px;align-items:center;justify-content:center;background:rgba(0,0,0,.58);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);font-family:inherit;box-sizing:border-box}
-#jkApkUpdateNotice .jk-update-card{position:relative;width:min(100%,290px);max-height:calc(100dvh - 36px);overflow:auto;background:#fff;color:#171717;border-radius:8px;box-shadow:0 14px 38px rgba(0,0,0,.34);box-sizing:border-box}
-#jkApkUpdateNotice .jk-update-art{height:82px;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle at 50% 42%,#5268e8 0,#3548bd 48%,#202d83 100%)}
-#jkApkUpdateNotice .jk-update-appicon{width:43px;height:43px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#5cc7ff,#1760bb);box-shadow:0 5px 12px rgba(0,0,0,.25);color:#fff;font-size:25px;font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.35)}
-#jkApkUpdateNotice .jk-update-close{position:absolute;right:7px;top:7px;width:21px;height:21px;min-width:21px;flex:none;border:0;border-radius:50%;padding:0;background:#fff;color:#34405d;font-size:15px;line-height:21px;font-weight:700;cursor:pointer}
+#jkApkUpdateNotice{
+display:none;position:fixed;inset:0;z-index:2147483646;
+padding:14px;align-items:center;justify-content:center;
+background:rgba(12,16,27,.88);
+backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+font-family:inherit;box-sizing:border-box
+}
+#jkApkUpdateNotice .jk-update-card{
+position:relative;width:min(100%,290px);
+max-height:calc(100dvh - 36px);overflow:auto;
+background:#151B2E;color:#fff;
+border:1px solid rgba(44,255,5,.28);
+border-radius:10px;
+box-shadow:0 14px 38px rgba(0,0,0,.45);
+box-sizing:border-box
+}
+#jkApkUpdateNotice .jk-update-art{
+height:82px;display:flex;align-items:center;justify-content:center;
+position:relative;
+background:radial-gradient(circle at 50% 42%,#174522 0,#0B2E16 55%,#0C101B 100%);
+border-bottom:1px solid rgba(44,255,5,.22)
+}
+#jkApkUpdateNotice .jk-update-appicon{
+width:43px;height:43px;border-radius:11px;
+display:flex;align-items:center;justify-content:center;
+background:linear-gradient(145deg,#2CFF05,#0B2E16);
+box-shadow:0 0 16px rgba(44,255,5,.25);
+color:#0C101B;font-size:25px;font-weight:900
+}
+#jkApkUpdateNotice .jk-update-close{
+position:absolute;right:7px;top:7px;
+width:21px;height:21px;min-width:21px;flex:none;
+border:0;border-radius:50%;padding:0;
+background:#202A40;color:#C8FFC0;
+font-size:15px;line-height:21px;font-weight:700;cursor:pointer
+}
 #jkApkUpdateNotice .jk-update-content{padding:9px 11px 10px}
-#jkApkUpdateNotice .jk-update-title{font-size:13px;font-weight:800;margin:0 0 4px;color:#171717}
-#jkApkUpdateNotice .jk-update-message{font-size:11px;line-height:1.35;margin:0 0 8px;color:#242424}
-#jkApkUpdateNotice .jk-update-actions{display:flex;justify-content:flex-end;gap:8px}
-#jkApkUpdateNotice #jkApkUpdateBtn{border:0;border-radius:5px;padding:7px 9px;background:#245de8;color:#fff;font-size:11px;font-weight:700;cursor:pointer}
-#jkApkUpdateNotice #jkApkLaterBtn{display:block}
-#jkApkUpdateNotice #jkApkUpdateStatus{display:none;margin:4px 11px 9px;font-size:10px;line-height:1.35;color:#333}
+#jkApkUpdateNotice .jk-update-title{
+font-size:13px;font-weight:800;margin:0 0 4px;color:#C8FFC0
+}
+#jkApkUpdateNotice .jk-update-message{
+font-size:11px;line-height:1.35;margin:0 0 8px;color:#8E96AA
+}
+#jkApkUpdateNotice .jk-update-actions{
+display:flex;justify-content:flex-end;gap:8px
+}
+#jkApkUpdateNotice #jkApkUpdateBtn{
+border:1px solid #2CFF05;border-radius:5px;
+padding:7px 9px;background:#0B2E16;color:#C8FFC0;
+font-size:11px;font-weight:700;cursor:pointer
+}
+#jkApkUpdateNotice #jkApkLaterBtn{
+display:block;background:#202A40;color:#C8FFC0;
+border:1px solid #34443a;border-radius:5px
+}
+#jkApkUpdateNotice #jkApkUpdateStatus{
+display:none;margin:4px 11px 9px;
+font-size:10px;line-height:1.35;color:#8E96AA
+}
 #jkApkUpdateNotice button:disabled{opacity:.55;cursor:wait}
-@media(min-width:600px){#jkApkUpdateNotice .jk-update-card{width:310px}}}
-#jkApkUpdateBtn{background:#20b765;color:#fff}#jkApkLaterBtn{background:#34443a;color:#fff}
-#jkApkUpdateStatus{font-size:12px;line-height:1.4;margin:10px 0 0;color:#c7f5d5;display:none}
+@media(min-width:600px){
+#jkApkUpdateNotice .jk-update-card{width:310px}
+}
 </style>
+
 
 
 <style id="jk-login-button-match-forgot-mpin">

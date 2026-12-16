@@ -1,5 +1,5 @@
 
-name: Build J K Rao Farms Android APK
+name: Build J K Rao Farms Android APK and AAB
 
 on:
   push:
@@ -476,6 +476,53 @@ jobs:
 
           rm -f android/app/release-key.jks "$ALIGNED_APK" "$SIGNED_APK"
 
+      - name: Build and Sign Android AAB
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease
+          cd ..
+
+          RAW_AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          test -f "$RAW_AAB"
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/release-key.jks
+            KS_FILE="android/release-key.jks"
+            KS_ALIAS="$KEY_ALIAS"
+            KS_PASS="$KEYSTORE_PASSWORD"
+            KEY_PASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+
+          elif [ -f android/keystore/jk-rao-release.jks ]; then
+            KS_FILE="android/keystore/jk-rao-release.jks"
+            KS_ALIAS="${KEY_ALIAS:-jkrao}"
+            KS_PASS="${KEYSTORE_PASSWORD:-123456}"
+            KEY_PASS="${KEY_PASSWORD:-$KS_PASS}"
+
+          else
+            echo "ERROR: Release signing key not found."
+            exit 1
+          fi
+
+          jarsigner \
+            -keystore "$KS_FILE" \
+            -storepass "$KS_PASS" \
+            -keypass "$KEY_PASS" \
+            -signedjar J-K-Rao-Farms.aab \
+            "$RAW_AAB" \
+            "$KS_ALIAS"
+
+          jarsigner -verify -verbose J-K-Rao-Farms.aab
+
+          rm -f android/release-key.jks
+
       - name: Create APK Update Manifest
         run: |
           python - <<'PY'
@@ -505,13 +552,22 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
-      - name: Publish Signed APK GitHub Release
+      - name: Upload AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: J-K-Rao-Farms-AAB
+          path: J-K-Rao-Farms.aab
+          retention-days: 30
+
+      - name: Publish Signed APK and AAB GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.NEW_VERSION_NAME }}
           name: J K Rao Farms v${{ env.NEW_VERSION_NAME }}
           target_commitish: ${{ github.sha }}
-          files: J-K-Rao-Farms.apk
+          files: |
+            J-K-Rao-Farms.apk
+            J-K-Rao-Farms.aab
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -535,4 +591,3 @@ jobs:
             git commit -m "chore: publish app version v${NEW_VERSION_NAME} [skip ci]"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
-          

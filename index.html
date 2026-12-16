@@ -2456,17 +2456,23 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
   </div>
 </div>
 
-<div id="ownerLoginModal" class="modal" style="display:none;z-index:10060;align-items:center;justify-content:center;">
- <div class="modal-content" style="max-width:390px;padding:22px;border-radius:16px;">
+<div id="ownerLoginModal" class="modal" style="display:none;position:fixed;top:0;left:0;width:100vw;max-width:100%;height:100%;z-index:10060;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto;">
+ <div class="modal-content" style="width:100%;max-width:360px;min-width:0;padding:20px;border-radius:16px;box-sizing:border-box;margin:auto;overflow-x:hidden;">
   <h3 style="margin:0 0 8px;color:#1f5134;text-align:center;">👑 Owner Login</h3>
   <p style="font-size:13px;color:#64748b;text-align:center;">Bhagiya_Master માં Role = માલિક ધરાવતો Registered Email દાખલ કરો.</p>
-  <label for="ownerLoginEmail">Email Address</label><input id="ownerLoginEmail" type="email" autocomplete="username" placeholder="owner@example.com">
-  <label for="ownerLoginMpin">6 Digit MPIN</label><input id="ownerLoginMpin" type="password" maxlength="6" inputmode="numeric" autocomplete="current-password" placeholder="••••••">
+  <label for="ownerLoginEmail" style="display:block;margin-bottom:4px;">Email Address</label>
+  <input id="ownerLoginEmail" type="email" autocomplete="username" placeholder="owner@example.com" style="width:100%;max-width:100%;box-sizing:border-box;font-size:16px;margin-bottom:10px;">
+  <label for="ownerLoginMpin" style="display:block;margin-bottom:4px;">6 Digit MPIN</label>
+  <input id="ownerLoginMpin" type="password" maxlength="6" inputmode="numeric" autocomplete="current-password" placeholder="••••••" style="width:100%;max-width:100%;box-sizing:border-box;font-size:16px;">
   <p style="font-size:12px;color:#64748b;margin:8px 0 12px;">Login વધુમાં વધુ 30 મિનિટ માટે માન્ય રહેશે. દરેક Edit / Delete પહેલાં MPIN ફરીથી દાખલ કરવો પડશે.</p>
-  <div style="display:flex;gap:8px;margin-top:14px;"><button type="button" onclick="submitOwnerLogin()" style="flex:1;background:#16834a;color:#fff;border:0;border-radius:8px;padding:10px;font-weight:700;">Login</button><button type="button" onclick="cancelOwnerLogin()" style="background:#64748b;color:#fff;border:0;border-radius:8px;padding:10px;">Cancel</button></div>
-  <p id="ownerLoginError" style="color:#b91c1c;font-size:12px;min-height:16px;"></p>
+  <div style="display:flex;gap:8px;margin-top:14px;width:100%;box-sizing:border-box;">
+   <button type="button" onclick="submitOwnerLogin()" style="flex:1;background:#16834a;color:#fff;border:0;border-radius:8px;padding:10px;font-weight:700;box-sizing:border-box;">Login</button>
+   <button type="button" onclick="cancelOwnerLogin()" style="background:#64748b;color:#fff;border:0;border-radius:8px;padding:10px;box-sizing:border-box;">Cancel</button>
+  </div>
+  <p id="ownerLoginError" style="color:#b91c1c;font-size:12px;min-height:16px;margin-bottom:0;"></p>
  </div>
 </div>
+
 
 
 <div id="ownerApprovalsModal" class="modal" style="display:none;z-index:10070;align-items:center;justify-content:center;">

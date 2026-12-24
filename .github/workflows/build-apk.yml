@@ -1,4 +1,3 @@
-
 name: Build J K Rao Farms Android APK and AAB
 
 on:
@@ -72,31 +71,6 @@ jobs:
           if [ -d icons ]; then
             cp -R icons www/
           fi
-
-      - name: Hide Google Sign-In Button Only (Keep Google Sheets)
-        run: |
-          python - <<'PY'
-          import re
-          from pathlib import Path
-
-          p = Path("www/index.html")
-          html = p.read_text(encoding="utf-8")
-
-          # 1. Remove Google Sign-In library script (gsi/client)
-          html = re.sub(r'<script[^>]*accounts\.google\.com/gsi/client[^>]*></script>', '', html, flags=re.IGNORECASE)
-
-          # 2. Add clean CSS to hide Google Sign-In button without flashing or touching Google Sheets
-          css = """<style>
-            .g_id_signin, #g_id_onload, [id*="googleSign" i], [id*="googleLogin" i], [class*="google-signin" i], [class*="google-login" i], [data-provider="google"] {
-              display: none !important;
-              visibility: hidden !important;
-            }
-          </style>"""
-          html = html.replace("</head>", css + "\n</head>", 1)
-
-          p.write_text(html, encoding="utf-8")
-          PY
-
 
       - name: Install Capacitor and OAuth bridge
         run: |
@@ -615,4 +589,4 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "chore: publish app version v${NEW_VERSION_NAME} [skip ci]"
             git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
+          fi 

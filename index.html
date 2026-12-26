@@ -7425,166 +7425,191 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
     }
   }
 
-  function renderTable(tabName) {
-    currentActiveTab = tabName;
-    let container = document.getElementById("tableContainer" + tabName);
-    let actionBar = document.getElementById("actionBar" + tabName);
-    let rows = [];
-    
-    if(tabName === 'Sales') rows = appData['Sales_Ledger'] || [];
-    else if(tabName === 'Med') rows = appData['Pesticide_Items'] || [];
-    else if(tabName === 'Fert') rows = appData['Fertilizer_Items'] || [];
-    else if(tabName === 'Trac') rows = appData['Tractor_Expense'] || [];
-    else if(tabName === 'Upad') rows = appData['Upad_Ledger'] || [];
-    rows = filterRowsBySelectedDashboardYear(rows);
-    rows = appendCloseYearRowsToTable(tabName, rows);
-    if(tabName === 'Upad') populateInterestFarmerList();
-    
-    if(!rows || rows.length === 0) { 
-      container.innerHTML = "<p style='text-align:center; color:#7f8c8d;'>કોઈ રેકોર્ડ ઉપલબ્ધ નથી.</p>"; 
-      if(actionBar) actionBar.style.display = 'none';
-      return; 
-    }
+ function renderTable(tabName) {
+  currentActiveTab = tabName;
+  let container = document.getElementById("tableContainer" + tabName);
+  let actionBar = document.getElementById("actionBar" + tabName);
+  let rows = [];
 
-    let html = `<table><tr>
-      <th style="width: 40px;"><input type="checkbox" id="selectAll_${tabName}" onclick="toggleSelectAll(this,'${tabName}')"></th>`;
+  if (tabName === 'Sales') rows = appData['Sales_Ledger'] || [];
+  else if (tabName === 'Med') rows = appData['Pesticide_Items'] || [];
+  else if (tabName === 'Fert') rows = appData['Fertilizer_Items'] || [];
+  else if (tabName === 'Trac') rows = appData['Tractor_Expense'] || [];
+  else if (tabName === 'Upad') rows = appData['Upad_Ledger'] || [];
+  rows = filterRowsBySelectedDashboardYear(rows);
+  rows = appendCloseYearRowsToTable(tabName, rows);
+  if (tabName === 'Upad') populateInterestFarmerList();
 
-    if(tabName === 'Sales') {
-      html += `<th>એન્ટ્રી Id</th><th>તારીખ</th><th>Bill To / નામ</th><th>બિલ નં</th><th>ભાગીદાર</th><th>ખરીદનાર</th><th>પાકનું નામ</th><th>પાઉચ / નંગ</th><th>કુલ વજન</th><th>ભાવ (20Kg)</th><th>કુલ રકમ</th><th>ખેડૂ રકમ</th><th>સ્ટેટસ</th><th>હસ્તે</th><th>ઉપાડ જમા</th><th>ફોટો</th>`;
-    } else if(tabName === 'Med' || tabName === 'Fert') {
-      html += `<th>વર્ષ</th><th>એન્ટ્રી Id</th><th>તારીખ</th><th>બિલ નં</th><th>ખેડૂનું નામ</th><th>વેપારી</th><th>${tabName === 'Med' ? 'દવા નું નામ' : 'ખાતર'}</th><th>પ્રકાર</th><th>વજન</th><th>પેકિંગ</th><th>નંગ</th><th>ભાવ</th><th>રકમ</th><th>પાકનું નામ</th><th>બિલની રકમ</th><th>ખેડૂ હિસ્સો %</th><th>ખેડૂ રકમ</th><th>સ્ટેટસ</th><th>ફોટો</th>`;
-    } else if(tabName === 'Trac') {
-      html += `<th>એન્ટ્રી Id</th><th>તારીખ</th><th>ટ્રેક્ટર માલિક</th><th>પાકનું નામ</th><th>કામની વિગત</th><th>કલાક</th><th>મિનિટ</th><th>કલાકનો ભાવ</th><th>મિનિટનો ભાવ</th><th>કુલ બિલ રકમ</th><th>બિલની સ્થિતિ</th><th>હસ્તે</th><th>ભાગિયાનો ખર્ચ</th><th>સ્ટેટસ</th><th>ફોટો</th>`;
-    } else if(tabName === 'Upad') {
-      populateInterestFarmerList();
-      html += `<th>એન્ટ્રી Id</th><th>તારીખ</th><th>ઉપાડ લેનાર</th><th>પ્રકાર</th><th>આપનાર</th><th>ઉપાડ (Debit)</th><th>જમા (Credit)</th><th>બિલ નં</th><th>પાછલી બાકી રકમ</th><th>કુલ બાકી (Outstanding)</th><th>Status</th><th>ફોટો</th>`;
-    }
-    html += `</tr>`;
+  if (!rows || rows.length === 0) {
+    container.innerHTML = "<p style='text-align:center; color:#7f8c8d;'>કોઈ રેકોર્ડ ઉપલબ્ધ નથી.</p>";
+    if (actionBar) actionBar.style.display = 'none';
+    return;
+  }
 
-    rows.forEach(function(r, index) {
-      if(!r) return;
-      let cleanDate = String(r["તારીખ"] || r["Date"] || "").split('T')[0];
-      let entryId = r["એન્ટ્રી Id"] || r["Entry_ID"] || r["એન્ટ્રી નં"] || index;
-      let bhagiya = r["ભાગીદાર"] || r["ખેડૂનું નામ"] || r["ઉપાડ લેનાર"] || "-";
-      let photoVal = r["Transaction Image"] ||
-               r["Photo"] ||
-               r["Photo_Link"] ||
-               r["બિલનો ફોટો"] ||
-               "";
-																		 
-let transactionType = (r["Transaction Type"] || "").toUpperCase();
+  const parseAmount = (val) => {
+    const n = parseFloat(String(val ?? 0).replace(/[₹,\s]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  };
+  const escapeJsAttr = (val) => String(val ?? "")
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'");
 
-let photoButtonText =
-    (transactionType === "UPI" || transactionType === "BANK")
+  let html = `<table><tr>
+    <th style="width: 40px;"><input type="checkbox" id="selectAll_${tabName}" onclick="toggleSelectAll(this,'${tabName}')"></th>`;
+
+  if (tabName === 'Sales') {
+    html += `<th>એન્ટ્રી Id</th><th>તારીખ</th><th>Bill To / નામ</th><th>બિલ નં</th><th>ભાગીદાર</th><th>ખરીદનાર</th><th>પાકનું નામ</th><th>પાઉચ / નંગ</th><th>કુલ વજન</th><th>ભાવ (20Kg)</th><th>કુલ રકમ</th><th>ખેડૂ રકમ</th><th>સ્ટેટસ</th><th>હસ્તે</th><th>ઉપાડ જમા</th><th>ફોટો</th>`;
+  } else if (tabName === 'Med' || tabName === 'Fert') {
+    html += `<th>વર્ષ</th><th>એન્ટ્રી Id</th><th>તારીખ</th><th>બિલ નં</th><th>ખેડૂનું નામ</th><th>વેપારી</th><th>${tabName === 'Med' ? 'દવા નું નામ' : 'ખાતર'}</th><th>પ્રકાર</th><th>વજન</th><th>પેકિંગ</th><th>નંગ</th><th>ભાવ</th><th>રકમ</th><th>પાકનું નામ</th><th>બિલની રકમ</th><th>ખેડૂ હિસ્સો %</th><th>ખેડૂ રકમ</th><th>સ્ટેટસ</th><th>ફોટો</th>`;
+  } else if (tabName === 'Trac') {
+    html += `<th>એન્ટ્રી Id</th><th>તારીખ</th><th>ટ્રેક્ટર માલિક</th><th>પાકનું નામ</th><th>કામની વિગત</th><th>કલાક</th><th>મિનિટ</th><th>કલાકનો ભાવ</th><th>મિનિટનો ભાવ</th><th>કુલ બિલ રકમ</th><th>બિલની સ્થિતિ</th><th>હસ્તે</th><th>ભાગિયાનો ખર્ચ</th><th>સ્ટેટસ</th><th>ફોટો</th>`;
+  } else if (tabName === 'Upad') {
+    populateInterestFarmerList();
+    html += `<th>એન્ટ્રી Id</th><th>તારીખ</th><th>ઉપાડ લેનાર</th><th>પ્રકાર</th><th>આપનાર</th><th>ઉપાડ (Debit)</th><th>જમા (Credit)</th><th>બિલ નં</th><th>પાછલી બાકી રકમ</th><th>કુલ બાકી (Outstanding)</th><th>Status</th><th>ફોટો</th>`;
+  }
+  html += `</tr>`;
+
+  rows.forEach(function(r, index) {
+    if (!r) return;
+    let cleanDate = String(r["તારીખ"] || r["Date"] || "").split('T')[0];
+    let entryId = r["એન્ટ્રી Id"] || r["Entry_ID"] || r["એન્ટ્રી નં"] || index;
+    let bhagiya = r["ભાગીદાર"] || r["ખેડૂનું નામ"] || r["ઉપાડ લેનાર"] || "-";
+    let photoVal = r["Transaction Image"] ||
+      r["Photo"] ||
+      r["Photo_Link"] ||
+      r["બિલનો ફોટો"] ||
+      "";
+
+    let transactionType = (r["Transaction Type"] || "").toUpperCase();
+
+    let photoButtonText =
+      (transactionType === "UPI" || transactionType === "BANK")
         ? "Trn. Image"
         : "બિલ જુઓ";
 
-let photoLink = photoVal
-    ? `<button type="button" class="btn-photo" onclick="openImageModal('${photoVal}')">${photoButtonText}</button>`
-    : '<span style="color:#888;">ફોટો ઉપલબ્ધ નથી</span>';
-      const isCloseMarkerRow = !!(r && r.__isCloseYearRow) || String(Object.values(r || {}).join(' ')).includes('વર્ષ પૂરું') || String(Object.values(r || {}).join(' ')).includes('New Year');
-      const rowStyle = isCloseMarkerRow ? ' style="background:#f59e0b !important;color:#111827 !important;font-weight:900;"' : '';
-      html += `<tr${rowStyle}>
-        <td><input type="checkbox" class="row-select-${tabName}" value="${entryId}" onclick="updateTableActionBar('${tabName}')"></td>`;
+    let photoLink = photoVal
+      ? `<button type="button" class="btn-photo" onclick="openImageModal('${escapeJsAttr(photoVal)}')">${photoButtonText}</button>`
+      : '<span style="color:#888;">ફોટો ઉપલબ્ધ નથી</span>';
+    const isCloseMarkerRow = !!(r && r.__isCloseYearRow) || String(Object.values(r || {}).join(' ')).includes('વર્ષ પૂરું') || String(Object.values(r || {}).join(' ')).includes('New Year');
+    const rowStyle = isCloseMarkerRow ? ' style="background:#f59e0b !important;color:#111827 !important;font-weight:900;"' : '';
+    html += `<tr${rowStyle}>
+      <td><input type="checkbox" class="row-select-${tabName}" value="${escapeHtml(entryId)}" onclick="updateTableActionBar('${tabName}')"></td>`;
 
-      if(tabName === 'Sales') {
-        let billOwner = r["Bill To /નામ :"] || r["Bill To/નામ:"] || r["બિલ માલિક"] || r["Bill Owner"] || r["Bill To/નામ"] || "-";
-        let billNo = r["બિલ નં"] || "-";
-        let pakName = r["પાકનું નામ"] || "-";
-        let pauch = r["પાઉચ / નંગ"] || 0;
-        let weight = r["કુલ વજન (કિલો)"] || 0;
-        let bhav20 = r[". ૧ મણનો ભાવ (20 Kg)"] || 0;
-        let totalAmt = parseFloat(r["કુલ રકમ (₹)"] || 0).toFixed(2);
-        let farmerAmt = parseFloat(r["ખેડૂ રકમ"] || 0).toFixed(2);
-        let statusVal = r["બિલની સ્થિતિ (બાકી/જમા)"] || "રોકડા / જમા";
-        let hastakVal = r["પૈસા કોણે લીધા (હસ્તે)"] || "-";
-        let upadSymbol = r["ઉપાડ જમા✓/×"] || r["ઉપાડ જમા"] || "❌";
+    if (tabName === 'Sales') {
+      let billOwner = r["Bill To /નામ :"] || r["Bill To/નામ:"] || r["બિલ માલિક"] || r["Bill Owner"] || r["Bill To/નામ"] || "-";
+      let billNo = r["બિલ નં"] || "-";
+      let pakName = r["પાકનું નામ"] || "-";
+      let pauch = r["પાઉચ / નંગ"] || 0;
+      let weight = r["કુલ વજન (કિલો)"] || 0;
+      let bhav20 = r[". ૧ મણનો ભાવ (20 Kg)"] || 0;
+      let totalAmt = parseAmount(r["કુલ રકમ (₹)"]).toFixed(2);
+      let farmerAmt = parseAmount(r["ખેડૂ રકમ"]).toFixed(2);
+      let statusVal = r["બિલની સ્થિતિ (બાકી/જમા)"] || "રોકડા / જમા";
+      let hastakVal = r["પૈસા કોણે લીધા (હસ્તે)"] || "-";
+      let upadSymbol = r["ઉપાડ જમા✓/×"] || r["ઉપાડ જમા"] || "❌";
 
-        html += `<td><b>${entryId}</b></td><td>${cleanDate}</td><td><b>${billOwner}</b></td><td>${billNo}</td><td>${bhagiya}</td><td>${r["ખરીદનાર"]||'-'}</td><td>${pakName}</td><td>${pauch}</td><td>${weight} કિલો</td><td>₹ ${bhav20}</td><td>₹ ${totalAmt}</td><td>₹ ${farmerAmt}</td><td><span class="badge-jama">${statusVal}</span></td><td>${hastakVal}</td><td><span style="font-size:16px;">${upadSymbol}</span></td><td>${photoLink}</td>`;
-      } else if(tabName === 'Med' || tabName === 'Fert') {
-        let yearVal = r["વર્ષ"] || "-";
-        let billNo = r["બિલ નં"] || "-";
-        let vepari = r["વેપારી"] || "-";
-        let itemName = r["દવા નું નામ"] || r["દવાનું નામ"] || r["ખાતરનું નામ"] || r["ખાતર"] || r["Item"] || "-";
-        let typeVal = r["પ્રકાર"] || r["પ્રકાર "] || "-";
-        let weight = r["વજન"] || "-";
-        let packing = r["પેકિંગ"] || "-";
-        let qty = r["નંગ"] || 0;
-        let rate = r["ભાવ"] || 0;
-        let amt = r["રકમ"] || 0;
-        let crop = r["પાકનું નામ"] || "-";
-        let totalBillAmt = r["બિલની રકમ"] || r["બિલ ની કુલ રકમ"] || 0;
-        let sharePercent = r["ખેડૂ હિસ્સો %"] || "-";
-        let farmerAmt = r["ખેડૂ રકમ"] || 0;
-        let statusVal = r["બિલની સ્થિતિ"] || r["બાકી જમા"] || "બાકી";
-        
-// Pesticide_Bill / Fertilizer_Bill માંથી બિલનો ફોટો મેળવો.
-// Header માં વધારાની જગ્યા, BOM અથવા invisible character હોય તો પણ key શોધી શકાશે.
-let billPhotoVal = "";
-const normalizeSheetKey = value => String(value == null ? "" : value)
-    .normalize("NFC")
-    .replace(/[\u200B-\u200D\uFEFF]/g, "")
-    .replace(/\s+/g, "")
-    .trim()
-    .toLowerCase();
-const readSheetValue = (row, possibleNames) => {
-    if (!row) return "";
-    const wanted = possibleNames.map(normalizeSheetKey);
-    const actualKey = Object.keys(row).find(key => wanted.includes(normalizeSheetKey(key)));
-    return actualKey == null ? "" : row[actualKey];
-};
-const normalizeEntryId = value => String(value == null ? "" : value)
-    .normalize("NFC")
-    .replace(/[\u200B-\u200D\uFEFF]/g, "")
-    .trim()
-    .toUpperCase();
+      html += `<td><b>${entryId}</b></td><td>${cleanDate}</td><td><b>${billOwner}</b></td><td>${billNo}</td><td>${bhagiya}</td><td>${r["ખરીદનાર"] || '-'}</td><td>${pakName}</td><td>${pauch}</td><td>${weight} કિલો</td><td>₹ ${bhav20}</td><td>₹ ${totalAmt}</td><td>₹ ${farmerAmt}</td><td><span class="badge-jama">${statusVal}</span></td><td>${hastakVal}</td><td><span style="font-size:16px;">${upadSymbol}</span></td><td>${photoLink}</td>`;
+    } else if (tabName === 'Med' || tabName === 'Fert') {
+      let yearVal = r["વર્ષ"] || "-";
+      let billNo = r["બિલ નં"] || "-";
+      let vepari = r["વેપારી"] || "-";
+      let itemName = r["દવા નું નામ"] || r["દવાનું નામ"] || r["ખાતરનું નામ"] || r["ખાતર"] || r["Item"] || "-";
+      let typeVal = r["પ્રકાર"] || r["પ્રકાર "] || "-";
+      let weight = r["વજન"] || "-";
+      let packing = r["પેકિંગ"] || "-";
+      let qty = r["નંગ"] || 0;
+      let rate = r["ભાવ"] || 0;
+      let amt = r["રકમ"] || 0;
+      let crop = r["પાકનું નામ"] || "-";
+      let totalBillAmt = r["બિલની રકમ"] || r["બિલ ની કુલ રકમ"] || 0;
+      let sharePercent = r["ખેડૂ હિસ્સો %"] || "-";
+      let farmerAmt = r["ખેડૂ રકમ"] || 0;
+      let statusVal = r["બિલની સ્થિતિ"] || r["બાકી જમા"] || "બાકી";
 
-const itemId = normalizeEntryId(readSheetValue(r, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry ID", "એન્ટ્રી નં"]));
-const itemBillNo = normalizeEntryId(readSheetValue(r, ["બિલ નં", "બિલ નંબર", "Bill No", "Bill_No"]));
-const billSheet = tabName === "Med" ? "Pesticide_Bill" : "Fertilizer_Bill";
-const billData = Array.isArray(appData[billSheet]) ? appData[billSheet] : [];
+      // Pesticide_Bill / Fertilizer_Bill માંથી બિલનો ફોટો મેળવો.
+      let billPhotoVal = "";
+      const normalizeSheetKey = value => String(value == null ? "" : value)
+        .normalize("NFC")
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
+        .replace(/\s+/g, "")
+        .trim()
+        .toLowerCase();
+      const readSheetValue = (row, possibleNames) => {
+        if (!row) return "";
+        const wanted = possibleNames.map(normalizeSheetKey);
+        const actualKey = Object.keys(row).find(key => wanted.includes(normalizeSheetKey(key)));
+        return actualKey == null ? "" : row[actualKey];
+      };
+      const normalizeEntryId = value => String(value == null ? "" : value)
+        .normalize("NFC")
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
+        .trim()
+        .toUpperCase();
 
-let matchedBill = billData.find(b => normalizeEntryId(readSheetValue(b, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry ID", "એન્ટ્રી નં"])) === itemId && itemId);
+      const itemId = normalizeEntryId(readSheetValue(r, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry ID", "એન્ટ્રી નં"]));
+      const itemBillNo = normalizeEntryId(readSheetValue(r, ["બિલ નં", "બિલ નંબર", "Bill No", "Bill_No"]));
+      const billSheet = tabName === "Med" ? "Pesticide_Bill" : "Fertilizer_Bill";
+      const billData = Array.isArray(appData[billSheet]) ? appData[billSheet] : [];
 
-// Entry ID match ન મળે તો એ જ બિલ નંબરથી fallback.
-if (!matchedBill && itemBillNo) {
-    matchedBill = billData.find(b => normalizeEntryId(readSheetValue(b, ["બિલ નં", "બિલ નંબર", "Bill No", "Bill_No"])) === itemBillNo);
-}
-
-if (matchedBill) {
-    billPhotoVal = readSheetValue(matchedBill, ["બિલનો ફોટો", "બિલ નો ફોટો", "Bill Photo", "Photo", "Photo_Link"]);
-}
-
-// URL હોય કે સીધી Drive File ID હોય, બંને openImageModal સ્વીકારે છે.
-let photoLink = billPhotoVal
-    ? `<button type="button" onclick="openImageModal('${String(billPhotoVal).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}')" class="btn-photo">બિલ જુઓ</button>`
-    : '<span style="color:#888;">ફોટો ઉપલબ્ધ નથી</span>';
-        html += `<td>${yearVal}</td><td><b>${entryId}</b></td><td>${cleanDate}</td><td>${billNo}</td><td>${bhagiya}</td><td>${vepari}</td><td><b>${itemName}</b></td><td>${typeVal}</td><td>${weight}</td><td>${packing}</td><td>${qty}</td><td>₹ ${rate}</td><td>₹ ${parseFloat(amt).toFixed(2)}</td><td>${crop}</td><td>₹ ${parseFloat(totalBillAmt).toFixed(2)}</td><td>${sharePercent}</td><td>₹ ${parseFloat(farmerAmt).toFixed(2)}</td><td><span class="badge-jama">${statusVal}</span></td><td>${photoLink}</td>`;
-      } else if(tabName === 'Trac') {
-        let owner = r["ટ્રેક્ટર માલિક"] || "-";
-        let totalAmt = r["કુલ બિલ રકમ"] || 0;
-        let farmerCost = r["ભાગિયાનો ખર્ચ"] || 0;
-        html += `<td><b>${entryId}</b></td><td>${cleanDate}</td><td>${owner}</td><td>${r["પાકનું નામ"]||'-'}</td><td>${r["કામની વિગત"]||'-'}</td><td>${r["કલાક"]||0}</td><td>${r["મિનિટ"]||0}</td><td>₹ ${r["કલાકનો ભાવ"]||0}</td><td>₹ ${r["મિનિટનો ભાવ"]||0}</td><td>₹ ${parseFloat(totalAmt).toFixed(2)}</td><td>${r["બિલની સ્થિતિ"]||'-'}</td><td>${r["હસ્તે"]||'-'}</td><td>₹ ${parseFloat(farmerCost).toFixed(2)}</td><td><span class="badge-jama">જમા</span></td><td>${photoLink}</td>`;
-      } else if(tabName === 'Upad') {
-        const prevBalRaw = r["પાછલી બાકી રકમ"] ?? r["પાછલી_બાકી_રકમ"] ?? r["Previous Balance"] ?? 0;
-        const prevBalNum = parseFloat(String(prevBalRaw).replace(/[₹,\s]/g, '')) || 0;
-        const totalOutNum = computeUpadRowTotalOutstanding(r);
-        html += `<td><b>${entryId}</b></td><td>${cleanDate}</td><td><b>${bhagiya}</b></td><td>${r["એન્ટ્રી પ્રકાર"]||'-'}</td><td>${r["આપનાર"]||'-'}</td><td style="color:#c0392b; font-weight:bold;">₹ ${parseFloat(r["ઉપાડ (Debit)"]||0).toFixed(2)}</td><td style="color:#27ae60; font-weight:bold;">₹ ${parseFloat(r["જમા (Credit)"]||0).toFixed(2)}</td><td>${r["બિલ નં"]||'-'}</td><td style="color:#d97706; font-weight:bold;">₹ ${prevBalNum.toFixed(2)}</td><td style="color:#2980b9; font-weight:bold;">₹ ${totalOutNum.toFixed(2)}</td><td><span class="badge-jama">${r["Status"]||'ઉધાર'}</span></td><td>${photoLink}</td>`;
+      let matchedBill = billData.find(b => normalizeEntryId(readSheetValue(b, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry ID", "એન્ટ્રી નં"])) === itemId && itemId);
+      if (!matchedBill && itemBillNo) {
+        matchedBill = billData.find(b => normalizeEntryId(readSheetValue(b, ["બિલ નં", "બિલ નંબર", "Bill No", "Bill_No"])) === itemBillNo);
       }
 
-      const rowYr = getRowFinancialYear(r);
-      const isYearEndMarker = String(Object.values(r || {}).join(' ')).includes('વર્ષ પૂરું') || String(Object.values(r || {}).join(' ')).includes('New Year');
-      const yrClosedBadge = isFinancialYearClosed(rowYr)
-        ? `<span style="background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">🔒 Close Year (${escapeHtml(rowYr)})</span>`
-        : (isYearEndMarker ? `<span style="background:#78350f;color:#fef08a;border:1px solid #f59e0b;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">🔒 વર્ષ પૂરું</span>` : '');
-      html += `<td>${yrClosedBadge || '✅ ખુલ્લું'}</td></tr>`;
-    });
-    const closedList = Array.from(getClosedYearsSet());
-    const closedBanner = closedList.length ? `<div style="margin-bottom:8px;padding:7px 11px;border-radius:8px;background:#2a0b10;border:1px solid #ef4444;color:#fecaca;font-size:12px;font-weight:700;">🔒 Close Year સક્રિય વર્ષો: ${escapeHtml(closedList.join(', '))} — બંધ વર્ષના રેકોર્ડમાં નવી એન્ટ્રી/ફેરફાર માટે RESTORE YEAR જરૂરી છે.</div>` : '';
-    container.innerHTML = closedBanner + html.replace('</tr>', '<th>વર્ષ સ્થિતિ</th></tr>') + `</table>`;
-    updateTableActionBar(tabName);
-  }
+      if (matchedBill) {
+        billPhotoVal = readSheetValue(matchedBill, ["બિલનો ફોટો", "બિલ નો ફોટો", "Bill Photo", "Photo", "Photo_Link"]);
+      }
 
+      // ફક્ત Med માટે: કુલ રકમ અને બિલ ની કુલ રકમ fallback
+      if (tabName === "Med") {
+        const itemTotalRaw = readSheetValue(r, ["કુલ રકમ", "રકમ", "રકમ (₹)", "Amount", "Item Amount"]);
+        const qtyNum = parseAmount(readSheetValue(r, ["નંગ", "Qty", "Quantity"]));
+        const rateNum = parseAmount(readSheetValue(r, ["ભાવ", "Rate", "Price"]));
+        amt = parseAmount(itemTotalRaw) || (qtyNum * rateNum) || parseAmount(amt);
+
+        const billTotalRaw = readSheetValue(r, ["બિલ ની કુલ રકમ", "બિલની કુલ રકમ", "બિલની રકમ"]) ||
+          (matchedBill ? readSheetValue(matchedBill, ["બિલ ની કુલ રકમ", "બિલની કુલ રકમ", "કુલ રકમ", "બિલની રકમ"]) : 0);
+        totalBillAmt = parseAmount(billTotalRaw) || parseAmount(totalBillAmt);
+
+        if (matchedBill) {
+          const billFarmerRaw = readSheetValue(matchedBill, ["ખેડૂ રકમ", "Farmer Amount"]);
+          if (parseAmount(farmerAmt) === 0 && parseAmount(billFarmerRaw) > 0) {
+            farmerAmt = billFarmerRaw;
+          }
+          if (sharePercent === "-" || !sharePercent) {
+            sharePercent = readSheetValue(matchedBill, ["ખેડૂ હિસ્સો %", "ખેડૂ હિસ્સો"]) || "-";
+          }
+        }
+      }
+
+      let photoLink = billPhotoVal
+        ? `<button type="button" onclick="openImageModal('${escapeJsAttr(billPhotoVal)}')" class="btn-photo">બિલ જુઓ</button>`
+        : '<span style="color:#888;">ફોટો ઉપલબ્ધ નથી</span>';
+      html += `<td>${yearVal}</td><td><b>${entryId}</b></td><td>${cleanDate}</td><td>${billNo}</td><td>${bhagiya}</td><td>${vepari}</td><td><b>${itemName}</b></td><td>${typeVal}</td><td>${weight}</td><td>${packing}</td><td>${qty}</td><td>₹ ${rate}</td><td>₹ ${parseAmount(amt).toFixed(2)}</td><td>${crop}</td><td>₹ ${parseAmount(totalBillAmt).toFixed(2)}</td><td>${sharePercent}</td><td>₹ ${parseAmount(farmerAmt).toFixed(2)}</td><td><span class="badge-jama">${statusVal}</span></td><td>${photoLink}</td>`;
+    } else if (tabName === 'Trac') {
+      let owner = r["ટ્રેક્ટર માલિક"] || "-";
+      let totalAmt = r["કુલ બિલ રકમ"] || 0;
+      let farmerCost = r["ભાગિયાનો ખર્ચ"] || 0;
+      html += `<td><b>${entryId}</b></td><td>${cleanDate}</td><td>${owner}</td><td>${r["પાકનું નામ"] || '-'}</td><td>${r["કામની વિગત"] || '-'}</td><td>${r["કલાક"] || 0}</td><td>${r["મિનિટ"] || 0}</td><td>₹ ${r["કલાકનો ભાવ"] || 0}</td><td>₹ ${r["મિનિટનો ભાવ"] || 0}</td><td>₹ ${parseAmount(totalAmt).toFixed(2)}</td><td>${r["બિલની સ્થિતિ"] || '-'}</td><td>${r["હસ્તે"] || '-'}</td><td>₹ ${parseAmount(farmerCost).toFixed(2)}</td><td><span class="badge-jama">જમા</span></td><td>${photoLink}</td>`;
+    } else if (tabName === 'Upad') {
+      const prevBalRaw = r["પાછલી બાકી રકમ"] ?? r["પાછલી_બાકી_રકમ"] ?? r["Previous Balance"] ?? 0;
+      const prevBalNum = parseAmount(prevBalRaw);
+      const totalOutNum = computeUpadRowTotalOutstanding(r);
+      html += `<td><b>${entryId}</b></td><td>${cleanDate}</td><td><b>${bhagiya}</b></td><td>${r["એન્ટ્રી પ્રકાર"] || '-'}</td><td>${r["આપનાર"] || '-'}</td><td style="color:#c0392b; font-weight:bold;">₹ ${parseAmount(r["ઉપાડ (Debit)"]).toFixed(2)}</td><td style="color:#27ae60; font-weight:bold;">₹ ${parseAmount(r["જમા (Credit)"]).toFixed(2)}</td><td>${r["બિલ નં"] || '-'}</td><td style="color:#d97706; font-weight:bold;">₹ ${prevBalNum.toFixed(2)}</td><td style="color:#2980b9; font-weight:bold;">₹ ${totalOutNum.toFixed(2)}</td><td><span class="badge-jama">${r["Status"] || 'ઉધાર'}</span></td><td>${photoLink}</td>`;
+    }
+
+    const rowYr = getRowFinancialYear(r);
+    const isYearEndMarker = String(Object.values(r || {}).join(' ')).includes('વર્ષ પૂરું') || String(Object.values(r || {}).join(' ')).includes('New Year');
+    const yrClosedBadge = isFinancialYearClosed(rowYr)
+      ? `<span style="background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">🔒 Close Year (${escapeHtml(rowYr)})</span>`
+      : (isYearEndMarker ? `<span style="background:#78350f;color:#fef08a;border:1px solid #f59e0b;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">🔒 વર્ષ પૂરું</span>` : '');
+    html += `<td>${yrClosedBadge || '✅ ખુલ્લું'}</td></tr>`;
+  });
+  const closedList = Array.from(getClosedYearsSet());
+  const closedBanner = closedList.length ? `<div style="margin-bottom:8px;padding:7px 11px;border-radius:8px;background:#2a0b10;border:1px solid #ef4444;color:#fecaca;font-size:12px;font-weight:700;">🔒 Close Year સક્રિય વર્ષો: ${escapeHtml(closedList.join(', '))} — બંધ વર્ષના રેકોર્ડમાં નવી એન્ટ્રી/ફેરફાર માટે RESTORE YEAR જરૂરી છે.</div>` : '';
+  container.innerHTML = closedBanner + html.replace('</tr>', '<th>વર્ષ સ્થિતિ</th></tr>') + `</table>`;
+  updateTableActionBar(tabName);
+}
   function updateTableActionBar(tabName) {
     let checkboxes = document.querySelectorAll('.row-select-' + tabName + ':checked');
     let actionBar = document.getElementById('actionBar' + tabName);

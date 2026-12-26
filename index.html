@@ -7460,7 +7460,9 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
   if (tabName === 'Sales') {
     html += `<th>એન્ટ્રી Id</th><th>તારીખ</th><th>Bill To / નામ</th><th>બિલ નં</th><th>ભાગીદાર</th><th>ખરીદનાર</th><th>પાકનું નામ</th><th>પાઉચ / નંગ</th><th>કુલ વજન</th><th>ભાવ (20Kg)</th><th>કુલ રકમ</th><th>ખેડૂ રકમ</th><th>સ્ટેટસ</th><th>હસ્તે</th><th>ઉપાડ જમા</th><th>ફોટો</th>`;
   } else if (tabName === 'Med' || tabName === 'Fert') {
-    html += `<th>વર્ષ</th><th>એન્ટ્રી Id</th><th>તારીખ</th><th>બિલ નં</th><th>ખેડૂનું નામ</th><th>વેપારી</th><th>${tabName === 'Med' ? 'દવા નું નામ' : 'ખાતર'}</th><th>પ્રકાર</th><th>વજન</th><th>પેકિંગ</th><th>નંગ</th><th>ભાવ</th><th>રકમ</th><th>પાકનું નામ</th><th>બિલની રકમ</th><th>ખેડૂ હિસ્સો %</th><th>ખેડૂ રકમ</th><th>સ્ટેટસ</th><th>ફોટો</th>`;
+    const amtHeader = tabName === 'Fert' ? 'કુલ રકમ' : 'રકમ';
+    const billHeader = tabName === 'Fert' ? 'બિલ ની રકમ' : 'બિલની રકમ';
+    html += `<th>વર્ષ</th><th>એન્ટ્રી Id</th><th>તારીખ</th><th>બિલ નં</th><th>ખેડૂનું નામ</th><th>વેપારી</th><th>${tabName === 'Med' ? 'દવા નું નામ' : 'ખાતર'}</th><th>પ્રકાર</th><th>વજન</th><th>પેકિંગ</th><th>નંગ</th><th>ભાવ</th><th>${amtHeader}</th><th>પાકનું નામ</th><th>${billHeader}</th><th>ખેડૂ હિસ્સો %</th><th>ખેડૂ રકમ</th><th>સ્ટેટસ</th><th>ફોટો</th>`;
   } else if (tabName === 'Trac') {
     html += `<th>એન્ટ્રી Id</th><th>તારીખ</th><th>ટ્રેક્ટર માલિક</th><th>પાકનું નામ</th><th>કામની વિગત</th><th>કલાક</th><th>મિનિટ</th><th>કલાકનો ભાવ</th><th>મિનિટનો ભાવ</th><th>કુલ બિલ રકમ</th><th>બિલની સ્થિતિ</th><th>હસ્તે</th><th>ભાગિયાનો ખર્ચ</th><th>સ્ટેટસ</th><th>ફોટો</th>`;
   } else if (tabName === 'Upad') {
@@ -7526,7 +7528,7 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
       let farmerAmt = r["ખેડૂ રકમ"] || 0;
       let statusVal = r["બિલની સ્થિતિ"] || r["બાકી જમા"] || "બાકી";
 
-      // Pesticide_Bill / Fertilizer_Bill માંથી બિલનો ફોટો મેળવો.
+      // Pesticide_Bill / Fertilizer_Bill માંથી બિલનો ફોટો અને મેચિંગ બિલ મેળવો.
       let billPhotoVal = "";
       const normalizeSheetKey = value => String(value == null ? "" : value)
         .normalize("NFC")
@@ -7545,40 +7547,88 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
         .replace(/[\u200B-\u200D\uFEFF]/g, "")
         .trim()
         .toUpperCase();
+      const normalizeYearKey = value => String(value ?? "")
+        .normalize("NFC")
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
+        .replace(/\s+/g, "")
+        .trim()
+        .toLowerCase();
 
       const itemId = normalizeEntryId(readSheetValue(r, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry ID", "એન્ટ્રી નં"]));
       const itemBillNo = normalizeEntryId(readSheetValue(r, ["બિલ નં", "બિલ નંબર", "Bill No", "Bill_No"]));
+      const itemYear = normalizeYearKey(
+        readSheetValue(r, ["વર્ષ", "Financial Year", "FY", "Year"]) ||
+        (typeof getRowFinancialYear === "function" ? getRowFinancialYear(r) : "")
+      );
+      const getBillYear = (b) => normalizeYearKey(
+        readSheetValue(b, ["વર્ષ", "Financial Year", "FY", "Year"]) ||
+        (typeof getRowFinancialYear === "function" ? getRowFinancialYear(b) : "")
+      );
+      const matchesYearIfPresent = (b) => {
+        const billYear = getBillYear(b);
+        if (!itemYear || !billYear) return true; // Keep legacy rows missing year
+        return billYear === itemYear;
+      };
+
       const billSheet = tabName === "Med" ? "Pesticide_Bill" : "Fertilizer_Bill";
       const billData = Array.isArray(appData[billSheet]) ? appData[billSheet] : [];
 
-      let matchedBill = billData.find(b => normalizeEntryId(readSheetValue(b, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry ID", "એન્ટ્રી નં"])) === itemId && itemId);
+      let matchedBill = null;
+      // 1. Best match: Entry ID + Year
+      if (itemId) {
+        matchedBill = billData.find(b =>
+          matchesYearIfPresent(b) &&
+          normalizeEntryId(readSheetValue(b, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry ID", "એન્ટ્રી નં"])) === itemId
+        );
+      }
+      // 2. Fallback: Bill No + Year
       if (!matchedBill && itemBillNo) {
-        matchedBill = billData.find(b => normalizeEntryId(readSheetValue(b, ["બિલ નં", "બિલ નંબર", "Bill No", "Bill_No"])) === itemBillNo);
+        matchedBill = billData.find(b =>
+          matchesYearIfPresent(b) &&
+          normalizeEntryId(readSheetValue(b, ["બિલ નં", "બિલ નંબર", "Bill No", "Bill_No"])) === itemBillNo
+        );
+      }
+      // 3. Last-resort fallback: Bill No when bill row has no year metadata
+      if (!matchedBill && itemBillNo) {
+        matchedBill = billData.find(b =>
+          !getBillYear(b) &&
+          normalizeEntryId(readSheetValue(b, ["બિલ નં", "બિલ નંબર", "Bill No", "Bill_No"])) === itemBillNo
+        );
       }
 
       if (matchedBill) {
         billPhotoVal = readSheetValue(matchedBill, ["બિલનો ફોટો", "બિલ નો ફોટો", "Bill Photo", "Photo", "Photo_Link"]);
       }
 
-      // ફક્ત Med માટે: કુલ રકમ અને બિલ ની કુલ રકમ fallback
-      if (tabName === "Med") {
-        const itemTotalRaw = readSheetValue(r, ["કુલ રકમ", "રકમ", "રકમ (₹)", "Amount", "Item Amount"]);
-        const qtyNum = parseAmount(readSheetValue(r, ["નંગ", "Qty", "Quantity"]));
-        const rateNum = parseAmount(readSheetValue(r, ["ભાવ", "Rate", "Price"]));
-        amt = parseAmount(itemTotalRaw) || (qtyNum * rateNum) || parseAmount(amt);
+      const qtyNum = parseAmount(readSheetValue(r, ["નંગ", "Qty", "Quantity"]));
+      const rateNum = parseAmount(readSheetValue(r, ["ભાવ", "Rate", "Price"]));
+      const itemAmtAliases = tabName === "Fert"
+        ? ["કુલ રકમ", "રકમ", "રકમ (₹)", "Amount", "Item Amount"]
+        : ["રકમ", "કુલ રકમ", "રકમ (₹)", "Amount", "Item Amount"];
+      amt = parseAmount(readSheetValue(r, itemAmtAliases))
+        || (qtyNum * rateNum)
+        || (matchedBill ? parseAmount(readSheetValue(matchedBill, ["કુલ રકમ", "રકમ"])) : 0)
+        || parseAmount(amt);
 
-        const billTotalRaw = readSheetValue(r, ["બિલ ની કુલ રકમ", "બિલની કુલ રકમ", "બિલની રકમ"]) ||
-          (matchedBill ? readSheetValue(matchedBill, ["બિલ ની કુલ રકમ", "બિલની કુલ રકમ", "કુલ રકમ", "બિલની રકમ"]) : 0);
-        totalBillAmt = parseAmount(billTotalRaw) || parseAmount(totalBillAmt);
+      const billAmtAliases = tabName === "Fert"
+        ? ["બિલ ની રકમ", "બિલની કુલ રકમ", "બિલની રકમ", "Bill Amount"]
+        : ["બિલની રકમ", "બિલ ની કુલ રકમ", "બિલની કુલ રકમ", "Bill Amount"];
+      const billSheetAliases = tabName === "Fert"
+        ? ["બિલની કુલ રકમ", "બિલ ની કુલ રકમ", "કુલ રકમ", "બિલની રકમ"]
+        : ["બિલ ની કુલ રકમ", "બિલની કુલ રકમ", "કુલ રકમ", "બિલની રકમ"];
+      totalBillAmt = parseAmount(readSheetValue(r, billAmtAliases))
+        || (matchedBill ? parseAmount(readSheetValue(matchedBill, billSheetAliases)) : 0)
+        || parseAmount(totalBillAmt);
 
-        if (matchedBill) {
-          const billFarmerRaw = readSheetValue(matchedBill, ["ખેડૂ રકમ", "Farmer Amount"]);
-          if (parseAmount(farmerAmt) === 0 && parseAmount(billFarmerRaw) > 0) {
-            farmerAmt = billFarmerRaw;
-          }
-          if (sharePercent === "-" || !sharePercent) {
-            sharePercent = readSheetValue(matchedBill, ["ખેડૂ હિસ્સો %", "ખેડૂ હિસ્સો"]) || "-";
-          }
+      if (matchedBill) {
+        if (!billPhotoVal) {
+          billPhotoVal = readSheetValue(matchedBill, ["બિલનો ફોટો", "બિલ નો ફોટો", "Bill Photo", "Photo", "Photo_Link"]);
+        }
+        if (parseAmount(farmerAmt) === 0) {
+          farmerAmt = parseAmount(readSheetValue(matchedBill, ["ખેડૂ રકમ", "Farmer Amount"]));
+        }
+        if (sharePercent === "-" || !sharePercent) {
+          sharePercent = readSheetValue(matchedBill, ["ખેડૂ હિસ્સો %", "ખેડૂ હિસ્સો"]) || "-";
         }
       }
 

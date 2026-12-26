@@ -7528,7 +7528,6 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
       let farmerAmt = r["ખેડૂ રકમ"] || 0;
       let statusVal = r["બિલની સ્થિતિ"] || r["બાકી જમા"] || "બાકી";
 
-      // Pesticide_Bill / Fertilizer_Bill માંથી બિલનો ફોટો અને મેચિંગ બિલ મેળવો.
       let billPhotoVal = "";
       const normalizeSheetKey = value => String(value == null ? "" : value)
         .normalize("NFC")
@@ -7566,7 +7565,7 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
       );
       const matchesYearIfPresent = (b) => {
         const billYear = getBillYear(b);
-        if (!itemYear || !billYear) return true; // Keep legacy rows missing year
+        if (!itemYear || !billYear) return true;
         return billYear === itemYear;
       };
 
@@ -7574,21 +7573,18 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
       const billData = Array.isArray(appData[billSheet]) ? appData[billSheet] : [];
 
       let matchedBill = null;
-      // 1. Best match: Entry ID + Year
       if (itemId) {
         matchedBill = billData.find(b =>
           matchesYearIfPresent(b) &&
           normalizeEntryId(readSheetValue(b, ["એન્ટ્રી Id", "એન્ટ્રી ID", "Entry_ID", "Entry ID", "એન્ટ્રી નં"])) === itemId
         );
       }
-      // 2. Fallback: Bill No + Year
       if (!matchedBill && itemBillNo) {
         matchedBill = billData.find(b =>
           matchesYearIfPresent(b) &&
           normalizeEntryId(readSheetValue(b, ["બિલ નં", "બિલ નંબર", "Bill No", "Bill_No"])) === itemBillNo
         );
       }
-      // 3. Last-resort fallback: Bill No when bill row has no year metadata
       if (!matchedBill && itemBillNo) {
         matchedBill = billData.find(b =>
           !getBillYear(b) &&
@@ -7649,18 +7645,25 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
     }
 
     const rowYr = getRowFinancialYear(r);
-    const isYearEndMarker = String(Object.values(r || {}).join(' ')).includes('વર્ષ પૂરું') || String(Object.values(r || {}).join(' ')).includes('New Year');
-    const yrClosedBadge = isFinancialYearClosed(rowYr)
-      ? `<span style="background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">🔒 Close Year (${escapeHtml(rowYr)})</span>`
-      : (isYearEndMarker ? `<span style="background:#78350f;color:#fef08a;border:1px solid #f59e0b;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">🔒 વર્ષ પૂરું</span>` : '');
-    html += `<td>${yrClosedBadge || '✅ ખુલ્લું'}</td></tr>`;
+    const isYearEndMarker =
+      !!(r && r.__isCloseYearRow) ||
+      String(Object.values(r || {}).join(' ')).includes('વર્ષ પૂરું') ||
+      String(Object.values(r || {}).join(' ')).includes('New Year');
+
+    const badgeStyle = 'display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;width:max-content;';
+    const yrClosedBadge = (isFinancialYearClosed(rowYr) || isYearEndMarker)
+      ? `<span style="${badgeStyle}background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;">વર્ષ પૂરું</span>`
+      : `<span style="${badgeStyle}background:#14532d;color:#bbf7d0;border:1px solid #22c55e;">ચાલુ વર્ષ</span>`;
+
+    html += `<td style="white-space:nowrap;width:1%;">${yrClosedBadge}</td></tr>`;
   });
   const closedList = Array.from(getClosedYearsSet());
-  const closedBanner = closedList.length ? `<div style="margin-bottom:8px;padding:7px 11px;border-radius:8px;background:#2a0b10;border:1px solid #ef4444;color:#fecaca;font-size:12px;font-weight:700;">🔒 Close Year સક્રિય વર્ષો: ${escapeHtml(closedList.join(', '))} — બંધ વર્ષના રેકોર્ડમાં નવી એન્ટ્રી/ફેરફાર માટે RESTORE YEAR જરૂરી છે.</div>` : '';
-  container.innerHTML = closedBanner + html.replace('</tr>', '<th>વર્ષ સ્થિતિ</th></tr>') + `</table>`;
+  const closedBanner = closedList.length
+    ? `<div style="margin-bottom:8px;padding:7px 11px;border-radius:8px;background:#2a0b10;border:1px solid #ef4444;color:#fecaca;font-size:12px;font-weight:700;">🔒 પૂરું થયેલા વર્ષો: ${escapeHtml(closedList.join(', '))} — આ વર્ષોમાં ફેરફાર માટે RESTORE YEAR જરૂરી છે; બાકીના વર્ષ ચાલુ વર્ષ ગણાય.</div>`
+    : '';
+  container.innerHTML = closedBanner + html.replace('</tr>', '<th style="white-space:nowrap;width:1%;">વર્ષ સ્થિતિ</th></tr>') + `</table>`;
   updateTableActionBar(tabName);
-}
-  function updateTableActionBar(tabName) {
+}  function updateTableActionBar(tabName) {
     let checkboxes = document.querySelectorAll('.row-select-' + tabName + ':checked');
     let actionBar = document.getElementById('actionBar' + tabName);
     if(!actionBar) return;

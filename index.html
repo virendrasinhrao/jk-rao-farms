@@ -9182,22 +9182,46 @@ function renderBillRecordTable() {
       return matchH && matchCategory && matchMedType && matchTracWork && matchSearch;
     });
 
-    // સમરી અને સરવાળા માટેનો ભાગ
+        // સમરી અને સરવાળા માટેનો ભાગ
     if(selHastak && filteredRows.length > 0) {
       let totalAmt = 0;
-      let totalPauchSum = 0;
+      let uniqueEntries = new Map();
+
       filteredRows.forEach(r => {
         let keys = Object.keys(r);
+        
+        // રકમનો સરવાળો
         let amtVal = parseFloat(String(r["રકમ"] || r[keys[8]] || 0).replace(/[^0-9.-]+/g,"")) || 0;
-        let pauchVal = parseFloat(String(r["કુલ પાઉચ / પેકિંગ / નંગ"] || r[keys[10]] || 0).replace(/[^0-9.-]+/g,"")) || 0;
         totalAmt += amtVal;
-        totalPauchSum += pauchVal;
+
+        // એન્ટ્રી Id અને હસ્તે મેળવો
+        let entryId = String(r["એન્ટ્રી Id"] || r["એન્ટ્રી ID"] || r["Entry_ID"] || r[keys[1]] || "").trim();
+        let hastak = normalizeBillFilterText(r["હસ્તે"] || r["હસ્તે / નામ"] || r[keys[3]] || "");
+        
+        // 'પાઉચ નં./ પેકિંગ / નંગ' કોલમની વેલ્યુ મેળવો
+        let pauchVal = parseFloat(String(r["પાઉચ નં./ પેકિંગ / નંગ"] || r["પાઉચ / પેકિંગ / નંગ"] || r[keys[7]] || 0).replace(/[^0-9.-]+/g,"")) || 0;
+
+        // એન્ટ્રી Id અને હસ્તે પ્રમાણે યુનિક કી (Unique Key) બનાવો
+        let uniqueKey = `${entryId}_${hastak}`;
+
+        // જો આ એન્ટ્રી Id અને હસ્તે પહેલીવાર આવતા હોય, તો જ લિસ્ટમાં ઉમેરો
+        if (!uniqueEntries.has(uniqueKey)) {
+          uniqueEntries.set(uniqueKey, pauchVal);
+        }
       });
+
+      // યુનિક એન્ટ્રીઓના પાઉચનો કુલ સરવાળો
+      let totalPauchSum = 0;
+      uniqueEntries.forEach(qty => {
+        totalPauchSum += qty;
+      });
+
       summaryText.innerHTML = `<b>${selHastak}</b> - કુલ બિલ: ${filteredRows.length} | કુલ પાઉચ/નંગ: <b>${totalPauchSum}</b> | કુલ રકમ: ₹ ${totalAmt.toFixed(2)}`;
       if(summaryBox) summaryBox.style.display = "block";
     } else {
       if(summaryBox) summaryBox.style.display = "none";
     }
+
 
     if(filteredRows.length === 0) {
       container.innerHTML = "<p style='text-align:center; color:#c0392b;'>⚠️ આ ફિલ્ટર મુજબ કોઈ રેકોર્ડ મળ્યો નથી.</p>";
@@ -9940,9 +9964,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.239";
+const JK_APP_DEFAULT_VERSION = "v1.0.232";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "239-1";
+const JK_APP_BUILD_STAMP = "232-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

@@ -9183,16 +9183,17 @@ function renderBillRecordTable() {
     });
 
     // સમરી અને સરવાળા માટેનો ભાગ (વેચાણ, દવા, ખાતર — બધા પ્રકાર માટે એકસરખો)
-    if (selHastak && filteredRows.length > 0) {
+    if(selHastak && filteredRows.length > 0) {
       let totalAmt = 0;
       let totalPauchSum = 0;
       let typeTotals = { SL: 0, MED: 0, FERT: 0 };
 
-      filteredRows.forEach(function(r) {
-        let keys = Object.keys(r || {});
+      filteredRows.forEach(r => {
+        let keys = Object.keys(r);
         let eid = String(r["એન્ટ્રી Id"] || r["Entry_ID"] || r[keys[1]] || "").trim().toUpperCase();
         let itemText = String(r["Item"] || r["આઇટમ"] || r[keys[5]] || "").trim().toLowerCase();
 
+        // વિભાગ (SL / MED / FERT) ઓળખો
         let kind = "SL";
         if (eid.indexOf("FERT-") === 0 || eid.indexOf("FRT-") === 0 || /ખાતર|fert|urea|dap|npk/.test(itemText)) {
           kind = "FERT";
@@ -9200,17 +9201,11 @@ function renderBillRecordTable() {
           kind = "MED";
         }
 
-        let amtVal = parseFloat(String(r["રકમ"] || r[keys[8]] || 0).replace(/[^0-9.-]+/g, "")) || 0;
+        let amtVal = parseFloat(String(r["રકમ"] || r[keys[8]] || 0).replace(/[^0-9.-]+/g,"")) || 0;
 
-        let rawPauch = r["પાઉચ નં./ પેકિંગ / નંગ"];
-        if (rawPauch === undefined || rawPauch === null || rawPauch === "") {
-          rawPauch = r["પાઉચ / પેકિંગ / નંગ"];
-        }
-        if (rawPauch === undefined || rawPauch === null || rawPauch === "") {
-          rawPauch = r[keys[7]];
-        }
-
-        let pauchStr = String(rawPauch == null ? "" : rawPauch).trim();
+        // જે તે વિભાગની row માં 'પાઉચ નં./ પેકિંગ / નંગ' માં જે આંકડો હોય (પાઉચ/પેકિંગ/નંગ) તે જ લો
+        let rawPauch = r["પાઉચ નં./ પેકિંગ / નંગ"] ?? r["પાઉચ / પેકિંગ / નંગ"] ?? r[keys[7]] ?? 0;
+        let pauchStr = String(rawPauch).trim();
         let pauchVal = 0;
         if (pauchStr !== "" && pauchStr !== "-" && !/^(bill|inv|no|#)/i.test(pauchStr)) {
           pauchVal = parseFloat(pauchStr.replace(/[^0-9.-]+/g, "")) || 0;
@@ -9221,22 +9216,17 @@ function renderBillRecordTable() {
         typeTotals[kind] += pauchVal;
       });
 
-      let selTypeStr = String(typeof selType !== "undefined" ? selType : "").trim();
+      // જો "-- બધા પ્રકાર --" હોય તો કુલ સરવાળો + કૌંસમાં breakdown; ચોક્કસ પ્રકાર હોય તો તેનો જ સરવાળો
       let pauchLabel = `<b>${totalPauchSum}</b>`;
+      let selTypeStr = String(typeof selType !== "undefined" ? selType : "").trim();
       if (!selTypeStr || /બધા\s*પ્રકાર/i.test(selTypeStr)) {
         pauchLabel = `<b>${totalPauchSum}</b> <small>(વેચાણ: ${typeTotals.SL}, દવા: ${typeTotals.MED}, ખાતર: ${typeTotals.FERT})</small>`;
       }
 
-      if (typeof summaryText !== "undefined" && summaryText) {
-        summaryText.innerHTML = `<b>${selHastak}</b> - કુલ બિલ: ${filteredRows.length} | કુલ પાઉચ/પેકિંગ/નંગ: ${pauchLabel} | કુલ રકમ: ₹ ${totalAmt.toFixed(2)}`;
-      }
-      if (typeof summaryBox !== "undefined" && summaryBox) {
-        summaryBox.style.display = "block";
-      }
+      summaryText.innerHTML = `<b>${selHastak}</b> - કુલ બિલ: ${filteredRows.length} | કુલ પાઉચ/પેકિંગ/નંગ: ${pauchLabel} | કુલ રકમ: ₹ ${totalAmt.toFixed(2)}`;
+      if(summaryBox) summaryBox.style.display = "block";
     } else {
-      if (typeof summaryBox !== "undefined" && summaryBox) {
-        summaryBox.style.display = "none";
-      }
+      if(summaryBox) summaryBox.style.display = "none";
     }
 
     // ⬇️ **અહીંથી તમારે તમે મોકલેલો કોડ મૂકવાનો છે:**
@@ -9958,9 +9948,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.236";
+const JK_APP_DEFAULT_VERSION = "v1.0.232";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "236-1";
+const JK_APP_BUILD_STAMP = "232-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

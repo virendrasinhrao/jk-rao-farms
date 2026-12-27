@@ -9182,44 +9182,62 @@ function renderBillRecordTable() {
       return matchH && matchCategory && matchMedType && matchTracWork && matchSearch;
     });
 
-    // સમરી અને સરવાળા માટેનો ભાગ
-    if(selHastak && filteredRows.length > 0) {
+    // સમરી અને સરવાળા માટેનો ભાગ (વેચાણ, દવા, ખાતર — બધા પ્રકાર માટે એકસરખો)
+    if (selHastak && filteredRows.length > 0) {
       let totalAmt = 0;
       let totalPauchSum = 0;
-      filteredRows.forEach(r => {
-        let keys = Object.keys(r);
-        let amtVal = parseFloat(String(r["રકમ"] || r[keys[8]] || 0).replace(/[^0-9.-]+/g,"")) || 0;
-        let pauchVal = parseFloat(String(r["કુલ પાઉચ / પેકિંગ / નંગ"] || r[keys[10]] || 0).replace(/[^0-9.-]+/g,"")) || 0;
+      let typeTotals = { SL: 0, MED: 0, FERT: 0 };
+
+      filteredRows.forEach(function(r) {
+        let keys = Object.keys(r || {});
+        let eid = String(r["એન્ટ્રી Id"] || r["Entry_ID"] || r[keys[1]] || "").trim().toUpperCase();
+        let itemText = String(r["Item"] || r["આઇટમ"] || r[keys[5]] || "").trim().toLowerCase();
+
+        let kind = "SL";
+        if (eid.indexOf("FERT-") === 0 || eid.indexOf("FRT-") === 0 || /ખાતર|fert|urea|dap|npk/.test(itemText)) {
+          kind = "FERT";
+        } else if (eid.indexOf("MED-") === 0 || eid.indexOf("PES-") === 0 || /દવા|med|spray|pesticide/.test(itemText)) {
+          kind = "MED";
+        }
+
+        let amtVal = parseFloat(String(r["રકમ"] || r[keys[8]] || 0).replace(/[^0-9.-]+/g, "")) || 0;
+
+        let rawPauch = r["પાઉચ નં./ પેકિંગ / નંગ"];
+        if (rawPauch === undefined || rawPauch === null || rawPauch === "") {
+          rawPauch = r["પાઉચ / પેકિંગ / નંગ"];
+        }
+        if (rawPauch === undefined || rawPauch === null || rawPauch === "") {
+          rawPauch = r[keys[7]];
+        }
+
+        let pauchStr = String(rawPauch == null ? "" : rawPauch).trim();
+        let pauchVal = 0;
+        if (pauchStr !== "" && pauchStr !== "-" && !/^(bill|inv|no|#)/i.test(pauchStr)) {
+          pauchVal = parseFloat(pauchStr.replace(/[^0-9.-]+/g, "")) || 0;
+        }
+
         totalAmt += amtVal;
         totalPauchSum += pauchVal;
+        typeTotals[kind] += pauchVal;
       });
-      summaryText.innerHTML = `<b>${selHastak}</b> - કુલ બિલ: ${filteredRows.length} | કુલ પાઉચ/નંગ: <b>${totalPauchSum}</b> | કુલ રકમ: ₹ ${totalAmt.toFixed(2)}`;
-      if(summaryBox) summaryBox.style.display = "block";
+
+      let selTypeStr = String(typeof selType !== "undefined" ? selType : "").trim();
+      let pauchLabel = `<b>${totalPauchSum}</b>`;
+      if (!selTypeStr || /બધા\s*પ્રકાર/i.test(selTypeStr)) {
+        pauchLabel = `<b>${totalPauchSum}</b> <small>(વેચાણ: ${typeTotals.SL}, દવા: ${typeTotals.MED}, ખાતર: ${typeTotals.FERT})</small>`;
+      }
+
+      if (typeof summaryText !== "undefined" && summaryText) {
+        summaryText.innerHTML = `<b>${selHastak}</b> - કુલ બિલ: ${filteredRows.length} | કુલ પાઉચ/પેકિંગ/નંગ: ${pauchLabel} | કુલ રકમ: ₹ ${totalAmt.toFixed(2)}`;
+      }
+      if (typeof summaryBox !== "undefined" && summaryBox) {
+        summaryBox.style.display = "block";
+      }
     } else {
-      if(summaryBox) summaryBox.style.display = "none";
+      if (typeof summaryBox !== "undefined" && summaryBox) {
+        summaryBox.style.display = "none";
+      }
     }
-
-    if(filteredRows.length === 0) {
-      container.innerHTML = "<p style='text-align:center; color:#c0392b;'>⚠️ આ ફિલ્ટર મુજબ કોઈ રેકોર્ડ મળ્યો નથી.</p>";
-      return;
-    }
-
-    let html = `<table><tr>
-      <th>વર્ષ</th>
-      <th>એન્ટ્રી Id</th>
-      <th>તારીખ</th>
-      <th>હસ્તે</th>
-      <th>વેપારી</th>
-      <th>Item</th>
-      <th>બિલ નં</th>
-      <th>પાઉચ નં./ પેકિંગ / નંગ</th>
-      <th>રકમ</th>
-      <th>જમા / બાકી</th>
-      <th>કુલ પાઉચ / પેકિંગ / નંગ</th>
-      <th>કુલ જમા રકમ</th>
-      <th>Photo</th>
-      <th>Bill To/નામ</th>
-    </tr>`;
 
     // ⬇️ **અહીંથી તમારે તમે મોકલેલો કોડ મૂકવાનો છે:**
     filteredRows.forEach(function(r, index) {
@@ -9940,9 +9958,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.235";
+const JK_APP_DEFAULT_VERSION = "v1.0.232";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "235-1";
+const JK_APP_BUILD_STAMP = "232-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

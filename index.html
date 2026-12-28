@@ -9351,11 +9351,18 @@ function renderBillRecordTable() {
       `;
 
       // બેનરને ઉપર ચોંટેલું (Sticky) રાખવા માટે
+            // બેનરને ઉપર ચોંટેલું (Sticky) રાખવા અને પાછળનું સફેદ બેકગ્રાઉન્ડ હટાવવા માટે
       if(summaryBox) {
         summaryBox.style.display = "block";
+        summaryBox.style.background = "transparent";
+        summaryBox.style.border = "none";
+        summaryBox.style.padding = "0";
+        summaryBox.style.boxShadow = "none";
         summaryBox.style.position = "sticky";
         summaryBox.style.top = "5px";
         summaryBox.style.zIndex = "999";
+      }
+
       }
     } else {
       if(summaryBox) summaryBox.style.display = "none";
@@ -10104,9 +10111,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.241";
+const JK_APP_DEFAULT_VERSION = "v1.0.232";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "241-1";
+const JK_APP_BUILD_STAMP = "232-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

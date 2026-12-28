@@ -9216,7 +9216,41 @@ function renderBillRecordTable() {
         totalPauchSum += qty;
       });
 
-      // બેનરની ડિઝાઇન અને એનિમેશન
+         // સમરી અને સરવાળા માટેનો ભાગ
+    if(selHastak && filteredRows.length > 0) {
+      let totalAmt = 0;
+      let uniqueEntries = new Map();
+
+      filteredRows.forEach(r => {
+        let keys = Object.keys(r);
+        
+        // રકમનો સરવાળો
+        let amtVal = parseFloat(String(r["રકમ"] || r[keys[8]] || 0).replace(/[^0-9.-]+/g,"")) || 0;
+        totalAmt += amtVal;
+
+        // એન્ટ્રી Id અને હસ્તે મેળવો
+        let entryId = String(r["એન્ટ્રી Id"] || r["એન્ટ્રી ID"] || r["Entry_ID"] || r[keys[1]] || "").trim();
+        let hastak = normalizeBillFilterText(r["હસ્તે"] || r["હસ્તે / નામ"] || r[keys[3]] || "");
+        
+        // 'પાઉચ નં./ પેકિંગ / નંગ' કોલમની વેલ્યુ મેળવો
+        let pauchVal = parseFloat(String(r["પાઉચ નં./ પેકિંગ / નંગ"] || r["પાઉચ / પેકિંગ / નંગ"] || r[keys[7]] || 0).replace(/[^0-9.-]+/g,"")) || 0;
+
+        // એન્ટ્રી Id અને હસ્તે પ્રમાણે યુનિક કી (Unique Key) બનાવો
+        let uniqueKey = `${entryId}_${hastak}`;
+
+        // જો આ એન્ટ્રી Id અને હસ્તે પહેલીવાર આવતા હોય, તો જ લિસ્ટમાં ઉમેરો
+        if (!uniqueEntries.has(uniqueKey)) {
+          uniqueEntries.set(uniqueKey, pauchVal);
+        }
+      });
+
+      // યુનિક એન્ટ્રીઓના પાઉચનો કુલ સરવાળો
+      let totalPauchSum = 0;
+      uniqueEntries.forEach(qty => {
+        totalPauchSum += qty;
+      });
+
+      // બેનરની ડિઝાઇન અને એનિમેશન (સફેદ બેકગ્રાઉન્ડ વગર, લાંબું અને નાના અક્ષરો સાથે)
       summaryText.innerHTML = `
         <style>
           @keyframes textRollUp {
@@ -9230,31 +9264,34 @@ function renderBillRecordTable() {
             }
           }
           .jk-fixed-banner {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
             background: linear-gradient(135deg, #165b33 0%, #1e7145 100%);
             border: 1.5px solid #d4af37;
-            border-radius: 12px;
-            padding: 10px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            padding: 8px 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
             display: grid;
-            grid-template-columns: 1.4fr 0.7fr 1.1fr 1.1fr;
+            grid-template-columns: 1.5fr 0.7fr 1.1fr 1.1fr;
             gap: 8px;
             font-family: sans-serif;
           }
           .jk-fixed-box {
             background: rgba(10, 46, 25, 0.45);
             border: 1px solid rgba(212, 175, 55, 0.55);
-            border-radius: 8px;
-            padding: 8px 6px;
+            border-radius: 7px;
+            padding: 6px 8px;
             min-width: 0;
           }
           .jk-box-label {
-            font-size: 11px;
+            font-size: 10px;
             color: #dcfce7;
-            margin-bottom: 2px;
+            margin-bottom: 1px;
             white-space: nowrap;
           }
           .jk-box-value {
-            font-size: 17px;
+            font-size: 14px;
             font-weight: bold;
             white-space: nowrap;
           }
@@ -9269,23 +9306,23 @@ function renderBillRecordTable() {
 
           @media (max-width: 600px) {
             .jk-fixed-banner {
-              padding: 6px;
+              padding: 5px;
               gap: 4px;
-              border-radius: 10px;
+              border-radius: 8px;
             }
             .jk-fixed-box, .jk-gold-box {
-              padding: 6px 3px !important;
+              padding: 5px 3px !important;
               border-radius: 6px;
             }
             .jk-user-icon {
               display: none !important;
             }
             .jk-box-label {
-              font-size: 8.5px !important;
+              font-size: 8px !important;
               letter-spacing: -0.2px;
             }
             .jk-box-value {
-              font-size: 12.5px !important;
+              font-size: 11.5px !important;
             }
           }
         </style>
@@ -9294,15 +9331,15 @@ function renderBillRecordTable() {
           <!-- બોક્સ ૧: નામ -->
           <div class="jk-fixed-box" style="display: flex; align-items: center; gap: 8px; padding-left: 8px;">
             <div class="jk-user-icon" style="
-              width: 32px;
-              height: 32px;
+              width: 28px;
+              height: 28px;
               border-radius: 50%;
               background: rgba(212, 175, 55, 0.18);
               border: 1.5px solid #d4af37;
               display: flex;
               align-items: center;
               justify-content: center;
-              font-size: 15px;
+              font-size: 13px;
               flex-shrink: 0;
             ">👤</div>
             <div style="overflow: hidden; flex: 1;">
@@ -9333,13 +9370,13 @@ function renderBillRecordTable() {
           <div class="jk-gold-box" style="
             background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 50%, #b8860b 100%);
             border: 1px solid #f9f1d0;
-            border-radius: 8px;
-            padding: 8px 6px;
+            border-radius: 7px;
+            padding: 6px 6px;
             text-align: center;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
             min-width: 0;
           ">
             <div class="jk-box-label" style="font-weight: 700; color: #052e16;">કુલ રકમ</div>
@@ -9350,21 +9387,17 @@ function renderBillRecordTable() {
         </div>
       `;
 
-            // બેનરને ઉપર ચોંટેલું (Sticky) રાખવા અને પાછળનું સફેદ બેકગ્રાઉન્ડ હટાવવા માટે
+      // સફેદ કલર હટાવવા અને બેનરને આખી સ્ક્રીનમાં લાંબું (Full Width) કરવા માટે
       if(summaryBox) {
-        summaryBox.style.display = "block";
-        summaryBox.style.background = "transparent";
-        summaryBox.style.border = "none";
-        summaryBox.style.padding = "0";
-        summaryBox.style.boxShadow = "none";
-        summaryBox.style.position = "sticky";
-        summaryBox.style.top = "5px";
-        summaryBox.style.zIndex = "999";
+        summaryBox.style.cssText = "display: block !important; width: 100% !important; max-width: 100% !important; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 0 10px 0 !important; box-shadow: none !important; position: sticky !important; top: 5px !important; z-index: 999 !important;";
       }
-
+      if(summaryText) {
+        summaryText.style.cssText = "display: block !important; width: 100% !important; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important;";
+      }
     } else {
       if(summaryBox) summaryBox.style.display = "none";
     }
+
 
 
 
@@ -10109,9 +10142,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.243";
+const JK_APP_DEFAULT_VERSION = "v1.0.232";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "243-1";
+const JK_APP_BUILD_STAMP = "232-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

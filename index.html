@@ -8607,6 +8607,96 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
     if(modal)modal.style.display='flex';
     if(pin)pin.focus();
   }
+    // === 5 મિનિટ Idle રહેતા MPIN લૉક + ખોટો MPIN અથવા Cancel/Close કરતા જ સંપૂર્ણ લોગઆઉટ ===
+  let jkIdleTimer;
+  let isScreenLockedByIdle = false;
+  const JK_IDLE_LIMIT = 5 * 60 * 1000; // 5 મિનિટ
+
+  function forceFullLogoutNow(reasonMsg) {
+    isScreenLockedByIdle = false;
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+    } catch (e) {}
+
+    if (typeof firebase !== "undefined" && firebase.auth) {
+      firebase.auth().signOut().catch(() => {});
+    }
+
+    alert(reasonMsg || "⚠️ સુરક્ષાના કારણોસર તમને લોગઆઉટ કરવામાં આવ્યા છે.");
+    window.location.reload();
+  }
+
+  function lockScreenForMpin() {
+    const modal = document.getElementById('ownerLoginModal');
+    if (!modal || modal.style.display === 'flex') return;
+
+    isScreenLockedByIdle = true;
+    pendingActionCallback = null;
+    
+    ownerLoginResolve = function(admin) {
+      if (admin) {
+        // MPIN સાચો પડ્યો: લૉક ખોલો અને ટાઇમર ફરી ચાલુ કરો
+        isScreenLockedByIdle = false;
+        modal.style.display = 'none';
+        resetJkIdleTimer();
+      } else {
+        // MPIN ખોટો પડ્યો અથવા Cancel થયું: તરત જ સંપૂર્ણ લોગઆઉટ કરો
+        forceFullLogoutNow("⚠️ ખોટો MPIN દાખલ કરવાથી અથવા રદ કરવાથી તમને લોગઆઉટ કરવામાં આવ્યા છે.");
+      }
+    };
+
+    const title = modal.querySelector('h3');
+    if (title) title.innerText = '🔒 5 મિનિટ નિષ્ક્રિય રહેવાથી લૉક - MPIN નાખો';
+
+    const email = document.getElementById('ownerLoginEmail');
+    if (email) {
+      email.value = getSavedOwnerEmail();
+      email.readOnly = !!email.value;
+    }
+
+    const pin = document.getElementById('ownerLoginMpin');
+    if (pin) pin.value = '';
+
+    const err = document.getElementById('ownerLoginError');
+    if (err) {
+      err.innerText = 'સેશન લૉક થઈ ગયું છે. આગળ વધવા સાચો MPIN દાખલ કરો.';
+      
+      // ખોટા MPIN નો લાલ એરર મેસેજ આવતા જ લોગઆઉટ કરવા માટે
+      const errObserver = new MutationObserver(() => {
+        if (isScreenLockedByIdle && err.innerText.trim() !== '' && !err.innerText.includes('સેશન લૉક થઈ ગયું છે')) {
+          errObserver.disconnect();
+          setTimeout(() => forceFullLogoutNow("⚠️ ખોટો MPIN દાખલ કરવાથી તમને લોગઆઉટ કરવામાં આવ્યા છે."), 400);
+        }
+      });
+      errObserver.observe(err, { childList: true, characterData: true, subtree: true });
+    }
+
+    // Cancel / Close બટન દબાવતા જ અથવા બોક્સ બંધ થતા જ લોગઆઉટ કરવા માટે
+    const modalObserver = new MutationObserver(() => {
+      if (isScreenLockedByIdle && modal.style.display === 'none') {
+        modalObserver.disconnect();
+        forceFullLogoutNow("⚠️ MPIN લૉક રદ (Cancel) કરવાથી તમને લોગઆઉટ કરવામાં આવ્યા છે.");
+      }
+    });
+    modalObserver.observe(modal, { attributes: true, attributeFilter: ['style'] });
+
+    modal.style.display = 'flex';
+    if (pin) pin.focus();
+  }
+
+  function resetJkIdleTimer() {
+    if (isScreenLockedByIdle) return;
+    clearTimeout(jkIdleTimer);
+    jkIdleTimer = setTimeout(lockScreenForMpin, JK_IDLE_LIMIT);
+  }
+
+  ["touchstart", "click", "scroll", "mousemove", "keypress"].forEach(evt => {
+    document.addEventListener(evt, resetJkIdleTimer, { passive: true });
+  });
+
+  resetJkIdleTimer();
+
 
   function verifyMpinAndProceed() {
     // Legacy button compatibility: login is handled by the in-app Owner Login dialog.

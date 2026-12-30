@@ -8607,7 +8607,7 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
     if(modal)modal.style.display='flex';
     if(pin)pin.focus();
   }
-  // === 5 મિનિટ Idle રહેતા MPIN લૉક + ખોટો MPIN / Cancel કરતા જ અસલ લોગઆઉટ ===
+    // === 5 મિનિટ Idle રહેતા MPIN લૉક + ખોટો MPIN / Cancel કરતા જ અસલ લોગઆઉટ ===
   let jkIdleTimer;
   let isScreenLockedByIdle = false;
   const JK_IDLE_LIMIT = 5 * 60 * 1000; // 5 મિનિટ
@@ -8617,7 +8617,6 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
     const modal = document.getElementById('ownerLoginModal');
     if (modal) modal.style.display = 'none';
 
-    // તમારા કોડના અસલ લોગઆઉટ ફંક્શન જે સેશન, ટોકન અને સ્ક્રીન બધું સાફ કરશે
     if (typeof clearOwnerSession === 'function') clearOwnerSession();
     if (typeof restoreOwnerSession === 'function') restoreOwnerSession();
 
@@ -8625,7 +8624,6 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
   }
 
   function lockScreenForMpin() {
-    // જો યુઝર પહેલેથી જ મુખ્ય લોગિન પેજ ('login-locked') પર હોય, તો લૉક બોક્સ ન ખોલો
     if (document.body.classList.contains('login-locked')) return;
 
     const modal = document.getElementById('ownerLoginModal');
@@ -8636,12 +8634,10 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
 
     ownerLoginResolve = function(admin) {
       if (admin) {
-        // સાચો MPIN: લૉક ખોલો અને ફરી 5 મિનિટનું ટાઇમર શરૂ કરો
         isScreenLockedByIdle = false;
         modal.style.display = 'none';
         resetJkIdleTimer();
       } else {
-        // ખોટો MPIN અથવા Cancel: તરત જ સંપૂર્ણ લોગઆઉટ કરીને loginPage પર મોકલો
         performExactAppLogout("⚠️ ખોટો MPIN દાખલ કરવાથી તમને લોગઆઉટ કરવામાં આવ્યા છે.");
       }
     };
@@ -8662,7 +8658,6 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
     if (err) {
       err.innerText = 'સેશન લૉક થઈ ગયું છે. આગળ વધવા સાચો MPIN દાખલ કરો.';
 
-      // ખોટા MPIN નો લાલ અક્ષરે એરર મેસેજ આવતા જ લોગઆઉટ કરવા માટે
       const errObserver = new MutationObserver(() => {
         if (isScreenLockedByIdle && err.innerText.trim() !== '' && !err.innerText.includes('સેશન લૉક થઈ ગયું છે')) {
           errObserver.disconnect();
@@ -8674,7 +8669,6 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
       errObserver.observe(err, { childList: true, characterData: true, subtree: true });
     }
 
-    // Cancel / Close બટન દબાવતા જ બોક્સ બંધ થાય તો તરત લોગઆઉટ કરવા માટે
     const modalObserver = new MutationObserver(() => {
       if (isScreenLockedByIdle && modal.style.display === 'none') {
         modalObserver.disconnect();

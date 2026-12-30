@@ -8607,42 +8607,42 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
     if(modal)modal.style.display='flex';
     if(pin)pin.focus();
   }
-    // === 5 મિનિટ Idle રહેતા MPIN લૉક + ખોટો MPIN અથવા Cancel/Close કરતા જ સંપૂર્ણ લોગઆઉટ ===
+  // === 5 મિનિટ Idle રહેતા MPIN લૉક + ખોટો MPIN / Cancel કરતા જ અસલ લોગઆઉટ ===
   let jkIdleTimer;
   let isScreenLockedByIdle = false;
   const JK_IDLE_LIMIT = 5 * 60 * 1000; // 5 મિનિટ
 
-  function forceFullLogoutNow(reasonMsg) {
+  function performExactAppLogout(msg) {
     isScreenLockedByIdle = false;
-    try {
-      localStorage.clear();
-      sessionStorage.clear();
-    } catch (e) {}
+    const modal = document.getElementById('ownerLoginModal');
+    if (modal) modal.style.display = 'none';
 
-    if (typeof firebase !== "undefined" && firebase.auth) {
-      firebase.auth().signOut().catch(() => {});
-    }
+    // તમારા કોડના અસલ લોગઆઉટ ફંક્શન જે સેશન, ટોકન અને સ્ક્રીન બધું સાફ કરશે
+    if (typeof clearOwnerSession === 'function') clearOwnerSession();
+    if (typeof restoreOwnerSession === 'function') restoreOwnerSession();
 
-    alert(reasonMsg || "⚠️ સુરક્ષાના કારણોસર તમને લોગઆઉટ કરવામાં આવ્યા છે.");
-    window.location.reload();
+    if (msg) alert(msg);
   }
 
   function lockScreenForMpin() {
+    // જો યુઝર પહેલેથી જ મુખ્ય લોગિન પેજ ('login-locked') પર હોય, તો લૉક બોક્સ ન ખોલો
+    if (document.body.classList.contains('login-locked')) return;
+
     const modal = document.getElementById('ownerLoginModal');
     if (!modal || modal.style.display === 'flex') return;
 
     isScreenLockedByIdle = true;
     pendingActionCallback = null;
-    
+
     ownerLoginResolve = function(admin) {
       if (admin) {
-        // MPIN સાચો પડ્યો: લૉક ખોલો અને ટાઇમર ફરી ચાલુ કરો
+        // સાચો MPIN: લૉક ખોલો અને ફરી 5 મિનિટનું ટાઇમર શરૂ કરો
         isScreenLockedByIdle = false;
         modal.style.display = 'none';
         resetJkIdleTimer();
       } else {
-        // MPIN ખોટો પડ્યો અથવા Cancel થયું: તરત જ સંપૂર્ણ લોગઆઉટ કરો
-        forceFullLogoutNow("⚠️ ખોટો MPIN દાખલ કરવાથી અથવા રદ કરવાથી તમને લોગઆઉટ કરવામાં આવ્યા છે.");
+        // ખોટો MPIN અથવા Cancel: તરત જ સંપૂર્ણ લોગઆઉટ કરીને loginPage પર મોકલો
+        performExactAppLogout("⚠️ ખોટો MPIN દાખલ કરવાથી તમને લોગઆઉટ કરવામાં આવ્યા છે.");
       }
     };
 
@@ -8661,22 +8661,24 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
     const err = document.getElementById('ownerLoginError');
     if (err) {
       err.innerText = 'સેશન લૉક થઈ ગયું છે. આગળ વધવા સાચો MPIN દાખલ કરો.';
-      
-      // ખોટા MPIN નો લાલ એરર મેસેજ આવતા જ લોગઆઉટ કરવા માટે
+
+      // ખોટા MPIN નો લાલ અક્ષરે એરર મેસેજ આવતા જ લોગઆઉટ કરવા માટે
       const errObserver = new MutationObserver(() => {
         if (isScreenLockedByIdle && err.innerText.trim() !== '' && !err.innerText.includes('સેશન લૉક થઈ ગયું છે')) {
           errObserver.disconnect();
-          setTimeout(() => forceFullLogoutNow("⚠️ ખોટો MPIN દાખલ કરવાથી તમને લોગઆઉટ કરવામાં આવ્યા છે."), 400);
+          setTimeout(() => {
+            performExactAppLogout("⚠️ ખોટો MPIN દાખલ કરવાથી તમને લોગઆઉટ કરવામાં આવ્યા છે.");
+          }, 400);
         }
       });
       errObserver.observe(err, { childList: true, characterData: true, subtree: true });
     }
 
-    // Cancel / Close બટન દબાવતા જ અથવા બોક્સ બંધ થતા જ લોગઆઉટ કરવા માટે
+    // Cancel / Close બટન દબાવતા જ બોક્સ બંધ થાય તો તરત લોગઆઉટ કરવા માટે
     const modalObserver = new MutationObserver(() => {
       if (isScreenLockedByIdle && modal.style.display === 'none') {
         modalObserver.disconnect();
-        forceFullLogoutNow("⚠️ MPIN લૉક રદ (Cancel) કરવાથી તમને લોગઆઉટ કરવામાં આવ્યા છે.");
+        performExactAppLogout("⚠️ MPIN લૉક રદ (Cancel) કરવાથી તમને લોગઆઉટ કરવામાં આવ્યા છે.");
       }
     });
     modalObserver.observe(modal, { attributes: true, attributeFilter: ['style'] });
@@ -8696,6 +8698,7 @@ alert("Photo Data: " + (upadPhoto ? "મળ્યો" : "ખાલી છે"));
   });
 
   resetJkIdleTimer();
+
 
 
   function verifyMpinAndProceed() {
@@ -10198,9 +10201,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.246";
+const JK_APP_DEFAULT_VERSION = "v1.0.245";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "246-1";
+const JK_APP_BUILD_STAMP = "245-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

@@ -5579,6 +5579,25 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
     });
     container.innerHTML = html + `</table>`;
   }
+    // ફક્ત માલિક (Owner 1) ને જ Bhagiya_Master ના Add, Edit અને Delete બટન વાપરવાની છૂટ આપો
+    const isOwner1User = !!(appData && (appData.__isMasterOwner || appData.__canManageCurrentDb));
+    const masterBtns = document.querySelectorAll(
+      'button[onclick*="openAddMasterForm"], button[onclick*="openEditMasterForm"], button[onclick*="deleteSelectedMasterRecord"]'
+    );
+
+    masterBtns.forEach(btn => {
+      if (activeMasterSheet === 'Bhagiya_Master' && !isOwner1User) {
+        btn.disabled = true;
+        btn.style.opacity = '0.45';
+        btn.style.cursor = 'not-allowed';
+        btn.title = 'ફક્ત મુખ્ય માલિક (Owner 1) જ આ ફેરફાર કરી શકે છે.';
+      } else {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
+        btn.title = '';
+      }
+    });
 
   function selectMasterRow(tr, name) {
     selectedMasterRowName = name;
@@ -5586,115 +5605,114 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
     if(radio) radio.checked = true;
   }
 
-  function openAddMasterForm() {
+   function openAddMasterForm() {
+    // જો Bhagiya_Master હોય તો નવું પ્રોફેશનલ મોડલ ખોલો
+    if (activeMasterSheet === 'Bhagiya_Master') {
+      openMasterMemberModal(0, {});
+      return;
+    }
     document.getElementById("masterSheetKey").value = activeMasterSheet;
     document.getElementById("masterOriginalName").value = "";
-    document.getElementById("addEditMasterTitle").innerText = activeMasterSheet === 'Bhagiya_Master' ? "➕ નવો ભાગીદાર ઉમેરો" : "➕ નવો વેપારી ઉમેરો";
+    document.getElementById("addEditMasterTitle").innerText = "➕ નવો વેપારી ઉમેરો";
     document.getElementById("mNameInput").value = "";
     document.getElementById("mPhoneInput").value = "";
     document.getElementById("mAddInput").value = "";
     if(document.getElementById("mEmailInput")) document.getElementById("mEmailInput").value = "";
-
-    if(activeMasterSheet === 'Bhagiya_Master') {
-      document.getElementById("mRollGroup").style.display = "block";
-      document.getElementById("mCategoryGroup").style.display = "none";
-      document.getElementById("mRollInput").value = "";
-    } else {
-      document.getElementById("mRollGroup").style.display = "none";
-      document.getElementById("mCategoryGroup").style.display = "block";
-    }
+    document.getElementById("mRollGroup").style.display = "none";
+    document.getElementById("mCategoryGroup").style.display = "block";
     document.getElementById("modalAddEditMaster").style.display = "flex";
   }
 
   function openEditMasterForm() {
     if(!selectedMasterRowName) return alert("કૃપા કરીને ટેબલમાંથી કોઈ એક રેકોર્ડ સિલેક્ટ કરો!");
-    let found = (appData[activeMasterSheet] || []).find(r => String(r["નામ"] || r["Name"] || r["વેપારીનું_નામ"] || r["વેપારીનું નામ"] || "").trim() === String(selectedMasterRowName).trim() && (activeMasterSheet!=='Bhagiya_Master' || String(r['વર્ષ']||r['Year']||'').trim()===(document.getElementById('dashboardYearFilter')?.value||'')));
+    const curYr = document.getElementById('dashboardYearFilter')?.value || '';
+    const allRows = appData[activeMasterSheet] || [];
+    
+    let foundIdx = -1;
+    let found = null;
+    for (let i = 0; i < allRows.length; i++) {
+      const r = allRows[i];
+      const rName = String(r["નામ"] || r["Name"] || r["વેપારીનું_નામ"] || r["વેપારીનું નામ"] || "").trim();
+      const rYr = String(r['વર્ષ'] || r['Year'] || '').trim();
+      if (rName === String(selectedMasterRowName).trim() && (activeMasterSheet !== 'Bhagiya_Master' || rYr === curYr)) {
+        found = r;
+        foundIdx = i + 2; // Google Sheet નો અસલ Row નંબર
+        break;
+      }
+    }
     if(!found) return alert("રેકોર્ડ મળ્યો નથી!");
+
+    // જો Bhagiya_Master હોય તો નવું પ્રોફેશનલ મોડલ ખોલો
+    if (activeMasterSheet === 'Bhagiya_Master') {
+      openMasterMemberModal(foundIdx, found);
+      return;
+    }
 
     document.getElementById("masterSheetKey").value = activeMasterSheet;
     document.getElementById("masterOriginalName").value = selectedMasterRowName;
-    document.getElementById("addEditMasterTitle").innerText = activeMasterSheet === 'Bhagiya_Master' ? "✏️ ભાગીદાર એડિટ કરો" : "✏️ વેપારી એડિટ કરો";
-    
+    document.getElementById("addEditMasterTitle").innerText = "✏️ વેપારી એડિટ કરો";
     document.getElementById("mNameInput").value = found["નામ"] || found["Name"] || found["વેપારીનું_નામ"] || found["વેપારીનું નામ"] || "";
     document.getElementById("mPhoneInput").value = found["મોબાઈલ"] || found["Phone"] || "";
     document.getElementById("mAddInput").value = found["ગામ"] || found["Address"] || found["ગામ / સરનામું"] || "";
-
-    if(activeMasterSheet === 'Bhagiya_Master') {
-      document.getElementById("mRollGroup").style.display = "block";
-      document.getElementById("mCategoryGroup").style.display = "none";
-      document.getElementById("mRollInput").value = found["Roll"] || found["રોલ"] || found["Role"] || "";
-      if(document.getElementById("mEmailInput")) document.getElementById("mEmailInput").value = found["Email"] || found["E-mail"] || "";
-    } else {
-      document.getElementById("mRollGroup").style.display = "none";
-      document.getElementById("mCategoryGroup").style.display = "block";
-      document.getElementById("mCategoryInput").value = found["પ્રકાર"] || "Vegitable";
-    }
+    document.getElementById("mRollGroup").style.display = "none";
+    document.getElementById("mCategoryGroup").style.display = "block";
+    document.getElementById("mCategoryInput").value = found["પ્રકાર"] || "Vegitable";
     document.getElementById("modalAddEditMaster").style.display = "flex";
   }
 
-  function saveMasterRecordData() {
-    let sheetKey = document.getElementById("masterSheetKey").value;
-    let origName = document.getElementById("masterOriginalName").value;
-    let name = document.getElementById("mNameInput").value.trim();
-    let phone = document.getElementById("mPhoneInput").value;
-    let add = document.getElementById("mAddInput").value;
-
-    if(!name) return alert("નામ લખવું જરૂરી છે!");
-
-    askMpinAndExecute(() => {
-      let actionName = (sheetKey === 'Bhagiya_Master') ? 'saveBhagiya' : 'saveVepari';
-      let email = (document.getElementById("mEmailInput")?.value || "").trim();
-      if(sheetKey === "Bhagiya_Master" && email && !/^\S+@\S+\.\S+$/.test(email)) return alert("યોગ્ય Email દાખલ કરો.");
-      let rowValues = (sheetKey === 'Bhagiya_Master') ? [(document.getElementById('dashboardYearFilter')?.value || getYear(new Date())), name, phone, email, add, document.getElementById("mRollInput").value] : [name, phone, add, document.getElementById("mCategoryInput").value];
-
-      const mSaveBtn = document.querySelector('#modalAddEditMaster button[onclick="saveMasterRecordData()"]');
-      const mSaveOrig = mSaveBtn ? mSaveBtn.innerHTML : 'સેવ કરો';
-      setSavingAnimation(mSaveBtn, true, 'સેવ થઈ રહ્યું છે...', mSaveOrig);
-      fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: actionName, rowValues: rowValues, originalName: origName, originalYear: (document.getElementById('dashboardYearFilter')?.value || getYear(new Date())) })
-      })
-      .then(res => res.json())
-      .then(result => {
-        setSavingAnimation(mSaveBtn, false, '', mSaveOrig);
-        if(!result || result.status !== 'success') throw new Error((result && result.message) || 'રેકોર્ડ સેવ થયો નથી.');
-        if (sheetKey === 'Bhagiya_Master') {
-          const savedRole = String(rowValues[5] || '').trim().toLowerCase();
-          const savedYear = normalizeYearCode(rowValues[0] || '');
-          if (['ખેડૂ','ખેડુ','ખેડૂત','farmer','bhagiya','ભાગીયા','ભાગીદાર'].includes(savedRole)) setKheduNotRequiredForYear(savedYear, false);
-        }
-        alert(result.message || "રેકોર્ડ સફળતાપૂર્વક સેવ થઈ ગયો!");
-        document.getElementById("modalAddEditMaster").style.display = "none";
-        fetchData().then(() => {
-          const curYr = normalizeYearCode(document.getElementById('dashboardYearFilter')?.value || activeYearOwnerNotice || pendingNewYearReminder || '');
-          if(sheetKey === 'Bhagiya_Master' && curYr){
-            if (hasBhagiyaEntryInYear(curYr)) finishYearNotice(curYr);
-            else { pendingNewYearReminder = curYr; showYearOwnerNotice(curYr); }
-          }
-        });
-        openMasterModal(sheetKey);
-      })
-      .catch(err => {
-        setSavingAnimation(mSaveBtn, false, '', mSaveOrig);
-        alert("ભૂલ: " + err);
-      });
-    });
-  }
-
-  async function deleteSelectedMasterRecord() {
+   async function deleteSelectedMasterRecord() {
     if(!selectedMasterRowName) return alert("કૃપા કરીને ડિલીટ કરવા માટે કોઈ રેકોર્ડ સિલેક્ટ કરો!");
+
+    if (activeMasterSheet === 'Bhagiya_Master') {
+      const curYr = document.getElementById('dashboardYearFilter')?.value || '';
+      const allRows = appData['Bhagiya_Master'] || [];
+      let foundRowNum = -1;
+      for (let i = 0; i < allRows.length; i++) {
+        const rName = String(allRows[i]["નામ"] || allRows[i]["Name"] || "").trim();
+        const rYr = String(allRows[i]['વર્ષ'] || allRows[i]['Year'] || '').trim();
+        if (rName === String(selectedMasterRowName).trim() && rYr === curYr) {
+          foundRowNum = i + 2;
+          break;
+        }
+      }
+      if (foundRowNum < 2) return alert("રેકોર્ડ મળ્યો નથી!");
+
+      getFreshMpinForCriticalAction().then(async auth => {
+        if (!auth || !auth.mpin) return;
+        const ok = await modernConfirm("શું તમે ખરેખર '" + selectedMasterRowName + "' ને તમામ રજિસ્ટ્રી શીટ્સમાંથી કાયમ માટે ડિલીટ કરવા માંગો છો?", "પ્રોફાઇલ ડિલીટ કરો");
+        if (!ok) return;
+
+        appPost({
+          action: "deleteMasterRecord",
+          sheetName: "Bhagiya_Master",
+          row: foundRowNum,
+          entryId: selectedMasterRowName,
+          adminToken: ADMIN_VERIFICATION_TOKEN,
+          adminMpin: auth.mpin,
+          targetSpreadsheetId: getSelectedTargetSpreadsheetId()
+        }).then(() => {
+          alert("✅ તમામ શીટ્સમાંથી રેકોર્ડ કાયમ માટે ડિલીટ થઈ ગયો છે!");
+          if (typeof fetchData === 'function') fetchData(true);
+          openMasterModal('Bhagiya_Master');
+        }).catch(err => alert("ભૂલ: " + err.message));
+      });
+      return;
+    }
+
+    // બાકીના માસ્ટર (વેપારી વગેરે) માટે જૂની રીત
     askMpinAndExecute(() => {
-      modernConfirm("શું તમે ખરેખર '" + selectedMasterRowName + "' ને ડિલીટ કરવા માંગો છો?", "રેકોર્ડ ડિલીટ કરો").then(ok=>{ if(!ok)return;
-      fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "deleteMasterRecord", sheetName: activeMasterSheet, name: selectedMasterRowName })
-      })
-      .then(res => res.json())
-      .then(() => {
-        forceSyncWithSheet().then(()=>alert("સફળતાપૂર્વક ડિલીટ થઈ ગયું!"));
-        openMasterModal(activeMasterSheet);
-      })
-      .catch(err => alert("ભૂલ: " + err));
+      modernConfirm("શું તમે ખરેખર '" + selectedMasterRowName + "' ને ડિલીટ કરવા માંગો છો?", "રેકોર્ડ ડિલીટ કરો").then(ok => {
+        if(!ok) return;
+        fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "deleteMasterRecord", sheetName: activeMasterSheet, name: selectedMasterRowName })
+        })
+        .then(res => res.json())
+        .then(() => {
+          forceSyncWithSheet().then(() => alert("સફળતાપૂર્વક ડિલીટ થઈ ગયું!"));
+          openMasterModal(activeMasterSheet);
+        })
+        .catch(err => alert("ભૂલ: " + err));
       });
     });
   }
@@ -10195,9 +10213,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.248";
+const JK_APP_DEFAULT_VERSION = "v1.0.247";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "248-2";
+const JK_APP_BUILD_STAMP = "247-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

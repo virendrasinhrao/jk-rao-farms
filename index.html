@@ -10235,9 +10235,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.253";
+const JK_APP_DEFAULT_VERSION = "v1.0.249";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "253-1";
+const JK_APP_BUILD_STAMP = "249-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;
@@ -10462,6 +10462,10 @@ window.closeAppDetailsModal = closeAppDetailsModal;
     const modal = document.getElementById('jkBhagiyaListModal');
     const box = document.getElementById('jkBhagiyaTableBox');
     const actionBar = document.getElementById('jkBhagiyaActionBar');
+	if (!modal || !box || !actionBar) {
+    alert("Bhagiya Modal ના જરૂરી HTML elements મળ્યા નથી.");
+    return;
+}
     const lockNote = document.getElementById('jkBhagiyaRoleLockNote');
 
     const isOwner1 = !!(window.appData && (window.appData.__isMasterOwner || window.appData.__canManageCurrentDb));
@@ -10570,7 +10574,5 @@ window.closeAppDetailsModal = closeAppDetailsModal;
     });
   }
 </script>
-
-
 </body>
 </html>

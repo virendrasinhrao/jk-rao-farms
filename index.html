@@ -5543,21 +5543,36 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
     }
   }
 
-  function openMasterModal(sheetKey) {
-    activeMasterSheet = sheetKey;
-    selectedMasterRowName = '';
-    let titleEl = document.getElementById("masterModalTitle");
-    if(sheetKey === 'Bhagiya_Master') titleEl.innerText = "👥 ભાગીદાર રેકોર્ડ મેનેજમેન્ટ";
-    else if(sheetKey === 'Merchant_Master') titleEl.innerText = "🛒 વેપારી રેકોર્ડ મેનેજમેન્ટ";
-    
-    renderMasterTableModal();
-    document.getElementById("modalMasterManager").style.display = "flex";
-  }
-
-  function renderMasterTableModal() {
+    function renderMasterTableModal() {
     let container = document.getElementById("masterTableContainer");
     let rows = appData[activeMasterSheet] || [];
-    if(activeMasterSheet === 'Bhagiya_Master') { const yr=document.getElementById('dashboardYearFilter')?.value || ''; rows=rows.filter(r=>String(r['વર્ષ']||r['Year']||'').trim()===yr); }
+    if(activeMasterSheet === 'Bhagiya_Master') {
+      const yr = document.getElementById('dashboardYearFilter')?.value || '';
+      rows = rows.filter(r => String(r['વર્ષ'] || r['Year'] || '').trim() === yr);
+    }
+
+    // ફક્ત માલિક (Owner 1) ને જ Bhagiya_Master ના Add, Edit અને Delete બટન દેખાવા અને ચાલવા દો
+    const isOwner1User = !!(appData && (appData.__isMasterOwner || appData.__canManageCurrentDb));
+    const masterBtns = document.querySelectorAll(
+      'button[onclick*="openAddMasterForm"], button[onclick*="openEditMasterForm"], button[onclick*="deleteSelectedMasterRecord"]'
+    );
+
+    masterBtns.forEach(btn => {
+      btn.style.setProperty('display', 'inline-flex', 'important');
+      btn.style.setProperty('visibility', 'visible', 'important');
+      if (activeMasterSheet === 'Bhagiya_Master' && !isOwner1User) {
+        btn.disabled = true;
+        btn.style.opacity = '0.45';
+        btn.style.cursor = 'not-allowed';
+        btn.title = 'ફક્ત મુખ્ય માલિક (Owner 1) જ આ ફેરફાર કરી શકે છે.';
+      } else {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
+        btn.title = '';
+      }
+    });
+
     if(rows.length === 0) {
       container.innerHTML = "<p style='text-align:center; padding:15px;'>કોઈ રેકોર્ડ ઉપલબ્ધ નથી.</p>";
       return;
@@ -5580,25 +5595,6 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
     });
     container.innerHTML = html + `</table>`;
   }
-    // ફક્ત માલિક (Owner 1) ને જ Bhagiya_Master ના Add, Edit અને Delete બટન વાપરવાની છૂટ આપો
-    const isOwner1User = !!(appData && (appData.__isMasterOwner || appData.__canManageCurrentDb));
-    const masterBtns = document.querySelectorAll(
-      'button[onclick*="openAddMasterForm"], button[onclick*="openEditMasterForm"], button[onclick*="deleteSelectedMasterRecord"]'
-    );
-
-    masterBtns.forEach(btn => {
-      if (activeMasterSheet === 'Bhagiya_Master' && !isOwner1User) {
-        btn.disabled = true;
-        btn.style.opacity = '0.45';
-        btn.style.cursor = 'not-allowed';
-        btn.title = 'ફક્ત મુખ્ય માલિક (Owner 1) જ આ ફેરફાર કરી શકે છે.';
-      } else {
-        btn.disabled = false;
-        btn.style.opacity = '1';
-        btn.style.cursor = 'pointer';
-        btn.title = '';
-      }
-    });
 
   function selectMasterRow(tr, name) {
     selectedMasterRowName = name;
@@ -10219,9 +10215,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.250";
+const JK_APP_DEFAULT_VERSION = "v1.0.249";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "250-1";
+const JK_APP_BUILD_STAMP = "249-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

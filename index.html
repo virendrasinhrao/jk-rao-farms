@@ -1315,8 +1315,8 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
       <option value="">મુખ્ય ડેટાબેસ (Default)</option>
     </select>
     <span id="jkUserAccessBadge" style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#064e3b;color:#6ee7b7;">ACTIVE</span>
-    <button type="button" id="jkBhagiyaUpdateBtn" onclick="openMasterModal('Bhagiya_Master')" style="display:none;background:#2563eb;color:#fff;border:0;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">👥 Bhagiya Update</button>
-  </div>
+    <button type="button" id="jkBhagiyaUpdateBtn" onclick="openMasterModal('Bhagiya_Master')" style="display:inline-flex;align-items:center;gap:4px;background:#165b33;color:#ffffff;border:1.5px solid #d4af37;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">👥 માલિક / ખેડૂ પ્રોફાઇલ</button>
+
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
     <button type="button" id="jkMasterAccessPanelBtn" onclick="openMasterAccessPanel()" style="display:none;background:#16a34a;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">🛡️ Approve Request</button>
     <button type="button" id="jkEditRequestBtn" onclick="handleAccessRequestButtonClick()" style="display:none;background:#b45309;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">✉️ Access Active Request</button>
@@ -10215,9 +10215,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.251";
+const JK_APP_DEFAULT_VERSION = "v1.0.249";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "251-1";
+const JK_APP_BUILD_STAMP = "249-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;
@@ -10374,6 +10374,183 @@ window.closeAppDetailsModal = closeAppDetailsModal;
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(checkForUpdate,1200);},{once:true});else setTimeout(checkForUpdate,1200);
 })();
 </script>
+
+<!-- === BHAGIYA MASTER TABLE MODAL (WITH ADD / EDIT / DELETE BUTTONS) === -->
+<div id="jkBhagiyaListModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.68); z-index:99990; align-items:center; justify-content:center; padding:12px; font-family:sans-serif;">
+  <div style="background:#ffffff; width:100%; max-width:560px; border-radius:14px; overflow:hidden; border:2px solid #d4af37; box-shadow:0 12px 32px rgba(0,0,0,0.35);">
+    
+    <!-- હેડર -->
+    <div style="background:linear-gradient(135deg, #165b33 0%, #1e7145 100%); color:#ffffff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #d4af37;">
+      <div>
+        <div style="font-size:11px; color:#fde047; font-weight:700;">J K RAO FARMS • MASTER DIRECTORY</div>
+        <h3 style="margin:2px 0 0 0; font-size:17px; font-weight:bold;">👥 માલિક / ખેડૂ પ્રોફાઇલ યાદી</h3>
+      </div>
+      <button type="button" onclick="document.getElementById('jkBhagiyaListModal').style.display='none'" style="background:none; border:none; color:#f3e5ab; font-size:20px; cursor:pointer;">✖</button>
+    </div>
+
+    <!-- ઉપરના Action બટનો (ફક્ત Owner 1 માટે ચાલુ) -->
+    <div id="jkBhagiyaActionBar" style="background:#f8fafc; padding:10px 16px; display:flex; gap:8px; flex-wrap:wrap; border-bottom:1px solid #e2e8f0; align-items:center; justify-content:space-between;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" onclick="openMasterMemberModal(0, {})" style="background:#165b33; color:#ffffff; border:1.5px solid #d4af37; padding:8px 14px; border-radius:8px; font-size:12px; font-weight:bold; cursor:pointer;">➕ નવો ઉમેરો</button>
+        <button type="button" onclick="editSelectedBhagiyaRow()" style="background:#0284c7; color:#ffffff; border:none; padding:8px 14px; border-radius:8px; font-size:12px; font-weight:bold; cursor:pointer;">✏️ સુધારો (Edit)</button>
+        <button type="button" onclick="deleteSelectedBhagiyaRow()" style="background:#dc2626; color:#ffffff; border:none; padding:8px 14px; border-radius:8px; font-size:12px; font-weight:bold; cursor:pointer;">🗑️ ડિલીટ</button>
+      </div>
+      <span id="jkBhagiyaRoleLockNote" style="font-size:11px; color:#64748b; font-weight:bold;"></span>
+    </div>
+
+    <!-- ટેબલ કન્ટેનર -->
+    <div id="jkBhagiyaTableBox" style="padding:12px 16px; max-height:65vh; overflow:auto; background:#ffffff;">
+      <p style="text-align:center; color:#64748b;">લોડ થઈ રહ્યું છે...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  let jkSelectedBhagiyaRowIndex = -1;
+  let jkSelectedBhagiyaRowObj = null;
+
+  // જૂના openMasterModal ને ઓવરરાઇડ કરીને Bhagiya_Master માટે નવું ટેબલ ખોલો
+    // Owner 1 માટે નેવિગેશનમાં 'માલિક / ખેડૂ પ્રોફાઇલ' બટન હંમેશા દેખાતું રાખો
+  setInterval(() => {
+    const b = document.getElementById('jkBhagiyaUpdateBtn');
+    const isOwner1 = !!(window.appData && (window.appData.__isMasterOwner || window.appData.__canManageCurrentDb));
+    if (b) b.style.display = isOwner1 ? 'inline-flex' : 'none';
+  }, 1500);
+
+  const _origOpenMasterModal = window.openMasterModal;
+  window.openMasterModal = function(sheetKey) {
+    if (sheetKey === 'Bhagiya_Master') {
+      renderCustomBhagiyaMasterModal();
+      return;
+    }
+
+  const _origOpenMasterModal = window.openMasterModal;
+  window.openMasterModal = function(sheetKey) {
+    if (sheetKey === 'Bhagiya_Master') {
+      renderCustomBhagiyaMasterModal();
+      return;
+    }
+    if (typeof _origOpenMasterModal === 'function') {
+      return _origOpenMasterModal(sheetKey);
+    }
+  };
+
+  function renderCustomBhagiyaMasterModal() {
+    jkSelectedBhagiyaRowIndex = -1;
+    jkSelectedBhagiyaRowObj = null;
+
+    const modal = document.getElementById('jkBhagiyaListModal');
+    const box = document.getElementById('jkBhagiyaTableBox');
+    const actionBar = document.getElementById('jkBhagiyaActionBar');
+    const lockNote = document.getElementById('jkBhagiyaRoleLockNote');
+
+    const isOwner1 = !!(window.appData && (window.appData.__isMasterOwner || window.appData.__canManageCurrentDb));
+    actionBar.querySelectorAll('button').forEach(b => {
+      b.disabled = !isOwner1;
+      b.style.opacity = isOwner1 ? '1' : '0.45';
+      b.style.cursor = isOwner1 ? 'pointer' : 'not-allowed';
+    });
+    lockNote.innerText = isOwner1 ? '✅ Owner 1 અધિકાર સક્રિય' : '🔒 ફક્ત મુખ્ય માલિક ફેરફાર કરી શકે';
+
+    const curYr = String(document.getElementById('dashboardYearFilter')?.value || '').trim();
+    const allRows = (window.appData && window.appData.Bhagiya_Master) || [];
+
+    // અસલ Google Sheet ના Row નંબર સાથે ફિલ્ટર કરો
+    const filtered = [];
+    allRows.forEach((r, idx) => {
+      const rYr = String(r['વર્ષ'] || r['Year'] || '').trim();
+      if (!curYr || rYr === curYr) {
+        filtered.push({ sheetRow: idx + 2, data: r });
+      }
+    });
+
+    if (filtered.length === 0) {
+      box.innerHTML = `<p style="text-align:center; padding:20px; color:#64748b; font-weight:bold;">વર્ષ (${curYr || 'બધા'}) માટે કોઈ રેકોર્ડ મળ્યો નથી. ઉપર '➕ નવો ઉમેરો' પર ક્લિક કરો.</p>`;
+      modal.style.display = 'flex';
+      return;
+    }
+
+    let tbl = `<table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
+      <thead>
+        <tr style="background:#f1f5f9; color:#1e293b; border-bottom:2px solid #cbd5e1;">
+          <th style="padding:9px;">પસંદ</th>
+          <th style="padding:9px;">નામ</th>
+          <th style="padding:9px;">મોબાઇલ</th>
+          <th style="padding:9px;">Email</th>
+          <th style="padding:9px;">ગામ</th>
+          <th style="padding:9px;">હોદ્દો</th>
+        </tr>
+      </thead>
+      <tbody>`;
+
+    filtered.forEach((item, i) => {
+      const r = item.data;
+      const name = r['નામ'] || r['Name'] || '-';
+      const phone = r['મોબાઇલ'] || r['Phone'] || '-';
+      const email = r['Email'] || '-';
+      const addr = r['સરનામું'] || r['ગામ'] || r['Address'] || '-';
+      const role = r['રોલ'] || r['Roll'] || r['Role'] || '-';
+      const badgeBg = role === 'માલિક' ? '#fef08a' : '#e0f2fe';
+      const badgeCol = role === 'માલિક' ? '#854d0e' : '#075985';
+
+      tbl += `<tr onclick="selectCustomBhagiyaRow(this, ${item.sheetRow}, ${i})" style="border-bottom:1px solid #e2e8f0; cursor:pointer;">
+        <td style="padding:9px;"><input type="radio" name="jkBhagiyaRadio"></td>
+        <td style="padding:9px; font-weight:bold; color:#0f172a;">${name}</td>
+        <td style="padding:9px; color:#334155;">${phone}</td>
+        <td style="padding:9px; color:#334155; font-size:12px;">${email}</td>
+        <td style="padding:9px; color:#334155;">${addr}</td>
+        <td style="padding:9px;"><span style="background:${badgeBg}; color:${badgeCol}; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold;">${role}</span></td>
+      </tr>`;
+    });
+
+    tbl += `</tbody></table>`;
+    window._jkFilteredBhagiyaList = filtered;
+    box.innerHTML = tbl;
+    modal.style.display = 'flex';
+  }
+
+  function selectCustomBhagiyaRow(tr, sheetRow, listIdx) {
+    document.querySelectorAll('#jkBhagiyaTableBox tr').forEach(row => row.style.background = '');
+    tr.style.background = '#f0fdf4';
+    const radio = tr.querySelector('input[type="radio"]');
+    if (radio) radio.checked = true;
+    jkSelectedBhagiyaRowIndex = sheetRow;
+    jkSelectedBhagiyaRowObj = (window._jkFilteredBhagiyaList && window._jkFilteredBhagiyaList[listIdx]) ? window._jkFilteredBhagiyaList[listIdx].data : null;
+  }
+
+  function editSelectedBhagiyaRow() {
+    if (jkSelectedBhagiyaRowIndex < 2 || !jkSelectedBhagiyaRowObj) {
+      return alert('કૃપા કરીને ટેબલમાંથી કોઈ એક નામ પર ક્લિક કરીને પસંદ કરો!');
+    }
+    openMasterMemberModal(jkSelectedBhagiyaRowIndex, jkSelectedBhagiyaRowObj);
+  }
+
+  function deleteSelectedBhagiyaRow() {
+    if (jkSelectedBhagiyaRowIndex < 2 || !jkSelectedBhagiyaRowObj) {
+      return alert('કૃપા કરીને ડિલીટ કરવા માટે ટેબલમાંથી કોઈ એક નામ પસંદ કરો!');
+    }
+    const targetName = jkSelectedBhagiyaRowObj['નામ'] || jkSelectedBhagiyaRowObj['Email'] || 'આ રેકોર્ડ';
+    getFreshMpinForCriticalAction().then(async auth => {
+      if (!auth || !auth.mpin) return;
+      const ok = await modernConfirm("શું તમે ખરેખર '" + targetName + "' ને તમામ રજિસ્ટ્રી શીટ્સમાંથી કાયમ માટે ડિલીટ કરવા માંગો છો?", "પ્રોફાઇલ ડિલીટ કરો");
+      if (!ok) return;
+
+      appPost({
+        action: "deleteMasterRecord",
+        sheetName: "Bhagiya_Master",
+        row: jkSelectedBhagiyaRowIndex,
+        entryId: targetName,
+        adminToken: ADMIN_VERIFICATION_TOKEN,
+        adminMpin: auth.mpin,
+        targetSpreadsheetId: getSelectedTargetSpreadsheetId()
+      }).then(() => {
+        alert("✅ તમામ શીટ્સમાંથી રેકોર્ડ કાયમ માટે ડિલીટ થઈ ગયો છે!");
+        if (typeof fetchData === 'function') fetchData(true).then(() => renderCustomBhagiyaMasterModal());
+      }).catch(err => alert("ભૂલ: " + err.message));
+    });
+  }
+</script>
+
 
 </body>
 </html>

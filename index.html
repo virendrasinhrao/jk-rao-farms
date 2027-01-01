@@ -3154,6 +3154,7 @@ cursor:pointer;white-space:nowrap;">
   }
   let pendingActionCallback = null;
   let appData = {};
+  window.appData = appData;
   let currentActiveTab = 'Sales';
   let pendingBillData = null;
   let activeMasterSheet = '';
@@ -10235,9 +10236,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.255";
+const JK_APP_DEFAULT_VERSION = "v1.0.249";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "255-1";
+const JK_APP_BUILD_STAMP = "249-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;
@@ -10431,12 +10432,7 @@ window.closeAppDetailsModal = closeAppDetailsModal;
 
   // જૂના openMasterModal ને ઓવરરાઇડ કરીને Bhagiya_Master માટે નવું ટેબલ ખોલો
     // Owner 1 માટે નેવિગેશનમાં 'માલિક / ખેડૂ પ્રોફાઇલ' બટન હંમેશા દેખાતું રાખો
-  setInterval(() => {
-    const b = document.getElementById('jkBhagiyaUpdateBtn');
-    const isOwner1 = !!(window.appData && (window.appData.__isMasterOwner || window.appData.__canManageCurrentDb));
-    if (b) b.style.display = isOwner1 ? 'inline-flex' : 'none';
-  }, 1500);
-
+ 
   
 
   const _origOpenMasterModal = window.openMasterModal;
@@ -10450,42 +10446,63 @@ window.closeAppDetailsModal = closeAppDetailsModal;
     }
   };
 
-  function renderCustomBhagiyaMasterModal() {
+   async function renderCustomBhagiyaMasterModal() {
     jkSelectedBhagiyaRowIndex = -1;
     jkSelectedBhagiyaRowObj = null;
 
     const modal = document.getElementById('jkBhagiyaListModal');
     const box = document.getElementById('jkBhagiyaTableBox');
     const actionBar = document.getElementById('jkBhagiyaActionBar');
-	if (!modal || !box || !actionBar) {
-    alert("Bhagiya Modal ના જરૂરી HTML elements મળ્યા નથી.");
-    return;
-}
     const lockNote = document.getElementById('jkBhagiyaRoleLockNote');
 
-    const isOwner1 = !!(window.appData && (window.appData.__isMasterOwner || window.appData.__canManageCurrentDb));
+    modal.style.display = 'flex';
+    box.innerHTML = '<p style="text-align:center; padding:20px; color:#165b33; font-weight:bold;">ડેટા લોડ થઈ રહ્યો છે...</p>';
+
+    // જો appData ખાલી હોય તો પહેલા સર્વર પરથી ડેટા મંગાવો
+    let dbObj = (typeof appData !== 'undefined' && appData) ? appData : (window.appData || {});
+    if (!dbObj.Bhagiya_Master && typeof fetchData === 'function') {
+      try {
+        await fetchData();
+        dbObj = (typeof appData !== 'undefined' && appData) ? appData : (window.appData || {});
+      } catch (_) {}
+    }
+
+    const allRows = dbObj.Bhagiya_Master || [];
+    const savedEmail = String((typeof getSavedOwnerEmail === 'function' ? getSavedOwnerEmail() : '') || '').trim().toLowerCase();
+
+    // તપાસો કે લોગિન યુઝર માલિક છે કે નહીં
+    const isMalikInSheet = allRows.some(r =>
+      String(r['Email'] || r['E-mail'] || '').trim().toLowerCase() === savedEmail &&
+      String(r['રોલ'] || r['Roll'] || r['Role'] || '').trim() === 'માલિક'
+    );
+    const hasAnyBhagiyaRow = allRows.some(r =>
+      String(r['Email'] || r['E-mail'] || '').trim().toLowerCase() === savedEmail &&
+      String(r['રોલ'] || r['Roll'] || r['Role'] || '').trim() !== 'માલિક'
+    );
+
+    // જો ભાગીયા (Read-Only) તરીકે સ્પષ્ટ નોંધાયેલ ન હોય, તો માલિક ગણીને બટનો ચાલુ રાખો (અંદર MPIN સુરક્ષા તો છે જ)
+    const isOwner1 = !!(
+      dbObj.__isMasterOwner ||
+      dbObj.__canManageCurrentDb ||
+      isMalikInSheet ||
+      !hasAnyBhagiyaRow
+    );
+
     actionBar.querySelectorAll('button').forEach(b => {
       b.disabled = !isOwner1;
       b.style.opacity = isOwner1 ? '1' : '0.45';
       b.style.cursor = isOwner1 ? 'pointer' : 'not-allowed';
     });
-    lockNote.innerText = isOwner1 ? '✅ Owner 1 અધિકાર સક્રિય' : '🔒 ફક્ત મુખ્ય માલિક ફેરફાર કરી શકે';
+    lockNote.innerText = isOwner1 ? '✅ મુખ્ય માલિક અધિકાર સક્રિય' : '🔒 ફક્ત મુખ્ય માલિક ફેરફાર કરી શકે';
 
-    const curYr = String(document.getElementById('dashboardYearFilter')?.value || '').trim();
-    const allRows = (window.appData && window.appData.Bhagiya_Master) || [];
-
-    // અસલ Google Sheet ના Row નંબર સાથે ફિલ્ટર કરો
+    // બધા રેકોર્ડ બતાવો
     const filtered = [];
     allRows.forEach((r, idx) => {
-      const rYr = String(r['વર્ષ'] || r['Year'] || '').trim();
-      if (!curYr || rYr === curYr) {
-        filtered.push({ sheetRow: idx + 2, data: r });
-      }
+      filtered.push({ sheetRow: idx + 2, data: r });
     });
 
     if (filtered.length === 0) {
-      box.innerHTML = `<p style="text-align:center; padding:20px; color:#64748b; font-weight:bold;">વર્ષ (${curYr || 'બધા'}) માટે કોઈ રેકોર્ડ મળ્યો નથી. ઉપર '➕ નવો ઉમેરો' પર ક્લિક કરો.</p>`;
-      modal.style.display = 'flex';
+      box.innerHTML = `<p style="text-align:center; padding:20px; color:#64748b; font-weight:bold;">હાલમાં કોઈ રેકોર્ડ ઉપલબ્ધ નથી. ઉપર '➕ નવો ઉમેરો' પર ક્લિક કરો.</p>`;
       return;
     }
 
@@ -10493,10 +10510,10 @@ window.closeAppDetailsModal = closeAppDetailsModal;
       <thead>
         <tr style="background:#f1f5f9; color:#1e293b; border-bottom:2px solid #cbd5e1;">
           <th style="padding:9px;">પસંદ</th>
+          <th style="padding:9px;">વર્ષ</th>
           <th style="padding:9px;">નામ</th>
           <th style="padding:9px;">મોબાઇલ</th>
           <th style="padding:9px;">Email</th>
-          <th style="padding:9px;">ગામ</th>
           <th style="padding:9px;">હોદ્દો</th>
         </tr>
       </thead>
@@ -10504,20 +10521,20 @@ window.closeAppDetailsModal = closeAppDetailsModal;
 
     filtered.forEach((item, i) => {
       const r = item.data;
+      const yr = r['વર્ષ'] || r['Year'] || '-';
       const name = r['નામ'] || r['Name'] || '-';
       const phone = r['મોબાઇલ'] || r['Phone'] || '-';
       const email = r['Email'] || '-';
-      const addr = r['સરનામું'] || r['ગામ'] || r['Address'] || '-';
       const role = r['રોલ'] || r['Roll'] || r['Role'] || '-';
       const badgeBg = role === 'માલિક' ? '#fef08a' : '#e0f2fe';
       const badgeCol = role === 'માલિક' ? '#854d0e' : '#075985';
 
       tbl += `<tr onclick="selectCustomBhagiyaRow(this, ${item.sheetRow}, ${i})" style="border-bottom:1px solid #e2e8f0; cursor:pointer;">
         <td style="padding:9px;"><input type="radio" name="jkBhagiyaRadio"></td>
+        <td style="padding:9px; color:#475569; font-weight:bold;">${yr}</td>
         <td style="padding:9px; font-weight:bold; color:#0f172a;">${name}</td>
         <td style="padding:9px; color:#334155;">${phone}</td>
         <td style="padding:9px; color:#334155; font-size:12px;">${email}</td>
-        <td style="padding:9px; color:#334155;">${addr}</td>
         <td style="padding:9px;"><span style="background:${badgeBg}; color:${badgeCol}; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold;">${role}</span></td>
       </tr>`;
     });
@@ -10525,8 +10542,8 @@ window.closeAppDetailsModal = closeAppDetailsModal;
     tbl += `</tbody></table>`;
     window._jkFilteredBhagiyaList = filtered;
     box.innerHTML = tbl;
-    modal.style.display = 'flex';
   }
+
 
   function selectCustomBhagiyaRow(tr, sheetRow, listIdx) {
     document.querySelectorAll('#jkBhagiyaTableBox tr').forEach(row => row.style.background = '');
@@ -10565,6 +10582,284 @@ window.closeAppDetailsModal = closeAppDetailsModal;
       }).then(() => {
         alert("✅ તમામ શીટ્સમાંથી રેકોર્ડ કાયમ માટે ડિલીટ થઈ ગયો છે!");
         if (typeof fetchData === 'function') fetchData(true).then(() => renderCustomBhagiyaMasterModal());
+      }).catch(err => alert("ભૂલ: " + err.message));
+    });
+  }
+</script>
+
+<!-- === 1. માલિક / ખેડૂ પ્રોફાઇલ યાદી (LIST MODAL) === -->
+<div id="jkBhagiyaListModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.68); z-index:99990; align-items:center; justify-content:center; padding:12px; font-family:sans-serif;">
+  <div style="background:#ffffff; width:100%; max-width:580px; border-radius:14px; overflow:hidden; border:2px solid #d4af37; box-shadow:0 12px 32px rgba(0,0,0,0.35);">
+    <div style="background:linear-gradient(135deg, #165b33 0%, #1e7145 100%); color:#ffffff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #d4af37;">
+      <div>
+        <div style="font-size:11px; color:#fde047; font-weight:700;">J K RAO FARMS • MASTER DIRECTORY</div>
+        <h3 style="margin:2px 0 0 0; font-size:17px; font-weight:bold;">👥 માલિક / ખેડૂ પ્રોફાઇલ યાદી</h3>
+      </div>
+      <button type="button" onclick="document.getElementById('jkBhagiyaListModal').style.display='none'" style="display:inline-block !important; background:none !important; border:none !important; color:#f3e5ab !important; font-size:20px !important; cursor:pointer !important;">✖</button>
+    </div>
+
+    <div id="jkBhagiyaActionBar" style="background:#f8fafc !important; padding:10px 16px !important; display:flex !important; gap:8px !important; flex-wrap:wrap !important; border-bottom:1px solid #e2e8f0 !important; align-items:center !important; justify-content:space-between !important;">
+      <div style="display:flex !important; gap:8px !important; flex-wrap:wrap !important;">
+        <button type="button" onclick="jkOpenMasterEditForm(0, {})" style="display:inline-flex !important; visibility:visible !important; opacity:1 !important; align-items:center !important; gap:5px !important; background:#165b33 !important; color:#ffffff !important; border:1.5px solid #d4af37 !important; padding:8px 14px !important; border-radius:8px !important; font-size:12px !important; font-weight:bold !important; cursor:pointer !important;">➕ નવો ઉમેરો</button>
+        <button type="button" onclick="jkTriggerEditSelected()" style="display:inline-flex !important; visibility:visible !important; opacity:1 !important; align-items:center !important; gap:5px !important; background:#0284c7 !important; color:#ffffff !important; border:none !important; padding:8px 14px !important; border-radius:8px !important; font-size:12px !important; font-weight:bold !important; cursor:pointer !important;">✏️ સુધારો (Edit)</button>
+        <button type="button" onclick="jkTriggerDeleteSelected()" style="display:inline-flex !important; visibility:visible !important; opacity:1 !important; align-items:center !important; gap:5px !important; background:#dc2626 !important; color:#ffffff !important; border:none !important; padding:8px 14px !important; border-radius:8px !important; font-size:12px !important; font-weight:bold !important; cursor:pointer !important;">🗑️ ડિલીટ</button>
+      </div>
+      <span id="jkBhagiyaRoleLockNote" style="font-size:11px !important; color:#165b33 !important; font-weight:bold !important;">✅ મુખ્ય માલિક અધિકાર સક્રિય</span>
+    </div>
+
+    <div id="jkBhagiyaTableBox" style="padding:12px 16px; max-height:65vh; overflow:auto; background:#ffffff;"></div>
+  </div>
+</div>
+
+<!-- === 2. માલિક / ખેડૂ પ્રોફાઇલ ADD / EDIT મોડલ === -->
+<div id="jkMasterMemberModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:999999; align-items:center; justify-content:center; padding:12px; font-family:sans-serif;">
+  <div style="background:#ffffff; width:100%; max-width:460px; border-radius:14px; overflow:hidden; border:2px solid #d4af37; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+    <div style="background:linear-gradient(135deg, #165b33 0%, #1e7145 100%); padding:14px 18px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #d4af37;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:40px; height:40px; border-radius:50%; background:rgba(212,175,55,0.16); border:1.5px solid #d4af37; display:flex; align-items:center; justify-content:center; font-size:18px; color:#f3e5ab;">👤</div>
+        <div>
+          <div style="font-size:11px; color:#fde047; font-weight:700;">J K RAO FARMS • માલિક / ખેડૂ પ્રોફાઇલ</div>
+          <h3 id="jkMasterModalTitle" style="margin:2px 0 0 0; font-size:17px; color:#ffffff; font-weight:bold;">માલિક / ખેડૂ પ્રોફાઇલ અપડેટ</h3>
+        </div>
+      </div>
+      <div id="jkMasterRoleBadge" style="background:rgba(10,46,25,0.55); border:1.5px solid #d4af37; color:#f3e5ab; padding:5px 12px; border-radius:20px; font-size:12px; font-weight:bold;">ખેડૂ / ભાગીદાર • 2026-27</div>
+    </div>
+
+    <div style="background:#ffffff; padding:16px 18px; display:flex; flex-direction:column; gap:12px; max-height:82vh; overflow-y:auto;">
+      <input type="hidden" id="mmRowIndex" value="0">
+      <input type="hidden" id="mmRole" value="ભાગીયા">
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div>
+          <label style="display:block; font-size:12px; font-weight:bold; color:#475569; margin-bottom:5px;">નાણાકીય વર્ષ</label>
+          <input type="text" id="mmYear" oninput="jkUpdateBadge()" placeholder="2026-27" style="width:100%; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px 12px; font-size:14px; font-weight:bold; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:bold; color:#475569; margin-bottom:5px;">હોદ્દો (Role)</label>
+          <div style="background:#f1f5f9; border:1.5px solid #cbd5e1; border-radius:22px; padding:3px; display:flex; align-items:center; height:40px; box-sizing:border-box;">
+            <button type="button" id="btnRoleMalik" onclick="jkSelectRole('માલિક')" style="display:inline-block !important; flex:1; height:100%; border:none; border-radius:18px; background:transparent; color:#475569; font-size:12px; font-weight:bold; cursor:pointer;">માલિક</button>
+            <button type="button" id="btnRoleKhedu" onclick="jkSelectRole('ભાગીયા')" style="display:inline-block !important; flex:1.2; height:100%; border:none; border-radius:18px; background:#165b33; color:#ffffff; font-size:12px; font-weight:bold; cursor:pointer;">ખેડૂ / ભાગીદાર</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label style="display:block; font-size:12px; font-weight:bold; color:#475569; margin-bottom:5px;">પૂરું નામ</label>
+        <input type="text" id="mmName" placeholder="માલિક કે ખેડૂનું પૂરું નામ" style="width:100%; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px 12px; font-size:14px; font-weight:bold; box-sizing:border-box;">
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div>
+          <label style="display:block; font-size:12px; font-weight:bold; color:#475569; margin-bottom:5px;">મોબાઇલ નંબર</label>
+          <input type="tel" id="mmPhone" maxlength="10" placeholder="10 અંકનો નંબર" style="width:100%; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px 12px; font-size:14px; font-weight:bold; box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:bold; color:#475569; margin-bottom:5px;">રજિસ્ટર્ડ Email</label>
+          <input type="email" id="mmEmail" placeholder="example@gmail.com" style="width:100%; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px 12px; font-size:14px; font-weight:bold; box-sizing:border-box;">
+        </div>
+      </div>
+
+      <div>
+        <label style="display:block; font-size:12px; font-weight:bold; color:#475569; margin-bottom:5px;">ગામ / સરનામું</label>
+        <input type="text" id="mmAddress" placeholder="ગામ, તાલુકો અને જિલ્લાની વિગત" style="width:100%; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px 12px; font-size:14px; font-weight:bold; box-sizing:border-box;">
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <label style="font-size:12px; font-weight:bold; color:#1e293b;">6 Digit MPIN</label>
+          <span id="mmPinCount" style="font-size:12px; font-weight:bold; color:#165b33;">0 / 6 અંક</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="password" id="mmMpin" maxlength="6" inputmode="numeric" oninput="jkUpdatePinBars()" placeholder="••••••" style="flex:1; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px 12px; font-size:16px; letter-spacing:4px; text-align:center; font-weight:bold; box-sizing:border-box;">
+          <button type="button" onclick="jkTogglePinEye()" style="display:inline-flex !important; width:38px; height:38px; border-radius:50%; background:#f1f5f9; color:#1e293b; border:1.5px solid #cbd5e1; cursor:pointer; font-size:15px; align-items:center; justify-content:center;">👁️</button>
+        </div>
+        <div id="mmGoldBars" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; margin-top:8px;">
+          <div style="height:4px; border-radius:3px; background:#e2e8f0; border:1px solid #d4af37;"></div>
+          <div style="height:4px; border-radius:3px; background:#e2e8f0; border:1px solid #d4af37;"></div>
+          <div style="height:4px; border-radius:3px; background:#e2e8f0; border:1px solid #d4af37;"></div>
+          <div style="height:4px; border-radius:3px; background:#e2e8f0; border:1px solid #d4af37;"></div>
+          <div style="height:4px; border-radius:3px; background:#e2e8f0; border:1px solid #d4af37;"></div>
+          <div style="height:4px; border-radius:3px; background:#e2e8f0; border:1px solid #d4af37;"></div>
+        </div>
+		      </div>
+
+      <div id="mmErrorMsg" style="color:#dc2626; font-size:12px; font-weight:bold;"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
+        <button type="button" onclick="document.getElementById('jkMasterMemberModal').style.display='none'" style="display:inline-block !important; background:#f1f5f9 !important; color:#334155 !important; border:1.5px solid #cbd5e1 !important; padding:10px 22px !important; border-radius:22px !important; font-size:13px !important; font-weight:bold !important; cursor:pointer !important;">રદ કરો</button>
+        <button type="button" id="mmSaveBtn" onclick="jkSaveMasterMember()" style="display:inline-block !important; background:#165b33 !important; color:#ffffff !important; border:1.5px solid #d4af37 !important; padding:10px 24px !important; border-radius:22px !important; font-size:13px !important; font-weight:bold !important; cursor:pointer !important;">✔ વિગતો સેવ કરો</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  let jkSelRowIdx = -1;
+  let jkSelRowObj = null;
+
+  function jkPickField(obj, keys, fallbackIdx) {
+    if (!obj) return '';
+    for (let k of keys) {
+      for (let prop in obj) {
+        if (String(prop).trim().toLowerCase() === k.toLowerCase() && obj[prop] !== '') {
+          return String(obj[prop]).trim();
+        }
+      }
+    }
+    const vals = Object.values(obj);
+    return (fallbackIdx !== undefined && vals[fallbackIdx] !== undefined) ? String(vals[fallbackIdx]).trim() : '';
+  }
+
+  (function() {
+    if (!document.getElementById('jkFloatingOwnerProfileBtn')) {
+      const btn = document.createElement('button');
+      btn.id = 'jkFloatingOwnerProfileBtn';
+      btn.type = 'button';
+      btn.innerHTML = '👥 માલિક / ખેડૂ પ્રોફાઇલ';
+      btn.onclick = function() { jkOpenBhagiyaDirectory(); };
+      btn.setAttribute('style', 'position:fixed !important; bottom:18px !important; right:18px !important; z-index:99980 !important; background:linear-gradient(135deg, #165b33 0%, #1e7145 100%) !important; color:#ffffff !important; border:2px solid #d4af37 !important; border-radius:30px !important; padding:10px 18px !important; font-size:13px !important; font-weight:bold !important; box-shadow:0 6px 18px rgba(0,0,0,0.35) !important; cursor:pointer !important; display:flex !important; align-items:center !important; gap:6px !important;');
+      document.body.appendChild(btn);
+    }
+  })();
+
+  async function jkOpenBhagiyaDirectory() {
+    jkSelRowIdx = -1;
+    jkSelRowObj = null;
+    const modal = document.getElementById('jkBhagiyaListModal');
+    const box = document.getElementById('jkBhagiyaTableBox');
+    modal.style.display = 'flex';
+    box.innerHTML = '<p style="text-align:center; padding:20px; color:#165b33; font-weight:bold;">માહિતી લોડ થઈ રહી છે...</p>';
+
+    let allRows = (typeof appData !== 'undefined' && appData && appData.Bhagiya_Master) ? appData.Bhagiya_Master : [];
+    if (allRows.length === 0 && typeof appPost === 'function') {
+      try {
+        const res = await appPost({ action: 'getData', targetSpreadsheetId: (typeof getSelectedTargetSpreadsheetId === 'function') ? getSelectedTargetSpreadsheetId() : '' });
+        if (res && res.data) {
+          if (typeof appData !== 'undefined') Object.assign(appData, res.data);
+          allRows = res.data.Bhagiya_Master || [];
+        }
+      } catch (_) {}
+    }
+
+    if (allRows.length === 0) {
+      box.innerHTML = '<p style="text-align:center; padding:20px; color:#64748b; font-weight:bold;">શીટમાં હજુ કોઈ રેકોર્ડ નથી. ઉપર "➕ નવો ઉમેરો" પર ક્લિક કરો.</p>';
+      return;
+    }
+
+    let tbl = '<table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;"><thead><tr style="background:#f1f5f9; color:#1e293b; border-bottom:2px solid #cbd5e1;"><th style="padding:9px;">પસંદ</th><th style="padding:9px;">વર્ષ</th><th style="padding:9px;">નામ</th><th style="padding:9px;">મોબાઇલ</th><th style="padding:9px;">Email</th><th style="padding:9px;">હોદ્દો</th></tr></thead><tbody>';
+    allRows.forEach((r, idx) => {
+      const yr = jkPickField(r, ['વર્ષ', 'Year'], 0) || '-';
+      const name = jkPickField(r, ['નામ', 'Name'], 1) || '-';
+      const phone = jkPickField(r, ['મોબાઇલ', 'મોબાઈલ', 'Mobile', 'Phone'], 2) || '-';
+      const email = jkPickField(r, ['Email', 'E-mail', 'ઈમેલ'], 3) || '-';
+      const role = jkPickField(r, ['રોલ', 'Roll', 'Role', 'હોદ્દો'], 5) || '-';
+      const bg = role === 'માલિક' ? '#fef08a' : '#e0f2fe';
+      const col = role === 'માલિક' ? '#854d0e' : '#075985';
+      tbl += `<tr onclick="jkSelectDirectoryRow(this, ${idx + 2}, ${idx})" style="border-bottom:1px solid #e2e8f0; cursor:pointer;"><td style="padding:9px;"><input type="radio" name="jkDirRadio"></td><td style="padding:9px; font-weight:bold; color:#475569;">${yr}</td><td style="padding:9px; font-weight:bold; color:#0f172a;">${name}</td><td style="padding:9px; color:#334155;">${phone}</td><td style="padding:9px; color:#334155; font-size:12px;">${email}</td><td style="padding:9px;"><span style="background:${bg}; color:${col}; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold;">${role}</span></td></tr>`;
+    });
+    window._jkDirRows = allRows;
+    box.innerHTML = tbl + '</tbody></table>';
+  }
+  function jkSelectDirectoryRow(tr, sheetRow, arrIdx) {
+    document.querySelectorAll('#jkBhagiyaTableBox tr').forEach(x => x.style.background = '');
+    tr.style.background = '#f0fdf4';
+    const rd = tr.querySelector('input[type="radio"]');
+    if (rd) rd.checked = true;
+    jkSelRowIdx = sheetRow;
+    jkSelRowObj = window._jkDirRows ? window._jkDirRows[arrIdx] : null;
+  }
+
+  function jkTriggerEditSelected() {
+    if (jkSelRowIdx < 2 || !jkSelRowObj) return alert('કૃપા કરીને ટેબલમાંથી કોઈ એક નામ પર ક્લિક કરીને પસંદ કરો!');
+    jkOpenMasterEditForm(jkSelRowIdx, jkSelRowObj);
+  }
+
+  function jkOpenMasterEditForm(rowIdx, rowObj) {
+    const isEdit = rowIdx >= 2;
+    document.getElementById('jkMasterModalTitle').innerText = isEdit ? 'માલિક / ખેડૂ પ્રોફાઇલ અપડેટ' : 'નવો માલિક / ખેડૂ ઉમેરો';
+    document.getElementById('mmRowIndex').value = isEdit ? rowIdx : 0;
+    document.getElementById('mmErrorMsg').innerText = '';
+    const defYr = (typeof getSelectedDashboardYear === 'function' && getSelectedDashboardYear()) || '2026-27';
+    document.getElementById('mmYear').value = isEdit ? (jkPickField(rowObj, ['વર્ષ', 'Year'], 0) || defYr) : defYr;
+    document.getElementById('mmName').value = isEdit ? jkPickField(rowObj, ['નામ', 'Name'], 1) : '';
+    document.getElementById('mmPhone').value = isEdit ? jkPickField(rowObj, ['મોબાઇલ', 'મોબાઈલ', 'Mobile', 'Phone'], 2) : '';
+    document.getElementById('mmEmail').value = isEdit ? jkPickField(rowObj, ['Email', 'E-mail', 'ઈમેલ'], 3) : '';
+    document.getElementById('mmAddress').value = isEdit ? jkPickField(rowObj, ['સરનામું', 'ગામ', 'Address'], 4) : '';
+    document.getElementById('mmMpin').value = isEdit ? jkPickField(rowObj, ['MPIN'], 6) : '';
+    jkSelectRole(isEdit ? (jkPickField(rowObj, ['રોલ', 'Roll', 'Role'], 5) || 'ભાગીયા') : 'ભાગીયા');
+    jkUpdatePinBars();
+    document.getElementById('jkMasterMemberModal').style.display = 'flex';
+  }
+
+  function jkSelectRole(val) {
+    document.getElementById('mmRole').value = val;
+    const b1 = document.getElementById('btnRoleMalik'), b2 = document.getElementById('btnRoleKhedu');
+    if (val === 'માલિક') { b1.style.background = '#d4af37'; b1.style.color = '#052e16'; b2.style.background = 'transparent'; b2.style.color = '#475569'; }
+    else { b2.style.background = '#165b33'; b2.style.color = '#ffffff'; b1.style.background = 'transparent'; b1.style.color = '#475569'; }
+    jkUpdateBadge();
+  }
+
+  function jkUpdateBadge() {
+    const yr = document.getElementById('mmYear').value.trim() || '2026-27';
+    const rl = document.getElementById('mmRole').value === 'માલિક' ? 'માલિક' : 'ખેડૂ / ભાગીદાર';
+    document.getElementById('jkMasterRoleBadge').innerText = rl + ' • ' + yr;
+  }
+
+  function jkUpdatePinBars() {
+    const inp = document.getElementById('mmMpin');
+    inp.value = inp.value.replace(/\D/g, '').slice(0, 6);
+    const len = inp.value.length;
+    document.getElementById('mmPinCount').innerText = len + ' / 6 અંક';
+    const bars = document.getElementById('mmGoldBars').children;
+    for (let i = 0; i < 6; i++) bars[i].style.background = i < len ? '#eab308' : '#e2e8f0';
+  }
+
+  function jkTogglePinEye() {
+    const inp = document.getElementById('mmMpin');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  function jkSaveMasterMember() {
+    const row = Number(document.getElementById('mmRowIndex').value || 0);
+    const year = document.getElementById('mmYear').value.trim();
+    const name = document.getElementById('mmName').value.trim();
+    const phone = document.getElementById('mmPhone').value.replace(/\D/g, '');
+    const email = document.getElementById('mmEmail').value.trim().toLowerCase();
+    const address = document.getElementById('mmAddress').value.trim();
+    const role = document.getElementById('mmRole').value;
+    const mpin = document.getElementById('mmMpin').value.trim();
+    const errEl = document.getElementById('mmErrorMsg');
+    if (!name) { errEl.innerText = 'પૂરું નામ લખવું જરૂરી છે.'; return; }
+    if (mpin && !/^\d{6}$/.test(mpin)) { errEl.innerText = 'MPIN 6 અંકનો હોવો જોઈએ.'; return; }
+
+    getFreshMpinForCriticalAction().then(auth => {
+      if (!auth || !auth.mpin) return;
+      const btn = document.getElementById('mmSaveBtn');
+      btn.disabled = true; btn.innerText = 'સેવ થઈ રહ્યું છે...';
+      appPost({
+        action: 'saveMasterMember', row: row, year: year, name: name, phone: phone, email: email, address: address, role: role, mpin: mpin,
+        adminToken: ADMIN_VERIFICATION_TOKEN, adminMpin: auth.mpin, targetSpreadsheetId: getSelectedTargetSpreadsheetId()
+      }).then(() => {
+        document.getElementById('jkMasterMemberModal').style.display = 'none';
+        alert('✅ પ્રોફાઇલ વિગતો સફળતાપૂર્વક સેવ થઈ ગઈ છે!');
+        if (typeof fetchData === 'function') fetchData(true).then(() => jkOpenBhagiyaDirectory());
+      }).catch(e => { errEl.innerText = e.message || 'સેવ કરવામાં ભૂલ આવી.'; })
+      .finally(() => { btn.disabled = false; btn.innerText = '✔ વિગતો સેવ કરો'; });
+    });
+  }
+
+  function jkTriggerDeleteSelected() {
+    if (jkSelRowIdx < 2 || !jkSelRowObj) return alert('કૃપા કરીને ડિલીટ કરવા માટે ટેબલમાંથી કોઈ એક નામ પસંદ કરો!');
+    const targetName = jkPickField(jkSelRowObj, ['નામ', 'Name'], 1) || 'આ રેકોર્ડ';
+    getFreshMpinForCriticalAction().then(async auth => {
+      if (!auth || !auth.mpin) return;
+      const ok = await modernConfirm("શું તમે ખરેખર '" + targetName + "' ને તમામ રજિસ્ટ્રી શીટ્સમાંથી કાયમ માટે ડિલીટ કરવા માંગો છો?", "પ્રોફાઇલ ડિલીટ કરો");
+      if (!ok) return;
+      appPost({
+        action: "deleteMasterRecord", sheetName: "Bhagiya_Master", row: jkSelRowIdx, entryId: targetName,
+        adminToken: ADMIN_VERIFICATION_TOKEN, adminMpin: auth.mpin, targetSpreadsheetId: getSelectedTargetSpreadsheetId()
+      }).then(() => {
+        alert("✅ તમામ શીટ્સમાંથી રેકોર્ડ કાયમ માટે ડિલીટ થઈ ગયો છે!");
+        if (typeof fetchData === 'function') fetchData(true).then(() => jkOpenBhagiyaDirectory());
       }).catch(err => alert("ભૂલ: " + err.message));
     });
   }

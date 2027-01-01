@@ -1315,8 +1315,15 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
       <option value="">મુખ્ય ડેટાબેસ (Default)</option>
     </select>
     <span id="jkUserAccessBadge" style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#064e3b;color:#6ee7b7;">ACTIVE</span>
-    <button type="button" id="jkBhagiyaUpdateBtn" onclick="openMasterModal('Bhagiya_Master')" style="display:inline-flex;align-items:center;gap:4px;background:#165b33;color:#ffffff;border:1.5px solid #d4af37;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">👥 માલિક / ખેડૂ પ્રોફાઇલ</button>
-
+    <button type="button" id="jkBhagiyaUpdateBtn"
+onclick="openMasterModal('Bhagiya_Master')"
+style="display:none;align-items:center;gap:4px;
+background:#165b33;color:#ffffff;
+border:1.5px solid #d4af37;border-radius:7px;
+padding:5px 10px;font-size:11px;font-weight:800;
+cursor:pointer;white-space:nowrap;">
+👥 માલિક / ખેડૂ પ્રોફાઇલ
+</button>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
     <button type="button" id="jkMasterAccessPanelBtn" onclick="openMasterAccessPanel()" style="display:none;background:#16a34a;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">🛡️ Approve Request</button>
     <button type="button" id="jkEditRequestBtn" onclick="handleAccessRequestButtonClick()" style="display:none;background:#b45309;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">✉️ Access Active Request</button>
@@ -6666,8 +6673,21 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
     const isMaster = !!info.isMaster || !!(window.appData && window.appData.__isMasterOwner);
     // Show Bhagiya_Master management only to an authenticated Owner.
     const bhagiyaUpdateBtn = document.getElementById('jkBhagiyaUpdateBtn');
-    const isOwnerForBhagiya = !!isMaster || !!(window.appData && window.appData.__canManageCurrentDb);
-    if (bhagiyaUpdateBtn) bhagiyaUpdateBtn.style.display = isOwnerForBhagiya ? 'inline-block' : 'none';
+    const currentAppData =
+    (typeof appData !== 'undefined' && appData)
+    ? appData
+    : window.appData;
+
+const isOwnerForBhagiya =
+    !!isMaster ||
+    !!(currentAppData &&
+      (currentAppData.__isMasterOwner ||
+       currentAppData.__canManageCurrentDb));
+
+if (bhagiyaUpdateBtn) {
+    bhagiyaUpdateBtn.style.display =
+        isOwnerForBhagiya ? 'inline-flex' : 'none';
+}
 
     const isReadOnly = !isMaster && !info.activeDatabaseDisabled &&
       (String(info.accessMode || '').toUpperCase() === 'READ_ONLY' || !!info.isReadOnlyApproved);
@@ -10215,9 +10235,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.252";
+const JK_APP_DEFAULT_VERSION = "v1.0.249";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "252-1";
+const JK_APP_BUILD_STAMP = "249-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;

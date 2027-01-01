@@ -1315,6 +1315,7 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
       <option value="">મુખ્ય ડેટાબેસ (Default)</option>
     </select>
     <span id="jkUserAccessBadge" style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#064e3b;color:#6ee7b7;">ACTIVE</span>
+    <button type="button" id="jkBhagiyaUpdateBtn" onclick="openMasterModal('Bhagiya_Master')" style="display:none;background:#2563eb;color:#fff;border:0;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">👥 Bhagiya Update</button>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
     <button type="button" id="jkMasterAccessPanelBtn" onclick="openMasterAccessPanel()" style="display:none;background:#16a34a;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">🛡️ Approve Request</button>
@@ -6667,6 +6668,11 @@ body.apk-mode #loginPage .login-main{min-height:0!important;padding:6px 5px!impo
   function applyReadOnlyAndApprovalUi(info) {
     info = info || window.JK_LAST_DB_USER_INFO || {};
     const isMaster = !!info.isMaster || !!(window.appData && window.appData.__isMasterOwner);
+    // Show Bhagiya_Master management only to an authenticated Owner.
+    const bhagiyaUpdateBtn = document.getElementById('jkBhagiyaUpdateBtn');
+    const isOwnerForBhagiya = !!isMaster || !!(window.appData && window.appData.__canManageCurrentDb);
+    if (bhagiyaUpdateBtn) bhagiyaUpdateBtn.style.display = isOwnerForBhagiya ? 'inline-block' : 'none';
+
     const isReadOnly = !isMaster && !info.activeDatabaseDisabled &&
       (String(info.accessMode || '').toUpperCase() === 'READ_ONLY' || !!info.isReadOnlyApproved);
     const isWriteLocked = !isMaster && (!!info.activeDatabaseDisabled || isReadOnly);

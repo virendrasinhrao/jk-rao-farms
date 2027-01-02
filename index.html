@@ -10236,9 +10236,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.258";
+const JK_APP_DEFAULT_VERSION = "v1.0.249";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "258-1";
+const JK_APP_BUILD_STAMP = "249-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;
@@ -10911,6 +10911,158 @@ window.closeAppDetailsModal = closeAppDetailsModal;
   }
 </script>
 
+<script>
+  if (typeof window.restoreFarmOtpFlow !== "function") {
+    window.restoreFarmOtpFlow = function() {};
+  }
 
+  window.openMasterMemberModal = function(rowIndex, rowObj) {
+    if (typeof jkOpenMasterEditForm === "function") {
+      return jkOpenMasterEditForm(rowIndex || 0, rowObj || {});
+    }
+    const modal = document.getElementById("jkMasterMemberModal");
+    if (!modal) return alert("Form modal મળ્યું નથી.");
+    const r = rowObj || {};
+    const rowEl = document.getElementById("mmRowIndex");
+    const yearEl = document.getElementById("mmYear");
+    const nameEl = document.getElementById("mmName");
+    const phoneEl = document.getElementById("mmPhone");
+    const emailEl = document.getElementById("mmEmail");
+    const addrEl = document.getElementById("mmAddress");
+    const roleEl = document.getElementById("mmRole");
+    if (rowEl) rowEl.value = String(rowIndex || 0);
+    if (yearEl) yearEl.value = String(r["વર્ષ"] || r["Year"] || "2026-27");
+    if (nameEl) nameEl.value = String(r["નામ"] || r["Name"] || "");
+    if (phoneEl) phoneEl.value = String(r["મોબાઇલ"] || r["Phone"] || "");
+    if (emailEl) emailEl.value = String(r["Email"] || r["E-mail"] || r["ઈમેલ"] || "");
+    if (addrEl) addrEl.value = String(r["સરનામું"] || r["Address"] || "");
+    if (roleEl && typeof jkSelectRole === "function") {
+      jkSelectRole(String(r["રોલ"] || r["Role"] || "ભાગીયા") === "માલિક" ? "માલિક" : "ભાગીયા");
+    }
+    modal.style.display = "flex";
+  };
+
+  window.editSelectedBhagiyaRow = function() {
+    if (typeof jkTriggerEditSelected === "function") {
+      return jkTriggerEditSelected();
+    }
+    const idx = Number(window.jkSelectedBhagiyaRowIndex ?? -1);
+    const row = window.jkSelectedBhagiyaRowObj || null;
+    if (idx < 2 || !row) {
+      return alert("કૃપા કરીને ટેબલમાંથી કોઈ એક નામ પસંદ કરો!");
+    }
+    window.openMasterMemberModal(idx, row);
+  };
+
+  window.deleteSelectedBhagiyaRow = function() {
+    if (typeof jkTriggerDeleteSelected === "function") {
+      return jkTriggerDeleteSelected();
+    }
+    const idx = Number(window.jkSelectedBhagiyaRowIndex ?? -1);
+    const row = window.jkSelectedBhagiyaRowObj || null;
+    if (idx < 2 || !row) {
+      return alert("કૃપા કરીને ડિલીટ કરવા માટે ટેબલમાંથી કોઈ એક નામ પસંદ કરો!");
+    }
+    const targetName = row["નામ"] || row["Email"] || "આ રેકોર્ડ";
+    getFreshMpinForCriticalAction().then(async auth => {
+      if (!auth || !auth.mpin) return;
+      const ok = await modernConfirm("શું તમે ખરેખર '" + targetName + "' ને કાયમ માટે ડિલીટ કરવા માંગો છો?", "પ્રોફાઇલ ડિલીટ કરો");
+      if (!ok) return;
+      appPost({
+        action: "deleteMasterRecord",
+        sheetName: "Bhagiya_Master",
+        row: idx,
+        entryId: targetName,
+        adminToken: ADMIN_VERIFICATION_TOKEN,
+        adminMpin: auth.mpin,
+        targetSpreadsheetId: getSelectedTargetSpreadsheetId()
+      }).then(() => {
+        alert("✅ રેકોર્ડ ડિલીટ થઈ ગયો છે!");
+        if (typeof fetchData === "function") fetchData(true).then(() => {
+          if (typeof renderCustomBhagiyaMasterModal === "function") renderCustomBhagiyaMasterModal();
+        });
+      }).catch(err => alert("ભૂલ: " + (err && err.message ? err.message : err)));
+    });
+  };
+</script>
+<script>
+  window.jkSelectedBhagiyaRowIndex = window.jkSelectedBhagiyaRowIndex ?? -1;
+  window.jkSelectedBhagiyaRowObj = window.jkSelectedBhagiyaRowObj ?? null;
+
+  // ટેબલની કોઈ પણ row અથવા radio પર ક્લિક થાય ત્યારે selection sync કરો
+  document.addEventListener("click", function(e) {
+    const box = document.getElementById("jkBhagiyaTableBox");
+    if (!box || !box.contains(e.target)) return;
+
+    const tr = e.target.closest("tbody tr");
+    if (!tr) return;
+
+    const tbody = tr.parentElement;
+    const idx = Array.prototype.indexOf.call(tbody.children, tr);
+    if (idx < 0) return;
+
+    tbody.querySelectorAll("tr").forEach(r => r.style.background = "");
+    tr.style.background = "#f0fdf4";
+    const radio = tr.querySelector('input[type="radio"]');
+    if (radio) radio.checked = true;
+
+    const list = window._jkFilteredBhagiyaList || window.jkBhagiyaRows || [];
+    const entry = list[idx];
+    const rowObj = (entry && entry.data) ? entry.data : (entry || null);
+    const sheetRow = (entry && entry.sheetRow) ? Number(entry.sheetRow) : (idx + 2);
+
+    window.jkSelectedBhagiyaRowIndex = sheetRow;
+    window.jkSelectedBhagiyaRowObj = rowObj;
+    try { jkSelectedBhagiyaRowIndex = sheetRow; } catch (_) {}
+    try { jkSelectedBhagiyaRowObj = rowObj; } catch (_) {}
+  }, true);
+
+  // Edit / Delete બંને આ જ synced selection વાપરે
+  window.editSelectedBhagiyaRow = function() {
+    const idx = Number(window.jkSelectedBhagiyaRowIndex ?? -1);
+    const row = window.jkSelectedBhagiyaRowObj || null;
+    if (idx < 2 || !row) {
+      return alert("કૃપા કરીને ટેબલમાંથી કોઈ એક નામ પર ક્લિક કરીને પસંદ કરો!");
+    }
+    if (typeof window.openMasterMemberModal === "function") {
+      return window.openMasterMemberModal(idx, row);
+    }
+    if (typeof jkOpenMasterEditForm === "function") {
+      return jkOpenMasterEditForm(idx, row);
+    }
+  };
+
+  window.deleteSelectedBhagiyaRow = function() {
+    const idx = Number(window.jkSelectedBhagiyaRowIndex ?? -1);
+    const row = window.jkSelectedBhagiyaRowObj || null;
+    if (idx < 2 || !row) {
+      return alert("કૃપા કરીને ડિલીટ કરવા માટે ટેબલમાંથી કોઈ એક નામ પસંદ કરો!");
+    }
+    const targetName = row["નામ"] || row["Name"] || row["Email"] || "આ રેકોર્ડ";
+    getFreshMpinForCriticalAction().then(async auth => {
+      if (!auth || !auth.mpin) return;
+      const ok = await modernConfirm("શું તમે ખરેખર '" + targetName + "' ને કાયમ માટે ડિલીટ કરવા માંગો છો?", "પ્રોફાઇલ ડિલીટ કરો");
+      if (!ok) return;
+      appPost({
+        action: "deleteMasterRecord",
+        sheetName: "Bhagiya_Master",
+        row: idx,
+        entryId: targetName,
+        adminToken: ADMIN_VERIFICATION_TOKEN,
+        adminMpin: auth.mpin,
+        targetSpreadsheetId: getSelectedTargetSpreadsheetId()
+      }).then(() => {
+        window.jkSelectedBhagiyaRowIndex = -1;
+        window.jkSelectedBhagiyaRowObj = null;
+        alert("✅ રેકોર્ડ ડિલીટ થઈ ગયો છે!");
+        if (typeof fetchData === "function") {
+          fetchData(true).then(() => {
+            if (typeof renderCustomBhagiyaMasterModal === "function") renderCustomBhagiyaMasterModal();
+          });
+        }
+      }).catch(err => alert("ભૂલ: " + (err && err.message ? err.message : err)));
+    });
+  };
+</script>
 </body>
 </html>

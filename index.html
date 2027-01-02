@@ -10236,9 +10236,9 @@ function startFarmerGoogleSheetMode() {
 </div>
 
 <script>
-const JK_APP_DEFAULT_VERSION = "v1.0.256";
+const JK_APP_DEFAULT_VERSION = "v1.0.249";
 const JK_APP_BUILD_DATE = "2026-12-13";
-const JK_APP_BUILD_STAMP = "256-1";
+const JK_APP_BUILD_STAMP = "249-1";
 let JK_APP_VERSION = JK_APP_DEFAULT_VERSION;
 window.JK_APP_VERSION = JK_APP_VERSION;
 window.JK_APP_BUILD_STAMP = JK_APP_BUILD_STAMP;
@@ -10430,23 +10430,73 @@ window.closeAppDetailsModal = closeAppDetailsModal;
   let jkSelectedBhagiyaRowIndex = -1;
   let jkSelectedBhagiyaRowObj = null;
 
-  // જૂના openMasterModal ને ઓવરરાઇડ કરીને Bhagiya_Master માટે નવું ટેબલ ખોલો
-    // Owner 1 માટે નેવિગેશનમાં 'માલિક / ખેડૂ પ્રોફાઇલ' બટન હંમેશા દેખાતું રાખો
- 
-  
+  function jkGetBhagiyaEmail(r) {
+    if (!r || typeof r !== 'object') return '-';
+    const aliases = ['Email', 'email', 'E-mail', 'Email ID', 'Email_ID', 'ઈમેલ', 'Gmail', 'Mail'];
+    for (let i = 0; i < aliases.length; i++) {
+      const v = r[aliases[i]];
+      if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+    }
+    const k = Object.keys(r).find(key => /email|e-mail|mail|ઈમેલ/i.test(String(key)));
+    return (k && String(r[k]).trim()) ? String(r[k]).trim() : '-';
+  }
+
+  function jkGetBhagiyaRole(r) {
+    if (!r || typeof r !== 'object') return '-';
+    return String(r['રોલ'] || r['Roll'] || r['Role'] || r['હોદ્દો'] || '-').trim() || '-';
+  }
+
+  function jkUpdateBadge() {
+    const yr = (document.getElementById('mmYear')?.value || '').trim() || '2026-27';
+    const role = (document.getElementById('mmRole')?.value || 'ભાગીયા').trim();
+    const badge = document.getElementById('jkMasterRoleBadge');
+    if (badge) badge.textContent = (role === 'માલિક' ? 'મુખ્ય માલિક' : 'ખેડૂ / ભાગીદાર') + ' • ' + yr;
+  }
+
+  function jkSelectRole(role) {
+    const mmRole = document.getElementById('mmRole');
+    if (mmRole) mmRole.value = role;
+    const btnMalik = document.getElementById('btnRoleMalik');
+    const btnKhedu = document.getElementById('btnRoleKhedu');
+    if (btnMalik && btnKhedu) {
+      const isMalik = role === 'માલિક';
+      btnMalik.style.background = isMalik ? '#165b33' : 'transparent';
+      btnMalik.style.color = isMalik ? '#ffffff' : '#475569';
+      btnKhedu.style.background = isMalik ? 'transparent' : '#165b33';
+      btnKhedu.style.color = isMalik ? '#475569' : '#ffffff';
+    }
+    jkUpdateBadge();
+  }
+
+  function jkOpenMasterEditForm(rowIndex, rowObj) {
+    const modal = document.getElementById('jkMasterMemberModal');
+    if (!modal) return alert('Form modal malyu nathi.');
+    const r = rowObj || {};
+    const defYr = (document.getElementById('dashboardYearFilter')?.value || '2026-27').trim();
+    document.getElementById('mmRowIndex').value = String(rowIndex || 0);
+    document.getElementById('mmYear').value = String(r['વર્ષ'] || r['Year'] || defYr);
+    const nameEl = document.getElementById('mmName');
+    if (nameEl) nameEl.value = String(r['નામ'] || r['Name'] || '');
+    const phoneEl = document.getElementById('mmPhone');
+    if (phoneEl) phoneEl.value = String(r['મોબાઇલ'] || r['Phone'] || '');
+    const emailEl = document.getElementById('mmEmail');
+    if (emailEl) {
+      const em = jkGetBhagiyaEmail(r);
+      emailEl.value = em === '-' ? '' : em;
+    }
+    const titleEl = document.getElementById('jkMasterModalTitle');
+    if (titleEl) titleEl.textContent = rowIndex > 0 ? 'પ્રોફાઇલ સુધારો (Edit)' : 'નવો માલિક / ખેડૂ ઉમેરો';
+    jkSelectRole(jkGetBhagiyaRole(r) === 'માલિક' ? 'માલિક' : 'ભાગીયા');
+    modal.style.display = 'flex';
+  }
 
   const _origOpenMasterModal = window.openMasterModal;
   window.openMasterModal = function(sheetKey) {
-    if (sheetKey === 'Bhagiya_Master') {
-      renderCustomBhagiyaMasterModal();
-      return;
-    }
-    if (typeof _origOpenMasterModal === 'function') {
-      return _origOpenMasterModal(sheetKey);
-    }
+    if (sheetKey === 'Bhagiya_Master') return renderCustomBhagiyaMasterModal();
+    if (typeof _origOpenMasterModal === 'function') return _origOpenMasterModal(sheetKey);
   };
 
-   async function renderCustomBhagiyaMasterModal() {
+  async function renderCustomBhagiyaMasterModal() {
     jkSelectedBhagiyaRowIndex = -1;
     jkSelectedBhagiyaRowObj = null;
 
@@ -10458,92 +10508,51 @@ window.closeAppDetailsModal = closeAppDetailsModal;
     modal.style.display = 'flex';
     box.innerHTML = '<p style="text-align:center; padding:20px; color:#165b33; font-weight:bold;">ડેટા લોડ થઈ રહ્યો છે...</p>';
 
-    // જો appData ખાલી હોય તો પહેલા સર્વર પરથી ડેટા મંગાવો
     let dbObj = (typeof appData !== 'undefined' && appData) ? appData : (window.appData || {});
     if (!dbObj.Bhagiya_Master && typeof fetchData === 'function') {
-      try {
-        await fetchData();
-        dbObj = (typeof appData !== 'undefined' && appData) ? appData : (window.appData || {});
-      } catch (_) {}
+      try { await fetchData(); dbObj = (typeof appData !== 'undefined' && appData) ? appData : (window.appData || {}); } catch (_) {}
     }
 
     const allRows = dbObj.Bhagiya_Master || [];
     const savedEmail = String((typeof getSavedOwnerEmail === 'function' ? getSavedOwnerEmail() : '') || '').trim().toLowerCase();
+    const isMalikInSheet = allRows.some(r => jkGetBhagiyaEmail(r).toLowerCase() === savedEmail && jkGetBhagiyaRole(r) === 'માલિક');
+    const hasAnyBhagiyaRow = allRows.some(r => jkGetBhagiyaEmail(r).toLowerCase() === savedEmail && jkGetBhagiyaRole(r) !== 'માલિક');
+    const isOwner1 = !!(dbObj.__isMasterOwner || dbObj.__canManageCurrentDb || isMalikInSheet || !hasAnyBhagiyaRow);
 
-    // તપાસો કે લોગિન યુઝર માલિક છે કે નહીં
-    const isMalikInSheet = allRows.some(r =>
-      String(r['Email'] || r['E-mail'] || '').trim().toLowerCase() === savedEmail &&
-      String(r['રોલ'] || r['Roll'] || r['Role'] || '').trim() === 'માલિક'
-    );
-    const hasAnyBhagiyaRow = allRows.some(r =>
-      String(r['Email'] || r['E-mail'] || '').trim().toLowerCase() === savedEmail &&
-      String(r['રોલ'] || r['Roll'] || r['Role'] || '').trim() !== 'માલિક'
-    );
+    if (actionBar) {
+      actionBar.querySelectorAll('button').forEach(b => {
+        b.disabled = !isOwner1;
+        b.style.opacity = isOwner1 ? '1' : '0.45';
+        b.style.cursor = isOwner1 ? 'pointer' : 'not-allowed';
+      });
+    }
+    if (lockNote) lockNote.innerText = isOwner1 ? '✅ મુખ્ય માલિક અધિકાર સક્રિય' : '🔒 ફક્ત મુખ્ય માલિક ફેરફાર કરી શકે';
 
-    // જો ભાગીયા (Read-Only) તરીકે સ્પષ્ટ નોંધાયેલ ન હોય, તો માલિક ગણીને બટનો ચાલુ રાખો (અંદર MPIN સુરક્ષા તો છે જ)
-    const isOwner1 = !!(
-      dbObj.__isMasterOwner ||
-      dbObj.__canManageCurrentDb ||
-      isMalikInSheet ||
-      !hasAnyBhagiyaRow
-    );
-
-    actionBar.querySelectorAll('button').forEach(b => {
-      b.disabled = !isOwner1;
-      b.style.opacity = isOwner1 ? '1' : '0.45';
-      b.style.cursor = isOwner1 ? 'pointer' : 'not-allowed';
-    });
-    lockNote.innerText = isOwner1 ? '✅ મુખ્ય માલિક અધિકાર સક્રિય' : '🔒 ફક્ત મુખ્ય માલિક ફેરફાર કરી શકે';
-
-    // બધા રેકોર્ડ બતાવો
-    const filtered = [];
-    allRows.forEach((r, idx) => {
-      filtered.push({ sheetRow: idx + 2, data: r });
-    });
-
-    if (filtered.length === 0) {
-      box.innerHTML = `<p style="text-align:center; padding:20px; color:#64748b; font-weight:bold;">હાલમાં કોઈ રેકોર્ડ ઉપલબ્ધ નથી. ઉપર '➕ નવો ઉમેરો' પર ક્લિક કરો.</p>`;
+    const filtered = allRows.map((r, idx) => ({ sheetRow: idx + 2, data: r }));
+    if (!filtered.length) {
+      box.innerHTML = '<p style="text-align:center; padding:20px; color:#64748b; font-weight:bold;">હાલમાં કોઈ રેકોર્ડ ઉપલબ્ધ નથી.</p>';
       return;
     }
 
-    let tbl = `<table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
-      <thead>
-        <tr style="background:#f1f5f9; color:#1e293b; border-bottom:2px solid #cbd5e1;">
-          <th style="padding:9px;">પસંદ</th>
-          <th style="padding:9px;">વર્ષ</th>
-          <th style="padding:9px;">નામ</th>
-          <th style="padding:9px;">મોબાઇલ</th>
-          <th style="padding:9px;">Email</th>
-          <th style="padding:9px;">હોદ્દો</th>
-        </tr>
-      </thead>
-      <tbody>`;
-
+    let tbl = '<table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;"><thead><tr style="background:#f1f5f9; color:#1e293b; border-bottom:2px solid #cbd5e1;"><th style="padding:9px;">પસંદ</th><th style="padding:9px;">વર્ષ</th><th style="padding:9px;">નામ</th><th style="padding:9px;">મોબાઇલ</th><th style="padding:9px;">Email</th><th style="padding:9px;">હોદ્દો</th></tr></thead><tbody>';
     filtered.forEach((item, i) => {
       const r = item.data;
-      const yr = r['વર્ષ'] || r['Year'] || '-';
-      const name = r['નામ'] || r['Name'] || '-';
-      const phone = r['મોબાઇલ'] || r['Phone'] || '-';
-      const email = r['Email'] || '-';
-      const role = r['રોલ'] || r['Roll'] || r['Role'] || '-';
+      const role = jkGetBhagiyaRole(r);
       const badgeBg = role === 'માલિક' ? '#fef08a' : '#e0f2fe';
       const badgeCol = role === 'માલિક' ? '#854d0e' : '#075985';
-
       tbl += `<tr onclick="selectCustomBhagiyaRow(this, ${item.sheetRow}, ${i})" style="border-bottom:1px solid #e2e8f0; cursor:pointer;">
         <td style="padding:9px;"><input type="radio" name="jkBhagiyaRadio"></td>
-        <td style="padding:9px; color:#475569; font-weight:bold;">${yr}</td>
-        <td style="padding:9px; font-weight:bold; color:#0f172a;">${name}</td>
-        <td style="padding:9px; color:#334155;">${phone}</td>
-        <td style="padding:9px; color:#334155; font-size:12px;">${email}</td>
+        <td style="padding:9px; color:#475569; font-weight:bold;">${r['વર્ષ'] || r['Year'] || '-'}</td>
+        <td style="padding:9px; font-weight:bold; color:#0f172a;">${r['નામ'] || r['Name'] || '-'}</td>
+        <td style="padding:9px; color:#334155;">${r['મોબાઇલ'] || r['Phone'] || '-'}</td>
+        <td style="padding:9px; color:#334155; font-size:12px;">${jkGetBhagiyaEmail(r)}</td>
         <td style="padding:9px;"><span style="background:${badgeBg}; color:${badgeCol}; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold;">${role}</span></td>
       </tr>`;
     });
-
-    tbl += `</tbody></table>`;
+    tbl += '</tbody></table>';
     window._jkFilteredBhagiyaList = filtered;
     box.innerHTML = tbl;
   }
-
 
   function selectCustomBhagiyaRow(tr, sheetRow, listIdx) {
     document.querySelectorAll('#jkBhagiyaTableBox tr').forEach(row => row.style.background = '');
@@ -10554,35 +10563,72 @@ window.closeAppDetailsModal = closeAppDetailsModal;
     jkSelectedBhagiyaRowObj = (window._jkFilteredBhagiyaList && window._jkFilteredBhagiyaList[listIdx]) ? window._jkFilteredBhagiyaList[listIdx].data : null;
   }
 
-  function editSelectedBhagiyaRow() {
-    if (jkSelectedBhagiyaRowIndex < 2 || !jkSelectedBhagiyaRowObj) {
-      return alert('કૃપા કરીને ટેબલમાંથી કોઈ એક નામ પર ક્લિક કરીને પસંદ કરો!');
-    }
-    openMasterMemberModal(jkSelectedBhagiyaRowIndex, jkSelectedBhagiyaRowObj);
+  function jkTriggerEditSelected() {
+    if (jkSelectedBhagiyaRowIndex < 2 || !jkSelectedBhagiyaRowObj) return alert('કૃપા કરીને ટેબલમાંથી કોઈ એક નામ પસંદ કરો!');
+    jkOpenMasterEditForm(jkSelectedBhagiyaRowIndex, jkSelectedBhagiyaRowObj);
   }
 
-  function deleteSelectedBhagiyaRow() {
-    if (jkSelectedBhagiyaRowIndex < 2 || !jkSelectedBhagiyaRowObj) {
-      return alert('કૃપા કરીને ડિલીટ કરવા માટે ટેબલમાંથી કોઈ એક નામ પસંદ કરો!');
-    }
-    const targetName = jkSelectedBhagiyaRowObj['નામ'] || jkSelectedBhagiyaRowObj['Email'] || 'આ રેકોર્ડ';
+  function jkUpdatePinBars() {
+    const inp = document.getElementById('mmMpin');
+    if (!inp) return;
+    inp.value = inp.value.replace(/\D/g, '').slice(0, 6);
+    const len = inp.value.length;
+    const countEl = document.getElementById('mmPinCount');
+    if (countEl) countEl.innerText = len + ' / 6 અંક';
+    const bars = document.getElementById('mmGoldBars')?.children;
+    if (bars) for (let i = 0; i < 6; i++) if (bars[i]) bars[i].style.background = i < len ? '#eab308' : '#e2e8f0';
+  }
+
+  function jkTogglePinEye() {
+    const inp = document.getElementById('mmMpin');
+    if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  function jkSaveMasterMember() {
+    const row = Number(document.getElementById('mmRowIndex')?.value || 0);
+    const year = (document.getElementById('mmYear')?.value || '').trim();
+    const name = (document.getElementById('mmName')?.value || '').trim();
+    const phone = (document.getElementById('mmPhone')?.value || '').replace(/\D/g, '');
+    const email = (document.getElementById('mmEmail')?.value || '').trim().toLowerCase();
+    const address = (document.getElementById('mmAddress')?.value || '').trim();
+    const role = document.getElementById('mmRole')?.value || 'ભાગીયા';
+    const mpin = (document.getElementById('mmMpin')?.value || '').trim();
+    const errEl = document.getElementById('mmErrorMsg');
+    if (errEl) errEl.innerText = '';
+    if (!name) { if (errEl) errEl.innerText = 'પૂરું નામ લખવું જરૂરી છે.'; return; }
+    if (mpin && !/^\d{6}$/.test(mpin)) { if (errEl) errEl.innerText = 'MPIN 6 અંકનો હોવો જોઈએ.'; return; }
+
+    getFreshMpinForCriticalAction().then(auth => {
+      if (!auth || !auth.mpin) return;
+      const btn = document.getElementById('mmSaveBtn');
+      const orig = btn ? btn.innerText : '✔ વિગતો સેવ કરો';
+      if (btn) { btn.disabled = true; btn.innerText = 'સેવ થઈ રહ્યું છે...'; }
+      appPost({
+        action: 'saveMasterMember', row, year, name, phone, email, address, role, mpin,
+        adminToken: ADMIN_VERIFICATION_TOKEN, adminMpin: auth.mpin, targetSpreadsheetId: getSelectedTargetSpreadsheetId()
+      }).then(() => {
+        document.getElementById('jkMasterMemberModal').style.display = 'none';
+        alert('✅ પ્રોફાઇલ વિગતો સેવ થઈ ગઈ છે!');
+        if (typeof fetchData === 'function') fetchData(true).then(() => renderCustomBhagiyaMasterModal());
+      }).catch(e => { if (errEl) errEl.innerText = e.message || 'સેવ કરવામાં ભૂલ આવી.'; })
+      .finally(() => { if (btn) { btn.disabled = false; btn.innerText = orig; } });
+    });
+  }
+
+  function jkTriggerDeleteSelected() {
+    if (jkSelectedBhagiyaRowIndex < 2 || !jkSelectedBhagiyaRowObj) return alert('કૃપા કરીને ડિલીટ કરવા માટે ટેબલમાંથી કોઈ એક નામ પસંદ કરો!');
+    const targetName = jkSelectedBhagiyaRowObj['નામ'] || jkGetBhagiyaEmail(jkSelectedBhagiyaRowObj) || 'આ રેકોર્ડ';
     getFreshMpinForCriticalAction().then(async auth => {
       if (!auth || !auth.mpin) return;
-      const ok = await modernConfirm("શું તમે ખરેખર '" + targetName + "' ને તમામ રજિસ્ટ્રી શીટ્સમાંથી કાયમ માટે ડિલીટ કરવા માંગો છો?", "પ્રોફાઇલ ડિલીટ કરો");
+      const ok = await modernConfirm("શું તમે ખરેખર '" + targetName + "' ને કાયમ માટે ડિલીટ કરવા માંગો છો?", "પ્રોફાઇલ ડિલીટ કરો");
       if (!ok) return;
-
       appPost({
-        action: "deleteMasterRecord",
-        sheetName: "Bhagiya_Master",
-        row: jkSelectedBhagiyaRowIndex,
-        entryId: targetName,
-        adminToken: ADMIN_VERIFICATION_TOKEN,
-        adminMpin: auth.mpin,
-        targetSpreadsheetId: getSelectedTargetSpreadsheetId()
+        action: 'deleteMasterRecord', sheetName: 'Bhagiya_Master', row: jkSelectedBhagiyaRowIndex, entryId: targetName,
+        adminToken: ADMIN_VERIFICATION_TOKEN, adminMpin: auth.mpin, targetSpreadsheetId: getSelectedTargetSpreadsheetId()
       }).then(() => {
-        alert("✅ તમામ શીટ્સમાંથી રેકોર્ડ કાયમ માટે ડિલીટ થઈ ગયો છે!");
+        alert('✅ રેકોર્ડ ડિલીટ થઈ ગયો છે!');
         if (typeof fetchData === 'function') fetchData(true).then(() => renderCustomBhagiyaMasterModal());
-      }).catch(err => alert("ભૂલ: " + err.message));
+      }).catch(err => alert('ભૂલ: ' + err.message));
     });
   }
 </script>
